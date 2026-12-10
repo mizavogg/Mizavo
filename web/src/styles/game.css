@@ -523,12 +523,16 @@ body.closedTest .loginFine{display:none}
 .seg .thumb{position:absolute;top:4px;bottom:4px;left:4px;width:calc((100% - 8px) / var(--n));border-radius:999px;pointer-events:none;
   background:linear-gradient(180deg,rgba(242,232,220,.20),rgba(242,232,220,.07));
   box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 -1px 0 rgba(0,0,0,.25) inset,0 8px 16px -8px #000;
-  transition:transform .22s cubic-bezier(.3,1.3,.5,1)}
+  transition:transform .22s cubic-bezier(.3,1.3,.5,1),width .22s cubic-bezier(.3,1.3,.5,1)}
 .seg button{position:relative;z-index:1;min-height:44px;border-radius:999px;font-size:16px;font-weight:600;color:var(--dim);font-variant-numeric:tabular-nums;transition:color .15s}
 .seg button:hover{color:var(--muted)}
 .seg button.on{color:var(--paper)}
 .seg button:focus-visible{outline:2px solid var(--yellow);outline-offset:-2px}
 @media (prefers-reduced-motion:reduce){.seg .thumb{transition:none}}
+/* Difficulty: buttons share the bar by the length of their word, so "Intermediate" gets the room it needs */
+.seg.fit{display:flex}
+.seg.fit button{flex:1 1 auto;padding:0 12px;white-space:nowrap}
+@media(max-width:400px){.seg.fit button{padding:0 8px;font-size:15px}}
 
 /* repeat-answer tip under the question (Nov 15), from round 2 on */
 .repeatTip{margin-top:8px;font-size:14px;color:var(--muted)}
