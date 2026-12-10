@@ -62,7 +62,11 @@ cd web
 npm run build      # type-checks, then writes the finished site to web/dist/
 ```
 
-Zip the **contents** of `web/dist/` and upload them to the Cloudflare Worker "mizavo".
+Merging to `main` deploys automatically: Cloudflare (Workers Builds) runs `npm run build` and
+`npx wrangler deploy` in `web/`, using `web/wrangler.jsonc`. Other branches get a preview link instead.
+
+**Database first:** a build that needs a new migration must have that migration run in the
+Supabase SQL Editor *before* its PR is merged, or the live site breaks.
 
 ## Tech
 

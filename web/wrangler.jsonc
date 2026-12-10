@@ -1,0 +1,18 @@
+// Cloudflare settings for the "mizavo" Worker (serves mizavo.gg).
+// Cloudflare builds the site from GitHub on every merge to main:
+//   build command:  npm run build   (writes web/dist/)
+//   deploy command: npx wrangler deploy   (uploads web/dist/ using these settings)
+// The name must match the Worker's name in the Cloudflare dashboard, or the build fails.
+// Database migrations are NOT part of this: run them in the Supabase SQL Editor first.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mizavo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // /solo serves solo.html, and so on
+    "html_handling": "auto-trailing-slash",
+    // unknown addresses show our 404.html page
+    "not_found_handling": "404-page"
+  }
+}
