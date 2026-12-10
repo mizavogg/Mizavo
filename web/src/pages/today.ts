@@ -1,8 +1,12 @@
-/* Mizavo — today's board: top channels today (smartest chat) + top players worldwide.
+/* Mizavo — leaderboards page: top players worldwide.
+   "Top channels today" and "Top solo players" are hidden for now (Dec 10, 2026); flip SHOW_HIDDEN_BOARDS
+   and remove the hidden attributes in today.html to bring them back.
    Public page: no login. Refreshes every minute while open. */
 import { $, el, show } from '../lib/dom';
 import { initNav } from '../lib/nav';
 import { boards, channelUrl, emptyRow, plural, row, viewerRow } from '../lib/boards';
+
+const SHOW_HIDDEN_BOARDS = false;
 
 function err(msg: string | null): void { const e = $('#err'); e.textContent = msg || ''; show(e, !!msg); }
 
@@ -39,10 +43,10 @@ async function loadSolo(): Promise<void> {
 }
 
 async function load(): Promise<void> {
-  try { await Promise.all([loadChannels(), loadPlayers(), loadSolo()]); err(null); }
+  try { await Promise.all(SHOW_HIDDEN_BOARDS ? [loadChannels(), loadPlayers(), loadSolo()] : [loadPlayers()]); err(null); }
   catch {
     err("Couldn't load the boards. Check your connection; this page retries every minute.");
-    document.querySelectorAll('ol.board').forEach((ol) => { if (ol.querySelector('.skelRow')) ol.replaceChildren(emptyRow("Couldn't load yet.")); });
+    document.querySelectorAll('section.panel:not([hidden]) ol.board').forEach((ol) => { if (ol.querySelector('.skelRow')) ol.replaceChildren(emptyRow("Couldn't load yet.")); });
   }
 }
 initNav();

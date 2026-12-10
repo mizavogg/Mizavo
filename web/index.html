@@ -15,15 +15,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mizavo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Mizavo — Outsmart your chat, or the world</title>
+<title>Mizavo: Streamer vs Chat Trivia Game + Free Daily Trivia</title>
 <!-- search engines: this page's one real address -->
 <link rel="canonical" href="https://mizavo.gg/">
 <!-- link previews (LinkedIn, Discord, X, iMessage) -->
-<meta name="description" content="A live trivia game for Twitch: you play against your own chat. Chat votes by typing, and every vote drops onto the screen as a ball.">
+<meta name="description" content="Free trivia game. Streamers play Fact or Fake and Odd One Out against their Twitch chat, or anyone can play the daily trivia challenge solo.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mizavo">
-<meta property="og:title" content="Mizavo — Outsmart your chat, or the world">
-<meta property="og:description" content="A live trivia game for Twitch: you play against your own chat. Chat votes by typing, and every vote drops onto the screen as a ball.">
+<meta property="og:title" content="Mizavo: Streamer vs Chat Trivia Game + Free Daily Trivia">
+<meta property="og:description" content="Free trivia game. Streamers play Fact or Fake and Odd One Out against their Twitch chat, or anyone can play the daily trivia challenge solo.">
 <meta property="og:url" content="https://mizavo.gg/">
 <meta property="og:image" content="https://mizavo.gg/og.png">
 <meta property="og:image:width" content="1200">
@@ -53,7 +53,8 @@
       "@type": ["VideoGame", "WebApplication"],
       "name": "Mizavo",
       "url": "https://mizavo.gg/",
-      "description": "A free live trivia game for Twitch streamers: play Fact or Fake and Odd One Out against your own chat, or take the daily challenge.",
+      "alternateName": ["Mizavo streamer vs chat trivia", "Mizavo daily trivia challenge"],
+      "description": "A free trivia game: Twitch streamers play Fact or Fake and Odd One Out against their own chat, and anyone can play the free daily trivia challenge solo, 10 general-knowledge questions a day.",
       "image": "https://mizavo.gg/og.png",
       "applicationCategory": "GameApplication",
       "genre": ["Trivia", "Quiz"],
@@ -184,8 +185,16 @@ try {
         <div class="trust hidden" id="trustBox"><span><b>Turn on trusted scoring.</b> Re-connect Twitch once to allow Mizavo's chat bot. Until then, your games don't count on the public leaderboards.</span><button class="btn copper small" type="button" id="trustBtn">Re-connect Twitch</button></div>
         <div class="startrow"><button class="btn primary" id="startBtn">Start game <kbd>Enter</kbd></button></div>
         <details class="howTo">
-          <summary>How chat answers</summary>
-          <p class="note">Mizavo's chat bot (mizavobot) reads answers during games and never posts in chat. Fact or Fake: chat types <code>1</code> or <code>2</code>. Odd One Out: <code>A</code> to <code>D</code>. Each viewer's first answer counts. Twitch blocks sending the same message twice in 30 seconds, so a repeat answer can be <code>11</code>, <code>1.</code> or <code>AA</code>. You pick with the number keys or by tapping. <a href="/guide">Streamer guide (OBS setup, tips) →</a></p>
+          <summary>How your chat plays</summary>
+          <ul class="note howList">
+            <li>Chat just types the answer. No commands, no sign-up.</li>
+            <li><b>Fact or Fake:</b> type <code>1</code> for Fact, <code>2</code> for Fake.</li>
+            <li><b>Odd One Out:</b> type <code>A</code>, <code>B</code>, <code>C</code> or <code>D</code>.</li>
+            <li>First answer counts. No changing it.</li>
+            <li>Same answer as last round? Type <code>11</code> or <code>AA</code> (Twitch blocks the same message twice in a row).</li>
+            <li>You answer by tapping or with the number keys.</li>
+          </ul>
+          <p class="note"><a href="/guide">Streamer guide →</a></p>
         </details>
       </aside>
     </div>
