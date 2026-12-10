@@ -1,6 +1,8 @@
 /* Mizavo — game state: the one object every game module reads and updates. */
 
 export type Mode = 'ff' | 'ooo' | 'mix';
+/** Difficulty the streamer picks (Dec 10, 2026). 'medium' shows as Intermediate; 'mix' = 30/40/30. */
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'mix';
 export type RoundType = 'ff' | 'ooo';
 export type Phase = 'gate' | 'setup' | 'loading' | 'vote' | 'sorting' | 'reveal' | 'final';
 
@@ -50,7 +52,8 @@ export interface HistoryItem { round: Round; meRight: boolean; chatRight: boolea
 export const S = {
   phase: 'gate' as Phase,
   // settings for the next game
-  mode: 'ff' as Mode, rounds: 10, secs: 15, blind: true, demo: true, double: true, lightning: true,
+  mode: 'ff' as Mode, rounds: 10, secs: 15, blind: true, demo: true, double: true,
+  difficulty: 'mix' as Difficulty,
   // the game in progress
   session: null as string | null,
   isTest: false,

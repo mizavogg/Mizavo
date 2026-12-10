@@ -554,3 +554,62 @@ body.closedTest .loginFine{display:none}
   #game .below .btn{min-height:40px;padding:8px 16px}
   #game .playAt{margin-top:8px}
 }
+
+/* ---------- settings screen, Dec 10, 2026: one card, top to bottom; extras fold away ----------
+   Game, Difficulty, Rounds + Seconds, Topics (one line until opened), Start, then two small folds.
+   Your community and "How your chat plays" sit in the side column (below the card on phones). */
+.setupGrid{grid-template-columns:minmax(0,640px) minmax(280px,1fr);gap:clamp(28px,4vw,56px);margin-top:6px}
+.setupCard{display:flex;flex-direction:column;gap:22px;padding:26px 28px;border-radius:22px;
+  background:linear-gradient(180deg,rgba(34,39,42,.82),rgba(26,30,31,.82));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border:1px solid rgba(242,232,220,.12);box-shadow:0 40px 80px -40px #000000e6}
+.setupHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px}
+.setupTitle{font-size:26px;font-weight:600;letter-spacing:-.02em;line-height:1.15}
+.setupHead .chatRow{margin:0;padding:8px 14px;font-size:14px}
+.setupCard .chatField{margin:0}
+.step{display:flex;flex-direction:column;gap:10px}
+.stepLbl{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.stepHint{font-size:13px;color:var(--muted);line-height:1.45;margin-top:-2px}
+.setupCard .form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:18px 20px;margin:0}
+.setupCard .segF{align-items:stretch;min-width:0}
+/* modes: three tiles in a row */
+.setupCard .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0}
+.setupCard .mode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:14px;min-height:44px;
+  background:var(--well);box-shadow:var(--sink)}
+.setupCard .mode b{font-size:16px;font-weight:600;gap:8px;letter-spacing:-.01em}
+.setupCard .mode>span{font-size:13px;color:var(--muted)}
+.setupCard .mode .ball{width:11px;height:11px}
+.setupCard .mode.sel{background:linear-gradient(180deg,rgba(183,105,53,.32),rgba(183,105,53,.14));box-shadow:inset 0 0 0 1.5px var(--orange-hi)}
+/* topics: one line until "Choose" */
+.setupCard .topics{margin:0;padding:12px 14px;border-radius:14px;background:var(--well);box-shadow:var(--sink)}
+.topicRow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.topicPick{font-size:15px;font-weight:500}
+.topicNote{flex:1;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.topicRow .btn.small{min-height:40px;padding:6px 14px}
+.setupCard .chips2{margin-top:2px}
+.setupCard .topicWarn{margin:0}
+.setupCard .startrow{margin:0}
+.setupCard .startrow .btn{min-height:52px;font-size:17px}
+.setupCard .err{margin:0}
+/* the two folds sit side by side; an open one takes the full width */
+.folds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start}
+.folds .moreOpts{margin:0;padding:2px 14px;border:1px solid var(--rule);border-radius:14px}
+.folds .moreOpts[open]{grid-column:1/-1}
+.folds .moreOpts summary{color:var(--paper)}
+.folds .moreOpts summary>span{display:flex;flex-direction:column;min-width:0}
+.folds .moreOpts summary b{font-size:14px;font-weight:600}
+.folds .moreOpts summary .optSum{padding:0;flex-basis:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.folds .moreOpts .toggles{margin:4px 0}
+.setupSide{display:flex;flex-direction:column;gap:18px;min-width:0}
+.setupSide .community{margin-top:0}
+.setupSide .howTo{margin-top:0}
+@media(max-width:820px){
+  .setupGrid{grid-template-columns:1fr}
+  .setupCard{order:0;padding:20px 18px;gap:20px}
+  .setupGrid .setupSide{order:1}
+}
+@media(max-width:560px){
+  .setupCard .modes{grid-template-columns:1fr}
+  .setupCard .mode{flex-direction:row;align-items:center;justify-content:space-between}
+  .setupCard .form{grid-template-columns:1fr}
+  .folds{grid-template-columns:1fr}
+}

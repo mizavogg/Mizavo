@@ -81,8 +81,9 @@ function applySettings(ch: Channel): void {
   if (st.seconds) $<HTMLSelectElement>('#secs').value = String(st.seconds);
   if (typeof st.blind === 'boolean') $<HTMLInputElement>('#blind').checked = st.blind;
   if (typeof st.double === 'boolean') $<HTMLInputElement>('#double').checked = st.double;
-  if (typeof st.lightning === 'boolean') $<HTMLInputElement>('#lightning').checked = st.lightning;
+  if (st.difficulty) $<HTMLSelectElement>('#diff').value = st.difficulty;
   syncSegs();
+  showDiffHint();
   setTopicPick(st.categories);
   const saved = store.get('hm_channel');
   $<HTMLInputElement>('#channel').value = saved != null && saved !== '' ? saved : ch.login;
@@ -103,15 +104,23 @@ function showChat(editing = false): void {
 $('#chatEdit').onclick = () => { showChat(true); $<HTMLInputElement>('#channel').focus(); };
 $<HTMLInputElement>('#channel').addEventListener('blur', () => showChat(false));
 
-/* ---------- "More options" summary: which game rules are on, so nothing is hidden by surprise ---------- */
+/* ---------- fold summaries: which switches are on, so nothing is hidden by surprise ---------- */
+const onList = (ids: [string, string][]): string[] => ids.filter(([id]) => $<HTMLInputElement>(id).checked).map(([, t]) => t);
 function updateOptSum(): void {
-  const on = [['#blind', 'Blind'], ['#double', 'Double final'], ['#lightning', 'Lightning']]
-    .filter(([id]) => $<HTMLInputElement>(id).checked).map(([, t]) => t);
-  if ($<HTMLInputElement>('#streamer').checked) on.push('Streamer mode');
-  if ($<HTMLInputElement>('#demo').checked) on.push('Simulated chat');
-  $('#optSum').textContent = on.length ? on.join(' · ') : '';
+  $('#rulesSum').textContent = onList([['#blind', 'Blind mode'], ['#double', 'Double final']]).join(' · ') || 'All off';
+  $('#optSum').textContent = onList([['#pics', 'Pictures'], ['#streamer', 'Streamer mode'], ['#demo', 'Simulated chat']]).join(' · ') || 'Warm-up link, public channel';
 }
-['#blind', '#double', '#lightning', '#streamer', '#demo'].forEach((id) => $(id).addEventListener('change', updateOptSum));
+['#blind', '#double', '#pics', '#streamer', '#demo'].forEach((id) => $(id).addEventListener('change', updateOptSum));
+
+/* ---------- difficulty (Dec 10, 2026): one line under the buttons says what the pick means ---------- */
+const DIFF_HINT: Record<string, string> = {
+  easy: 'Questions most of chat should get.',
+  medium: 'Know-it-alls will get most; everyone else, some.',
+  hard: 'Even the smart chatters will argue.',
+  mix: 'A blend of all three, spread through the game (the default).',
+};
+function showDiffHint(): void { $('#diffHint').textContent = DIFF_HINT[$<HTMLSelectElement>('#diff').value] || ''; }
+$('#diff').addEventListener('change', showDiffHint);
 async function enterSetup(name: string): Promise<void> {
   stopLaunch();
   $('#whoName').textContent = name; show($('#who'), true);
@@ -223,6 +232,7 @@ initNav();
 // keep More options open if something in it is switched on
 if ($<HTMLInputElement>('#streamer').checked) $<HTMLDetailsElement>('#moreOpts').open = true;
 updateOptSum();
+showDiffHint();
 
 /* the Mizavo name always goes home: the setup screen when logged in (asks first mid-game), else the top */
 $('#logoLink').onclick = async (e) => {

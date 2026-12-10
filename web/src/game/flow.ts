@@ -3,7 +3,7 @@
    The answer only arrives from reveal_round, after the timer ends or the streamer locks in. */
 import { $, el, show, store } from '../lib/dom';
 import { SITE_URL } from '../lib/site';
-import { S, OPT_COLORS, KEYS, SPHERE, type Mode, type Round, type Viewer } from './state';
+import { S, OPT_COLORS, KEYS, SPHERE, type Difficulty, type Mode, type Round, type Viewer } from './state';
 import { api, chatServer, friendly, type ActiveGame, type RoundData, type ViewerResult } from './api';
 import { dropStreamerBall, layout, popWrong, resetArena, sortPool } from './arena';
 import { fitStatement } from './fit';
@@ -14,7 +14,8 @@ import { pickedCategories, refreshTopics } from './topics';
 import { sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
 
-const MODE_NAME = { ff: 'Fact or Fake', ooo: 'Odd One Out', mix: 'Mix' } as const;
+const MODE_NAME = { ff: 'Fact or Fake', ooo: 'Odd One Out', mix: 'Mixed' } as const;
+export const DIFF_NAME = { easy: 'Easy', medium: 'Intermediate', hard: 'Hard', mix: 'Mix' } as const;
 
 /* ---------- screens ---------- */
 export function show3(id: 'setup' | 'game' | 'final'): void {
@@ -50,7 +51,7 @@ function readSettings(): void {
   S.blind = $<HTMLInputElement>('#blind').checked;
   S.demo = $<HTMLInputElement>('#demo').checked;
   S.double = $<HTMLInputElement>('#double').checked;
-  S.lightning = $<HTMLInputElement>('#lightning').checked;
+  S.difficulty = $<HTMLSelectElement>('#diff').value as Difficulty;
 }
 function connectChat(): void {
   const ch = $<HTMLInputElement>('#channel').value.trim().replace(/^#/, '').toLowerCase();
@@ -82,6 +83,13 @@ async function startServerChat(session: string, isTest: boolean): Promise<void> 
   if (r.reason === 'reconnect') setTrust(false);
   showNote("Scores this game aren't verified: re-connect Twitch on the setup screen so they count on the leaderboards.");
 }
+/** Said at the start when a difficulty ran out of new questions for the channel (the server filled from the nearest one). */
+function fillNote(n: number, d: Difficulty): string {
+  const name = DIFF_NAME[d];
+  return d === 'mix'
+    ? `${n} ${n === 1 ? 'round comes' : 'rounds come'} from a nearby difficulty: you've played most of the others.`
+    : `You've played most of the ${name} questions, so ${n} ${n === 1 ? 'round comes' : 'rounds come'} from the nearest difficulty.`;
+}
 function showNote(text: string): void {
   const n = $('#gameNote'); n.textContent = text; show(n, true);
   setTimeout(() => show(n, false), 9000);
@@ -92,7 +100,8 @@ export async function startGame(): Promise<void> {
   readSettings(); setupError(null);
   S.busy = true; $<HTMLButtonElement>('#startBtn').disabled = true;
   try {
-    const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, S.lightning, pickedCategories());
+    const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, pickedCategories(), S.difficulty);
+    if (g.filled_from_difficulty) showNote(fillNote(g.filled_from_difficulty, S.difficulty));
     connectChat();
     await startServerChat(g.session_id, g.is_test);   // a few seconds at most; the first question waits for it
     resetGame(g.session_id, g.is_test, !!g.double_final, g.lightning_at ?? null);

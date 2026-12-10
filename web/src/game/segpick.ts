@@ -1,4 +1,4 @@
-/* Mizavo — tap selectors for Rounds and Seconds (Nov 15, 2026: replaces the two dropdowns).
+/* Mizavo — tap selectors for Difficulty, Rounds and Seconds (Nov 15, 2026: replaces the dropdowns; Difficulty added Dec 10).
    The original <select> stays in the page, hidden, and is still what the game reads and saves,
    so nothing else changes. This file draws a row of buttons from the select's options and keeps the two in step.
    Tapping slides a raised pill to the new number (the tap sound plays for every button; Android also buzzes). */
@@ -21,8 +21,8 @@ function build(select: HTMLSelectElement, unit: string): void {
     const b = document.createElement('button');
     b.type = 'button';
     b.setAttribute('role', 'radio');
-    b.textContent = o.value;
-    b.setAttribute('aria-label', o.value + ' ' + unit);
+    b.textContent = o.textContent || o.value;
+    b.setAttribute('aria-label', ((o.textContent || o.value) + ' ' + unit).trim());
     b.onclick = () => choose(o.value, true);
     box.appendChild(b);
     return b;
@@ -59,6 +59,7 @@ function build(select: HTMLSelectElement, unit: string): void {
 export function syncSegs(): void { segs.forEach((s) => s()); }
 
 export function initSegs(): void {
+  build(document.querySelector<HTMLSelectElement>('#diff')!, 'difficulty');
   build(document.querySelector<HTMLSelectElement>('#rounds')!, 'rounds');
   build(document.querySelector<HTMLSelectElement>('#secs')!, 'seconds per round');
 }
