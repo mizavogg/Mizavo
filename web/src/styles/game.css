@@ -305,7 +305,7 @@ body.cards .opts{display:none}
 .lightList .meta{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 
 /* nav: hidden during a live round (clean stream), back on setup / results / launch */
-body:is([data-phase=loading],[data-phase=vote],[data-phase=sorting],[data-phase=reveal]) .siteNav{display:none}
+body:is([data-phase=loading],[data-phase=vote],[data-phase=sorting],[data-phase=reveal]) :is(.siteNav,.navActs){display:none}
 body:not([data-phase=gate]) #edition{display:none}
 body[data-phase=gate] #edition{display:none}
 /* setup: the less-used switches fold away */

@@ -1,6 +1,8 @@
 /* Mizavo — the navigation bar shared by every public page.
    Fills <nav class="siteNav" data-page="..."> with: Play · Daily challenge · Leaderboards · Guide (· My page).
-   "My page" appears when logged in and we know the channel's login (saved by the game/solo pages). */
+   "My page" appears when logged in and we know the channel's login (saved by the game/solo pages).
+   Log in, Get the app and Support go in a small box right after the nav (.navActs). On phones the page links
+   get their own row and wrap instead of scrolling, and that box stays up top beside the logo (build 79). */
 import { el, store } from './dom';
 import { supabase, loginWithTwitch } from './supabase';
 import { channelUrl } from './boards';
@@ -30,6 +32,10 @@ function render(): void {
   const page = nav.dataset.page || '';
   const here = new URLSearchParams(location.search).get('c');
   nav.replaceChildren();
+  // the action buttons' box sits right after the nav, so on phones it can stay on the logo's row
+  let acts = nav.parentElement?.querySelector<HTMLElement>(':scope > .navActs') ?? null;
+  if (!acts) { acts = el('div', 'navActs'); nav.after(acts); }
+  acts.replaceChildren();
   const add = (key: string, text: string, href: string) => {
     const a = el('a', key === page ? 'on' : null, text); a.href = href;
     if (key === page) a.setAttribute('aria-current', 'page');
@@ -47,17 +53,20 @@ function render(): void {
     b.innerHTML = TWITCH_ICON; b.append('Log in');
     b.title = 'Log in with Twitch';
     b.onclick = async () => { try { await loginWithTwitch(); } catch { b.textContent = 'Login failed. Try again'; } };
-    nav.append(b);
+    // the homepage has its own big "Log in with Twitch" button, so phones hide this one there (build 79)
+    if (page === 'play') b.classList.add('homeDup');
+    acts.append(b);
   }
   // phones (not already in the app): one tap to put Mizavo on the home screen
   if (canOfferApp()) {
     const b = el('button', 'navApp', 'Get the app'); b.type = 'button'; b.onclick = () => { openInstall(); };
-    nav.append(b);
+    // the game page's header is busy once logged in (status pill, score, log out), so it stays with the links there
+    (loggedIn && page === 'play' ? nav : acts).append(b);
   }
   if (SUPPORT_URL) {
     const a = el('a', 'support', '♥ Support'); a.href = SUPPORT_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.title = 'Help cover the servers (optional tip on Ko-fi)';
-    nav.append(a);
+    acts.append(a);
   }
 }
 
