@@ -37,8 +37,10 @@ function left(cats: readonly string[]): number[] {
 }
 const sum = (a: number[]) => a.reduce((s, n) => s + n, 0);
 
-/** Same 30/40/30 split as the database. */
+/** Rounds wanted per difficulty: the 30/40/30 split for Mix, else all on the picked one (same as the database). */
 function need(rounds: number): number[] {
+  const d = $<HTMLSelectElement>('#diff').value;
+  if (d !== 'mix') { const out = [0, 0, 0]; out[{ easy: 0, medium: 1, hard: 2 }[d] ?? 1] = rounds; return out; }
   const easy = Math.round(rounds * 0.3), hard = Math.floor(rounds * 0.3);
   return [easy, rounds - easy - hard, hard];
 }
@@ -63,6 +65,10 @@ function render(): void {
     chips.push(b);
   }
   box.replaceChildren(...chips);
+  const cats = pickedCategories();
+  $('#topicPick').textContent = !cats ? 'All topics'
+    : cats.length <= 2 ? cats.map((c) => CATEGORIES.find(([id]) => id === c)?.[1] ?? c).join(', ')
+    : `${cats.length} topics`;
   note();
 }
 
@@ -72,7 +78,10 @@ function note(): void {
   const warn = $('#topicWarn');
   if (!counts || !cats) {
     $('#topicNote').textContent = counts ? `${sum(left(CATEGORIES.map((c) => c[0]))).toLocaleString('en-US')} new for you` : '';
-    show(warn, false);
+    // all topics: the only thing that can run short is the picked difficulty (Dec 10, 2026)
+    const short = counts ? need(rounds).reduce((s, n, d) => s + Math.max(0, n - left(CATEGORIES.map((c) => c[0]))[d]), 0) : 0;
+    if (short > 0) warn.textContent = `You've played most of the questions at this difficulty. ${short} of ${rounds} rounds will come from the nearest difficulty.`;
+    show(warn, short > 0);
     return;
   }
   const have = left(cats), want = need(rounds);
@@ -81,7 +90,7 @@ function note(): void {
   if (filled > 0) {
     warn.textContent = filled >= rounds
       ? `You've played every question in ${cats.length === 1 ? 'this topic' : 'these topics'}. This game will use other topics.`
-      : `Only enough new questions for ${rounds - filled} of ${rounds} rounds (we keep easy, medium and hard balanced). The other ${filled} will come from other topics.`;
+      : `Only enough new questions at this difficulty for ${rounds - filled} of ${rounds} rounds. The other ${filled} will come from other topics.`;
   }
   show(warn, filled > 0);
 }
@@ -99,6 +108,15 @@ export async function refreshTopics(): Promise<void> {
   render();
 }
 
-// the warning depends on mode and rounds too
+// the warning depends on mode, rounds and difficulty too
 document.querySelectorAll<HTMLElement>('.mode').forEach((b) => b.addEventListener('click', () => setTimeout(render, 0)));
 $('#rounds').addEventListener('change', note);
+$('#diff').addEventListener('change', render);
+
+// the chips fold into one line ("All topics · Choose") until the streamer opens them (Dec 10, 2026)
+$('#topicToggle').onclick = () => {
+  const btn = $('#topicToggle'), open = btn.getAttribute('aria-expanded') !== 'true';
+  btn.setAttribute('aria-expanded', String(open));
+  btn.textContent = open ? 'Done' : 'Choose';
+  show($('#topicChips'), open);
+};

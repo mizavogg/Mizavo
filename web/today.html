@@ -15,15 +15,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mizavo">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Mizavo — Today's top channels</title>
+<title>Mizavo — Top players worldwide</title>
 <!-- search engines: this page's one real address -->
 <link rel="canonical" href="https://mizavo.gg/today">
-<meta name="description" content="Which Twitch chats are the smartest today, and the top Mizavo players worldwide.">
+<meta name="description" content="The top Mizavo players worldwide: points from every Twitch chat, all time.">
 <!-- link previews (LinkedIn, Discord, X, iMessage) -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mizavo">
-<meta property="og:title" content="Mizavo — Today&#x27;s top channels">
-<meta property="og:description" content="Which Twitch chats are the smartest today, and the top Mizavo players worldwide.">
+<meta property="og:title" content="Mizavo — Top players worldwide">
+<meta property="og:description" content="The top Mizavo players worldwide: points from every Twitch chat, all time.">
 <meta property="og:url" content="https://mizavo.gg/today">
 <meta property="og:image" content="https://mizavo.gg/og.png">
 <meta property="og:image:width" content="1200">
@@ -46,15 +46,17 @@
 <div class="wrap">
 
   <section class="hero">
-    <span class="sticker" id="dayLabel">Today</span>
-    <h1>The smartest chats today.</h1>
-    <p>Ranked by how much of chat got each answer right. Real games only, and a channel needs at least 10 rounds today to show up. The board resets every day at midnight Eastern time (ET).</p>
+    <span class="sticker" id="dayLabel">Leaderboard</span>
+    <h1>Top players worldwide.</h1>
+    <p>Points from every Twitch chat, all time.</p>
   </section>
 
   <p class="err hidden" id="err" role="alert"></p>
 
+  <!-- Hidden for now (Dec 10, 2026, Aiden's call): "Top channels today" and "Top solo players".
+       To bring them back: remove the hidden attributes here and set SHOW_HIDDEN_BOARDS = true in src/pages/today.ts. -->
   <div class="cols">
-    <section class="panel">
+    <section class="panel" id="channelsPanel" hidden>
       <h2><span>Top channels today</span><span class="sub" id="chCount"></span></h2>
       <ol class="board" id="channels"><li class="vh">Loading…</li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li></ol>
     </section>
@@ -65,7 +67,7 @@
     </section>
   </div>
 
-  <section class="panel">
+  <section class="panel" id="soloPanel" hidden>
     <h2><span>Top solo players</span><span class="sub">all-time · daily challenge</span></h2>
     <ol class="board" id="solo"><li class="vh">Loading…</li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li><li class="skelRow" aria-hidden="true"><span class="skel skR"></span><span class="skel skN"></span><span class="skel skS"></span></li></ol>
     <p class="fine">Ten questions a day, the same for everyone. <a href="/solo">Play today's challenge →</a></p>

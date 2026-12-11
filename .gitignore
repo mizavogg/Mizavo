@@ -23,3 +23,6 @@ __pycache__/
 pipeline/data/
 pipeline/input/
 pipeline/out/
+
+# Cloudflare local files
+.wrangler/

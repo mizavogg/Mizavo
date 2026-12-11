@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Mizavo",
   "short_name": "Mizavo",
-  "description": "Live trivia: play against your own Twitch chat, or take the daily challenge.",
+  "description": "Free trivia game: play against your own Twitch chat, or take the free daily trivia challenge solo.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

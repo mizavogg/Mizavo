@@ -8,6 +8,7 @@
 .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:40px;align-items:start}
 .panel{background:var(--glass);border:1px solid rgba(242,232,220,.12);border-radius:22px;padding:24px;box-shadow:0 40px 80px -40px #000000e6;margin-top:40px}
 .cols .panel{margin-top:0}
+.cols:has(> .panel[hidden]){grid-template-columns:1fr}   /* one board hidden: the other takes the full width */
 .panel h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule2);margin-bottom:4px}
 .panel h2 span:first-child{font-family:var(--serif);font-weight:500;font-size:28px;letter-spacing:-.02em}
 .panel h2 .sub{font-size:13px;color:var(--muted);font-weight:500;white-space:nowrap}
