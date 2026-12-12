@@ -81,6 +81,7 @@
 #intro.card{padding:0;border:0;border-radius:30px;background:#151819;box-shadow:0 50px 90px -40px rgba(0,0,0,.85)}
 #intro .cardIn{position:relative;z-index:1;margin:clamp(12px,2.5vw,22px);padding:clamp(22px,4vw,40px);border-radius:22px}
 #intro .rDim{background:linear-gradient(90deg,rgba(14,17,18,.82),rgba(14,17,18,.45))}
+#intro.soft .rDim{background:linear-gradient(90deg,rgba(14,17,18,.85),rgba(14,17,18,.62))}
 #intro .btn.ghost{color:var(--paper)}
 /* score cards and the "where you stand" curve: small glass slabs */
 .stat,.standing{border:0;background:linear-gradient(160deg,rgba(242,232,220,.085),rgba(242,232,220,.025) 45%,rgba(242,232,220,.04));-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
