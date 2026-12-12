@@ -20,7 +20,7 @@
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
 .stat{background:var(--panel);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--raise);padding:14px 18px;min-width:120px}
 .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
-.stat span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.stat span{font-size:12px;color:var(--muted);letter-spacing:0}
 .stat.hi b{color:var(--orange-hi)}
 @media(max-width:820px){
   .cols{grid-template-columns:1fr}

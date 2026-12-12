@@ -19,7 +19,7 @@ body.warmupPage{padding:12px;box-sizing:border-box}
 .wChip:empty{display:none}
 .wClock{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;
   background:radial-gradient(circle at 35% 30%,#e9a46e,#b76935 60%,#7d4724);box-shadow:inset 0 1px 0 rgba(255,230,200,.6),0 8px 18px -6px rgba(0,0,0,.7)}
-.wClock b{font-size:22px;font-weight:700;color:#1b0f07;font-variant-numeric:tabular-nums}
+.wClock b{font-size:22px;font-weight:600;color:#1b0f07;font-variant-numeric:tabular-nums}
 .wClock.low{background:radial-gradient(circle at 35% 30%,#ef9f8c,#d9826e 60%,#93473a)}
 body[data-state=reveal] .wClock,body[data-state=idle] .wClock{visibility:hidden}
 .wBody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:18px}
@@ -31,10 +31,10 @@ body[data-state=reveal] .wClock,body[data-state=idle] .wClock{visibility:hidden}
 .wTimer i{display:block;height:100%;border-radius:999px;transform-origin:left;background:linear-gradient(180deg,#e9a46e,#b76935 60%,#93552c);box-shadow:0 0 12px rgba(183,105,53,.6)}
 .wTimer.low i{background:var(--pink)}
 .wExplain{margin:10px 0 0;font-size:15px;line-height:1.4;color:var(--muted);min-height:1.4em}
-.wExplain b{display:inline-block;color:#121516;font-weight:700;font-size:13px;padding:2px 10px;border-radius:999px;margin-right:8px}
+.wExplain b{display:inline-block;color:#121516;font-weight:600;font-size:13px;padding:2px 10px;border-radius:999px;margin-right:8px}
 .wExplain .n{color:var(--paper);font-weight:600}
 .wSide{border-left:1px solid rgba(242,232,220,.1);padding-left:18px;min-width:0}
-.wSide h3{margin:0 0 10px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.wSide h3{margin:0 0 10px;font-size:12px;letter-spacing:0;color:var(--muted);font-weight:600}
 .wTop{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px;counter-reset:w}
 .wTop li{counter-increment:w;display:flex;align-items:baseline;gap:8px;font-size:16px;font-weight:600;min-width:0}
 .wTop li::before{content:counter(w) ".";color:var(--orange-hi);font-variant-numeric:tabular-nums;width:1.4em;flex:none}
@@ -43,7 +43,7 @@ body[data-state=reveal] .wClock,body[data-state=idle] .wClock{visibility:hidden}
 .wTop li.empty{color:var(--muted);font-weight:500;font-size:14px}
 .wTop li.empty::before{content:none}
 .wFoot{display:flex;align-items:center;gap:14px;font-size:15px;color:var(--muted)}
-.wFoot kbd{font-family:var(--sans);font-weight:700;font-size:.9em;color:var(--paper);background:rgba(242,232,220,.1);border:1px solid rgba(242,232,220,.2);border-radius:6px;padding:1px 7px}
+.wFoot kbd{font-family:var(--sans);font-weight:600;font-size:.9em;color:var(--paper);background:rgba(242,232,220,.1);border:1px solid rgba(242,232,220,.2);border-radius:6px;padding:1px 7px}
 .wFoot .pill{margin-left:auto;font-size:12px;opacity:.75}
 .wFoot .pill:not(.err){visibility:hidden}   /* only shown when chat can't be reached */
 .wFoot .pill i{display:none}
@@ -64,5 +64,5 @@ body[data-state=idle] .wBody,body[data-state=loading] .wBody,body[data-state=err
 }
 
 /* whose chat counts, named in the footer and on the pause card (Nov 15) */
-.wWho,.wIdle b.wWho{font-family:var(--sans);font-size:inherit;letter-spacing:0;color:var(--orange-hi);font-weight:700}
-#wIdleText kbd{font-family:var(--sans);font-weight:700;font-size:.9em;color:var(--paper);background:rgba(242,232,220,.1);border:1px solid rgba(242,232,220,.2);border-radius:6px;padding:1px 7px}
+.wWho,.wIdle b.wWho{font-family:var(--sans);font-size:inherit;letter-spacing:0;color:var(--orange-hi);font-weight:600}
+#wIdleText kbd{font-family:var(--sans);font-weight:600;font-size:.9em;color:var(--paper);background:rgba(242,232,220,.1);border:1px solid rgba(242,232,220,.2);border-radius:6px;padding:1px 7px}
