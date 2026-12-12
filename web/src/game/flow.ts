@@ -401,7 +401,7 @@ async function reveal(): Promise<void> {
 /** The small "Report this question" button on the reveal panel. */
 export function resetReportBtn(done: boolean): void {
   const b = $<HTMLButtonElement>('#reportBtn');
-  b.textContent = done ? 'Reported. Thanks!' : 'Report this question';
+  b.textContent = done ? 'Reported. Thank you' : 'Report this question';
   b.disabled = done;
   show(b, !!S.R?.questionId);
 }
@@ -411,7 +411,7 @@ let retryStep: (() => Promise<void>) | null = null;
 function showRoundError(msg: string, retry: () => Promise<void>): void {
   setPhase('reveal'); show3('game');
   retryStep = retry;
-  $('#exText').replaceChildren(el('b', null, 'Hmm.'), ' ' + msg + ' Try again, or use End game.');
+  $('#exText').replaceChildren(el('b', null, 'Something went wrong.'), ' ' + msg + ' Try again, or use End game.');
   $('#nextBtn').replaceChildren('Try again', el('kbd', null, 'Enter'));
   show($('#reportBtn'), false);
   show($('#below'), false); show($('#explain'), true);

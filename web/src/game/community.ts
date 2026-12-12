@@ -33,7 +33,7 @@ function fillLinks(c: Community, linksId: string): void {
     const copy = el('button', 'btn link', 'Copy your page link');
     copy.onclick = async () => {
       const url = location.origin + channelUrl(c.login);
-      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied!'; }
+      try { await navigator.clipboard.writeText(url); copy.textContent = 'Copied'; }
       catch { copy.textContent = url; }
       setTimeout(() => copy.textContent = 'Copy your page link', 1800);
     };

@@ -35,12 +35,12 @@ export async function initRemind(): Promise<void> {
   if (!box) return;
   // iPhone/iPad in the browser: reminders need the home-screen app first
   if (isIOS() && !isStandalone()) {
-    render(box, '🔔 Want a reminder each morning? Add Mizavo to your Home Screen first.', button('Get the app', 'ghost', openInstall));
+    render(box, 'Want a reminder each morning? Add Mizavo to your Home Screen first.', button('Get the app', 'ghost', openInstall));
     return;
   }
   if (!supported()) return;   // the box stays hidden
   if (Notification.permission === 'denied') {
-    render(box, '🔔 Reminders are blocked. Allow notifications for mizavo.gg in your settings to turn them on.');
+    render(box, 'Reminders are blocked. Allow notifications for mizavo.gg in your settings to turn them on.');
     return;
   }
   const sub = await currentSub().catch(() => null);
@@ -64,7 +64,7 @@ function showOff(box: HTMLElement): void {
       b.disabled = false; b.textContent = 'Try again';
     }
   });
-  render(box, '🔔 Get a reminder at 9 am (your time) when the new challenge is live.', b);
+  render(box, 'Get a reminder at 9 am (your time) when the new challenge is live.', b);
 }
 
 function showOn(box: HTMLElement, sub: PushSubscription): void {
@@ -74,7 +74,7 @@ function showOn(box: HTMLElement, sub: PushSubscription): void {
     try { await rpc('remove_push', { p_endpoint: sub.endpoint }); await sub.unsubscribe(); } catch { /* gone already */ }
     showOff(box);
   });
-  render(box, '🔔 Reminders on: 9 am your time, when a new challenge is live.', b);
+  render(box, 'Reminders on: 9 am your time, when a new challenge is live.', b);
 }
 
 async function save(sub: PushSubscription): Promise<void> {
