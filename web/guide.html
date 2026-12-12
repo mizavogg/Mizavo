@@ -61,9 +61,29 @@
     <a href="#feedback">Feedback</a>
   </nav>
 
-  <section class="step" id="login">
-    <h2><span class="n">1</span>Log in with Twitch</h2>
-    <p>Open the <a href="/">game page</a> and press <b>Log in with Twitch</b>. Mizavo uses the login only to know which channel is yours, so your games and scores stay with it. When you log in, Twitch also asks you to allow Mizavo's chat bot (<b>mizavobot</b>) in your chat: it reads answers during games so scores can be trusted, and it never posts and can't change anything on your account.</p>
+  <section class="step row" id="login">
+    <div class="txt">
+      <h2><span class="n">1</span>Log in with Twitch</h2>
+      <p>Open the <a href="/">game page</a> and press <b>Log in with Twitch</b>. Mizavo uses the login only to know which channel is yours, so your games and scores stay with it. When you log in, Twitch also asks you to allow Mizavo's chat bot (<b>mizavobot</b>) in your chat: it reads answers during games so scores can be trusted, and it never posts and can't change anything on your account.</p>
+    </div>
+    <div class="ribbed scene" data-scene="login" aria-label="Animation: pressing Log in with Twitch, allowing mizavobot, then your channel shows as connected">
+      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+      <div class="sIn slab" aria-hidden="true">
+        <div class="lBar"><span class="lLogo">Mizavo</span><span class="pill lPill"><span class="dot"></span>#yourchannel</span></div>
+        <div class="lStage">
+          <span class="btn copper lBtn" data-t="login"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v15h5v3l3-3h4l5-5V3z"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="16" y1="8" x2="16" y2="12"/></svg>Log in with Twitch</span>
+          <div class="lSheet">
+            <p class="lHead">Twitch: allow Mizavo to</p>
+            <p class="lRow"><i></i>Know your channel name</p>
+            <p class="lRow"><i></i>Let <b>mizavobot</b> read your chat</p>
+            <p class="lRow no"><i></i>Post or change anything</p>
+            <span class="btn copper small lAllow" data-t="allow">Authorize</span>
+          </div>
+          <p class="lDone">Connected. Your games and scores are saved to your channel.</p>
+        </div>
+        <svg class="cursor" width="22" height="22" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 19z" fill="#F2E8DC" stroke="#121516" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
   </section>
 
   <section class="step" id="settings">
@@ -107,8 +127,28 @@
     <p class="muted small">Keep the link to yourself: anyone with it can run your warm-up. If it leaks, press <b>New link</b> and the old one stops working.</p>
   </section>
 
-  <section class="step" id="play">
-    <h2><span class="n">4</span>Play</h2>
+  <section class="step row wide" id="play">
+    <div class="txt">
+      <h2><span class="n">4</span>Play</h2>
+      <p>Chat types its answer, and each answer drops into its bin as a ball. You pick with the keys, your pick stays secret, and at the reveal the wrong pile pops.</p>
+    </div>
+    <div class="ribbed scene" data-scene="play" aria-label="Animation: chat messages turn into balls that drop into the Fact and Fake bins, the streamer presses 1 to lock in, and the wrong pile pops">
+      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+      <div class="sIn slab pGrid" aria-hidden="true">
+        <div class="pChat well"><p class="pChatHead">Twitch chat</p><div class="pFeed"></div></div>
+        <div class="pMain">
+          <div class="pTop"><span>Fact or Fake</span><span class="pScore"><span>You <b class="pYou">2</b></span><span>Chat <b class="pChatScore">2</b></span><span class="rTimer pTimer">15</span></span></div>
+          <p class="pQ">Honey never goes bad if it's sealed.</p>
+          <div class="rBins">
+            <div class="rBin well pBin"><div class="rBinHead"><span><span class="kb">1</span> · Fact</span><span class="v pN">0</span></div><div class="rPile pPile"></div></div>
+            <div class="rBin well pBin"><div class="rBinHead"><span><span class="ko">2</span> · Fake</span><span class="v pN">0</span></div><div class="rPile pPile"></div></div>
+          </div>
+          <div class="pYouRow"><span class="kcap">1</span><span class="pLock">You locked in. Your pick stays hidden until the reveal.</span></div>
+        </div>
+        <canvas class="balls"></canvas>
+      </div>
+    </div>
+    <div class="more">
     <div class="cols">
       <div class="card">
         <h3>What chat types</h3>
@@ -127,6 +167,7 @@
     </div>
     <p>You score a point for each right answer, and chat scores a point when its most popular answer is right. At the end you'll see the final score and your top chatters.</p>
     <p class="muted small">A question never repeats on your channel, so play as much as you like.</p>
+    </div>
   </section>
 
   <section class="step" id="report">
