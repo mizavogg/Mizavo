@@ -78,7 +78,21 @@ export const OPT_COLORS: Record<RoundType, string[]> = {
   ff: [BLUE, COPPER],
   ooo: [BLUE, COPPER, '#8FB39A', '#A99BC9'],
 };
-export const KEYS: Record<RoundType, string[]> = { ff: ['1', '2'], ooo: ['A', 'B', 'C', 'D'] };
+/** One answer scheme for every mode (Dec 12, 2026): what chat types and what the streamer presses.
+ *  The other scheme still counts quietly (chat and keyboard), so nobody's answer is lost. */
+export const SCHEME: 'numbers' | 'letters' = 'numbers';
+const SHOWN = SCHEME === 'numbers' ? ['1', '2', '3', '4'] : ['A', 'B', 'C', 'D'];
+export const KEYS: Record<RoundType, string[]> = { ff: SHOWN.slice(0, 2), ooo: SHOWN.slice() };
+/** A pressed key (already lower-case) as an answer number: 1–4 or A–D, either scheme. -1 if it isn't one. */
+export function keyIndex(k: string): number {
+  if (k.length !== 1) return -1;
+  const n = '1234'.indexOf(k); return n >= 0 ? n : 'abcd'.indexOf(k);
+}
+/** "1 or 2" / "A, B, C or D", each key wrapped in <code>. */
+export function keyList(type: RoundType, tag = 'code'): string {
+  const k = KEYS[type].map((x) => `<${tag}>${x}</${tag}>`);
+  return k.length === 2 ? `${k[0]} or ${k[1]}` : `${k.slice(0, -1).join(', ')} or ${k[k.length - 1]}`;
+}
 
 /** Light, base and dark shade of each ball color: drawn as a sphere (light top-left, dark edge).
  *  White is the neutral ball (blind-mode pool, the logo). Skins can add their own entries later. */
