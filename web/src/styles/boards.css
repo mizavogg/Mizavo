@@ -7,6 +7,17 @@
 .hero p a{color:var(--blue-hi)}
 .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:40px;align-items:start}
 .panel{background:var(--glass);border:1px solid rgba(242,232,220,.12);border-radius:22px;padding:24px;box-shadow:0 40px 80px -40px #000000e6;margin-top:40px}
+/* cream board cards (build 83, Aiden Dec 12): the homepage's cream on the leaderboards, with dark, heavier text so it reads easily */
+.panel{background:#e8e2d6;color:#1e2326;border:0;border-radius:24px;box-shadow:0 30px 60px -36px rgba(0,0,0,.8)}
+.panel h2{border-bottom-color:rgba(30,35,38,.16)}
+.panel h2 span.sub,.panel .fine{color:#2a2f32;font-weight:500}
+.panel .fine a{color:#7a3f17}
+.panel .board li{border-bottom-color:rgba(30,35,38,.12);color:#1e2326}
+.panel .board .r{color:#4a4f52;font-weight:600}
+.panel .board li:first-child .r{color:#7a3f17}
+.panel .board .nm a{color:#1e2326}
+.panel .board .nm small,.panel .board .s small,.panel .board li.empty{color:#3a3f42;font-weight:500}
+.panel .skel{background:linear-gradient(90deg,rgba(30,35,38,.07) 0%,rgba(30,35,38,.14) 50%,rgba(30,35,38,.07) 100%) 0 0/200% 100%}
 .cols .panel{margin-top:0}
 .cols:has(> .panel[hidden]){grid-template-columns:1fr}   /* one board hidden: the other takes the full width */
 .panel h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule2);margin-bottom:4px}
