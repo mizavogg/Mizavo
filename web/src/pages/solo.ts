@@ -65,7 +65,7 @@ function friendly(e: unknown): string {
   if (code === 'already_played') return "You've already played today's challenge.";
   if (code === 'not_enough_questions') return "Today's challenge isn't ready. Try again in a few minutes.";
   if (code === 'daily_first') return "Play today's challenge first. Then practice unlocks.";
-  if (code === 'practice_empty') return "You've played every practice question there is. Amazing! More are coming soon.";
+  if (code === 'practice_empty') return "You've played every practice question there is. More are coming soon.";
   if (code === 'family_off') return 'This login has been turned off. Ask the person who gave it to you.';
   if (code === 'practice_off') return 'Practice is only open to family logins for now.';
   if (/failed to fetch|networkerror|load failed|network request failed/i.test(m)) return "Couldn't reach Mizavo. Check your connection and try again.";
@@ -114,7 +114,7 @@ function shareBtn(text: string, cls = 'primary'): HTMLButtonElement {
   const label = 'Share result';
   const b = btn(label, cls, async () => {
     const r = await shareText(text);
-    if (r === 'copied') b.textContent = 'Copied! Paste it anywhere';
+    if (r === 'copied') b.textContent = 'Copied. Paste it anywhere';
     else if (r === 'failed') { window.prompt('Copy your result:', text); return; }
     else return;
     setTimeout(() => (b.textContent = label), 2200);
@@ -185,7 +185,7 @@ async function loggedIn(name: string): Promise<void> {
     if (/closed test/.test(m)) {
       intro('Closed test', 'Not on the invite list yet.', m + ' If a streamer friend shared Mizavo with you, send them your Twitch name.',
         [btn('Check again', 'ghost', () => location.reload())]);
-    } else { intro("Today's challenge", 'Hmm.', '', [btn('Try again', 'ghost', () => location.reload())]); err(m); }
+    } else { intro("Today's challenge", "Can't load the challenge", '', [btn('Try again', 'ghost', () => location.reload())]); err(m); }
   }
 }
 
@@ -195,7 +195,7 @@ async function loggedOut(): Promise<void> {
     try { await loginWithTwitch(); } catch (e) { err('Login failed: ' + (e as Error).message); }
   });
   let info: Info;
-  try { info = await api.info(); } catch (e) { intro('Daily challenge', 'Hmm.', '', [login]); err(friendly(e)); return; }
+  try { info = await api.info(); } catch (e) { intro('Daily challenge', "Can't reach Mizavo", '', [login]); err(friendly(e)); return; }
   const actions = [login];
   if (info.guest_ready) actions.push(btn("Play yesterday's as a guest", 'ghost', () => beginGuest()));
   if (info.closed_test) {
@@ -252,7 +252,7 @@ function beginGuest(): void {
   guest = true; idx = 1; gScore = 0; gPts = 0; gStreak = 0; gBest = 0; gResults = []; gDate = '';
   $('#edition').textContent = "Yesterday's challenge · guest"; show($('#edition'), true);
   setScore(0, 0); show($('#scoreboard'), true);
-  loadRound().catch((e) => { intro('Daily challenge', 'Hmm.', '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); });
+  loadRound().catch((e) => { intro('Daily challenge', "Can't load this round", '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); });
 }
 
 async function loadRound(): Promise<void> {
@@ -304,7 +304,7 @@ async function choose(i: number | null): Promise<void> {
   if (i != null) ($('#opts').children[i] as HTMLElement).classList.add('picked');
   let a: Answer;
   try { a = guest ? await api.guestAnswer(idx, i) : practice ? await api.practiceAnswer(idx, i) : await api.answer(idx, i); }
-  catch (e) { busy = false; intro("Today's challenge", 'Hmm.', '', [btn('Try again', 'ghost', () => location.reload())]); err(friendly(e)); return; }
+  catch (e) { busy = false; intro("Today's challenge", "Can't load the challenge", '', [btn('Try again', 'ghost', () => location.reload())]); err(friendly(e)); return; }
   busy = false;
 
   let gained = a.points_gained ?? 0, streak = a.streak ?? 0;
@@ -333,7 +333,7 @@ async function next(): Promise<void> {
   if (idx >= 10) return finish();
   idx++;
   busy = true;
-  try { await loadRound(); } catch (e) { intro("Today's challenge", 'Hmm.', '', [btn('Try again', 'ghost', () => location.reload())]); err(friendly(e)); }
+  try { await loadRound(); } catch (e) { intro("Today's challenge", "Can't load the challenge", '', [btn('Try again', 'ghost', () => location.reload())]); err(friendly(e)); }
   finally { busy = false; }
 }
 

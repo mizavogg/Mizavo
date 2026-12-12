@@ -195,7 +195,7 @@ $('#againBtn').onclick = () => { goHome(); setupError(null); startGame(); };
 $('#homeBtn').onclick = goHome;
 $('#copyBtn').onclick = async () => {
   const t = summary();
-  try { await navigator.clipboard.writeText(t); $('#copyBtn').textContent = 'Copied!'; setTimeout(() => $('#copyBtn').textContent = 'Copy results', 1500); }
+  try { await navigator.clipboard.writeText(t); $('#copyBtn').textContent = 'Copied'; setTimeout(() => $('#copyBtn').textContent = 'Copy results', 1500); }
   catch { const box = $<HTMLTextAreaElement>('#copyBox'); box.value = t; show(box, true); box.select(); }
 };
 $('#cv').addEventListener('click', (e) => {

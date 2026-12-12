@@ -64,7 +64,7 @@ function render(): void {
     (loggedIn && page === 'play' ? nav : acts).append(b);
   }
   if (SUPPORT_URL) {
-    const a = el('a', 'support', '♥ Support'); a.href = SUPPORT_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
+    const a = el('a', 'support'); a.innerHTML = HEART_ICON; a.append('Support'); a.href = SUPPORT_URL; a.target = '_blank'; a.rel = 'noopener noreferrer';
     a.title = 'Help cover the servers (optional tip on Ko-fi)';
     acts.append(a);
   }
@@ -76,6 +76,8 @@ function wireSupport(): void {
   document.querySelectorAll<HTMLElement>('.supportWrap, #support').forEach((n) => n.classList.toggle('hidden', !SUPPORT_URL));
 }
 
+/** Line heart for Support (was a ♥ character; audit item 11). */
+const HEART_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
 const TWITCH_ICON = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15h5v3l3-3h4l5-5V3z"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="16" y1="8" x2="16" y2="12"/></svg>';
 
 let loggedIn = false, known = false;   // known: the login check has finished (avoids the button flashing)

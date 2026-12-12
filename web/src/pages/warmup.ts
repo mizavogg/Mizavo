@@ -74,7 +74,7 @@ async function nextRound(): Promise<void> {
     busy = false;
     const c = code0(e);
     if (c === 'bad_link') return idle("This warm-up link doesn't work", 'It was replaced with a new one. Copy the current link from mizavo.gg.', 'error');
-    if (c === 'not_enough_questions') { idle('All questions played!', "This channel has seen every question. More are on the way."); setTimeout(nextRound, 10 * 60 * 1000); return; }
+    if (c === 'not_enough_questions') { idle('Every question played', "This channel has seen every question. More are on the way."); setTimeout(nextRound, 10 * 60 * 1000); return; }
     if (c === 'bad_warmup') { location.reload(); return; }
     setTimeout(nextRound, 4000);   // network hiccup or "too soon": try again shortly
     return;
@@ -156,7 +156,7 @@ onAnyChat((m) => {
   // any answer-looking message wakes it up: 1, 2, A–D, fact, fake…
   if (parseVote(m.text, 'ooo') == null && parseVote(m.text, 'ff') == null) return;
   paused = false; empty = 0;
-  idle('Chat warm-up', `${m.name} started a round!`, 'loading');
+  idle('Chat warm-up', `${m.name} started a round`, 'loading');
   setTimeout(nextRound, 1200);
 });
 
