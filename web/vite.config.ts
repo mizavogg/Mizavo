@@ -30,9 +30,15 @@ function pageTransition(): Plugin {
   return {
     name: 'mizavo-page-transition',
     transformIndexHtml() {
+      const fonts = readFileSync('src/lib/fonts.css', 'utf8').trim();
       const logo = 'data:image/webp;base64,' + readFileSync('src/lib/pagefx-logo.webp').toString('base64');
       const js = readFileSync('src/lib/pagefx-head.js', 'utf8').replace('__FX_LOGO__', logo);
       return [
+        // Fonts (build 85): served from mizavo.gg instead of Google, so there's no extra trip to another server.
+        // The two files every page uses are fetched straight away; the others only load for letters outside basic Latin.
+        { tag: 'link', attrs: { rel: 'preload', href: '/fonts/dmsans-latin-v17.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+        { tag: 'link', attrs: { rel: 'preload', href: '/fonts/newsreader-latin-v26.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+        { tag: 'style', children: fonts, injectTo: 'head' },
         { tag: 'style', children: css, injectTo: 'head' },
         { tag: 'script', children: js, injectTo: 'head' },
       ];
