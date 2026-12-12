@@ -14,5 +14,7 @@
     "html_handling": "auto-trailing-slash",
     // unknown addresses show our 404.html page
     "not_found_handling": "404-page"
-  }
+  },
+  // PR previews: Cloudflare runs `npx wrangler preview` on non-main branches, which needs this block (it can stay empty)
+  "previews": {}
 }
