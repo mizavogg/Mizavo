@@ -5,7 +5,7 @@
    With "reduce motion" turned on it draws one still frame. */
 
 const BLEED = 20;          // light is drawn past each edge so the ribs never show a gap
-const LIGHT_SCALE = 0.4;   // the light is blurry anyway, so draw it small (fast on big screens)
+const LIGHT_SCALE = 0.5;   // same detail as the login glass (build 83: was 0.4, looked fuzzier)
 const SPEED = 0.7;         // a little slower than the launch screen
 const MOVING_PHASES = new Set(['setup', 'final']);
 
@@ -56,7 +56,7 @@ function paintGlow(): void {
       g.drawImage(light, sx, 0, sw * k, light.height, (r.x + (i / STRIPS) * r.w) * LIGHT_SCALE, 0, (r.w / STRIPS) * LIGHT_SCALE + 0.6, h);
     }
   }
-  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.6;
+  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.75;   // rib shine matches the login glass (build 83)
   for (const r of ribs) {
     const hx = r.x + r.w * 0.24, hw = Math.max(1.2, r.w * 0.12);
     g.drawImage(light, Math.max(0, (hx - 1) * k), 0, Math.max(1, hw * k), light.height, hx * LIGHT_SCALE, 0, hw * LIGHT_SCALE, h);
