@@ -4,7 +4,7 @@
       goes to the new page.
    2. The new page starts with that same picture (dark screen, logo, ring of balls), and the ring slowly turns
       while the page loads underneath, so nothing is ever seen loading in.
-   3. Once the page is fully loaded (images, fonts, the glass effects' first frame), the balls burst outward and
+   3. Once the page is built (its code, fonts, the glass effects' first frame), the balls burst outward and
       a hole opens in the cover from the center, following them, so the page appears from the middle out.
    Every motion goes one way (no grow-and-shrink), so nothing pulses. vite.config.ts copies this file into the
    <head> of every page at build time (the logo is built in), so the cover is up on the very first frame.
@@ -13,13 +13,16 @@
    A page can ask the cover to wait longer by putting the class "fxWait" on <html> (the Play page does this until it
    knows whether to show the launch screen or the settings screen). Not used for new tabs opened from Mizavo links
    kept in memory, the back button, the OBS warm-up page, or with reduce-motion on. If anything goes wrong, the cover
-   always clears itself within 3 seconds. Silent. */
+   always clears itself within 3 seconds. Silent.
+   Build 85 (Dec 12, 2026): quicker. The cover closes in 0.26 s (was 0.4), the next page starts downloading when a
+   link is hovered or touched, the cover opens once the page is built instead of after every picture has loaded,
+   and the opening takes about 0.45 s (was 0.7). Same logo, balls and opening hole. */
 (function () {
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
   if (reduce || !Element.prototype.animate) return;
 
-  var POP_MS = 340, BURST_MS = 560, MIN_HOLD = 160, MAX_HOLD = 3000, KEY = 'mzCover';
+  var POP_MS = 260, BURST_MS = 420, MIN_HOLD = 100, MAX_HOLD = 3000, KEY = 'mzCover';
   var COLORS = ['#7F95AD', '#B76935', '#F2E8DC', '#8FB39A', '#A99BC9', '#E7C39B'];
   var N = 16, R = 118;
   // The cover is 99% solid, never 100%: Safari stops drawing frosted-glass panels hidden behind a fully solid layer
@@ -74,13 +77,13 @@
     var A = build(), t0 = performance.now(), done = false, hold = MIN_HOLD;
     if (arriving) { settled(A); A.ring.classList.add('spin'); }
     else {   // dark from the first frame; the logo and balls pop out into the ring, then it turns while the page loads
-      A.veil.style.opacity = VEIL; hold = POP_MS + 260;
+      A.veil.style.opacity = VEIL; hold = POP_MS + 120;
       A.logo.animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: POP_MS, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
       for (var k = 0; k < A.balls.length; k++) {
         var bb = A.balls[k];
         bb.style.opacity = '1';
         bb.animate([{ transform: at(bb, 24) + ' scale(.3)', opacity: 0 }, { transform: at(bb, R) + ' scale(1)', opacity: 1 }],
-          { duration: POP_MS - 40, delay: k * 6, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+          { duration: POP_MS - 40, delay: k * 4, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
       }
       setTimeout(function () { for (var j = 0; j < A.balls.length; j++) A.balls[j].getAnimations().forEach(function (an) { an.commitStyles(); an.cancel(); }); A.ring.classList.add('spin'); }, POP_MS + 60);
     }
@@ -94,26 +97,28 @@
         for (var i = 0; i < A.balls.length; i++) {
           var b = A.balls[i];
           jobs.push(b.animate([{ transform: at(b, R), opacity: 1 }, { transform: at(b, far), opacity: 0 }],
-            { duration: BURST_MS, delay: i * 8, easing: 'cubic-bezier(.3,.55,.4,1)', fill: 'forwards' }).finished);
+            { duration: BURST_MS, delay: i * 5, easing: 'cubic-bezier(.3,.55,.4,1)', fill: 'forwards' }).finished);
         }
         jobs.push(A.logo.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.1)' }],
-          { duration: 300, easing: 'ease-in', fill: 'forwards' }).finished);
+          { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished);
         if (holeOK) {   // a hole opens from the center and follows the balls out
           // Drawn as a plain gradient (no mask, no blend mode) on its own sheet: Safari draws the page's frosted
           // glass panels as flat grey under a masked or blended layer (Nov 14). The glow sheet fades away under it.
           var hole = document.createElement('div'); hole.className = 'fxHole';
           A.layer.insertBefore(hole, A.ring);
-          A.veil.animate([{ opacity: VEIL }, { opacity: 0 }], { duration: 200, easing: 'ease-out', fill: 'forwards' });
-          jobs.push(hole.animate([{ '--hole': '0px' }, { '--hole': far + 'px' }], { duration: BURST_MS + 80, easing: 'cubic-bezier(.3,.55,.4,1)', fill: 'forwards' }).finished);
+          A.veil.animate([{ opacity: VEIL }, { opacity: 0 }], { duration: 160, easing: 'ease-out', fill: 'forwards' });
+          jobs.push(hole.animate([{ '--hole': '0px' }, { '--hole': far + 'px' }], { duration: BURST_MS + 60, easing: 'cubic-bezier(.3,.55,.4,1)', fill: 'forwards' }).finished);
         } else {
-          jobs.push(A.veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, delay: 120, easing: 'ease-out', fill: 'forwards' }).finished);
+          jobs.push(A.veil.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 340, delay: 80, easing: 'ease-out', fill: 'forwards' }).finished);
         }
         var gone = function () { A.layer.remove(); };
         Promise.all(jobs).then(gone, gone);
         setTimeout(gone, BURST_MS + 600);
       }, Math.max(0, hold - (performance.now() - t0)));
     };
-    var ready = function () {   // fully loaded, fonts ready, the page says it's ready, then two frames so the glass effects have drawn
+    // Build 85: open once the page is built (DOMContentLoaded: its HTML, styles and code are in), not at the full "load"
+    // event, which also waits for pictures further down the page (the face balls) that nobody sees under the cover.
+    var ready = function () {   // page built, fonts ready, the page says it's ready, then two frames so the glass effects have drawn
       var fonts = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
       var pageReady = new Promise(function (res) {
         if (!html.classList.contains('fxWait')) return res();
@@ -122,7 +127,7 @@
       });
       Promise.all([fonts, pageReady]).then(function () { requestAnimationFrame(function () { requestAnimationFrame(burst); }); }, burst);
     };
-    if (document.readyState === 'complete') ready(); else window.addEventListener('load', ready, { once: true });
+    if (document.readyState !== 'loading') ready(); else document.addEventListener('DOMContentLoaded', ready, { once: true });
     setTimeout(burst, MAX_HOLD);   // safety net: never leave the cover up
   }
 
@@ -153,9 +158,40 @@
       b.animate([{ transform: at(b, 24) + ' scale(.3)', opacity: 0 }, { transform: at(b, R) + ' scale(1)', opacity: 1 }],
         { duration: POP_MS - 40, delay: i * 6, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
     }
+    prefetch(href);
     try { sessionStorage.setItem(KEY, '1'); } catch (er) {}
-    setTimeout(function () { location.href = href; }, POP_MS + 60);
+    setTimeout(function () { location.href = href; }, POP_MS);
   }, false);
+
+  /* ---------- build 85: fetch the next page early ----------
+     When a pointer rests on a Mizavo link, a finger touches one, or the keyboard focuses one, the browser starts
+     downloading that page in the background, so by the time the cover has closed the page is already here.
+     Each page is fetched once at most. Browsers without prefetch (Safari) just skip it. */
+  var fetched = {};
+  function prefetch(href) {
+    var u = href.split('#')[0];
+    if (fetched[u]) return; fetched[u] = 1;
+    try {
+      if (HTMLScriptElement.supports && HTMLScriptElement.supports('speculationrules')) {   // Chrome and Edge: kept ready for the click
+        var sr = document.createElement('script'); sr.type = 'speculationrules';
+        sr.textContent = JSON.stringify({ prefetch: [{ source: 'list', urls: [u] }] }); document.head.appendChild(sr);
+      } else { var l = document.createElement('link'); l.rel = 'prefetch'; l.href = u; document.head.appendChild(l); }   // Firefox
+    } catch (er) {}
+  }
+  var early = function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a) return;
+    var href = internal(a, { defaultPrevented: false, button: 0 });
+    if (href) prefetch(href);
+  };
+  var hoverT = 0;
+  document.addEventListener('pointerover', function (e) {   // mouse: only once it has rested on the link a moment
+    if (e.pointerType !== 'mouse') return;
+    clearTimeout(hoverT); hoverT = setTimeout(function () { early(e); }, 65);
+  }, { passive: true });
+  document.addEventListener('pointerout', function () { clearTimeout(hoverT); }, { passive: true });
+  document.addEventListener('pointerdown', early, { passive: true });   // touch and pen: as the finger lands
+  document.addEventListener('focusin', early);
   // coming back with the back button (page restored from memory): make sure no cover is left over
   window.addEventListener('pageshow', function (e) {
     if (e.persisted) { leaving = false; var l = document.querySelectorAll('.fxLayer'); for (var i = 0; i < l.length; i++) l[i].remove(); }
