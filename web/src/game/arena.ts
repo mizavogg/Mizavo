@@ -385,6 +385,14 @@ function draw(): void {
 }
 
 export function startLoop(): void {
-  const loop = () => { step(); draw(); requestAnimationFrame(loop); };
+  // build 86: with no round on screen and no balls left (launch and settings screens), clear once and then rest,
+  // instead of wiping an empty canvas 60 times a second
+  let idle = false;
+  const loop = () => {
+    const empty = !S.R && !orbs.length && !parts.length;
+    if (!empty || !idle) { step(); draw(); }
+    idle = empty;
+    requestAnimationFrame(loop);
+  };
   requestAnimationFrame(loop);
 }

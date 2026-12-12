@@ -4,8 +4,7 @@
    Log in, Get the app and Support go in a small box right after the nav (.navActs). On phones the page links
    get their own row and wrap instead of scrolling, and that box stays up top beside the logo (build 79). */
 import { el, store } from './dom';
-import { supabase, loginWithTwitch } from './supabase';
-import { channelUrl } from './boards';
+import { channelUrl } from './site';
 import { trackView } from './track';
 import { initApp } from './app';
 import { canOfferApp, initInstall, openInstall } from './install';
@@ -107,9 +106,29 @@ function wireFamilyDoor(): void {
   });
 }
 
+/** Build 86: the login code (Supabase, about 60 KB) only loads when it's needed. A visitor who has never logged in on
+    this device has no saved login, so the nav knows straight away that they're logged out, and pages like the Guide
+    and Privacy never download it. It loads when there's a saved login to check, when Twitch has just sent someone
+    back here (?code=), or when Log in is pressed. Pages that use the database (Play, Daily, boards) load it anyway. */
+const db = () => import('./supabase');
+const loginWithTwitch = async (): Promise<void> => (await db()).loginWithTwitch();
+const hasSavedLogin = (): boolean => {
+  try { return !!localStorage.getItem('sb-puhnuwstlujkvevsromj-auth-token') || /[?&]code=/.test(location.search); }
+  catch { return true; }   // storage blocked: ask Supabase
+};
+
 export function initNav(): void {
   initApp(); initInstall(); window.addEventListener('mz-install', render);
   render(); wireSupport(); wireFamilyDoor(); trackView();
+  if (!hasSavedLogin()) {
+    loggedIn = false; known = true; store.remove('mz_login'); store.remove('mz_admin'); render();
+    // pages that already loaded it (Play, Daily, Family login) still listen, so logging in there updates the bar
+    if (!(globalThis as { mzDb?: boolean }).mzDb) return;
+  }
+  db().then(({ supabase }) => watchLogin(supabase), () => { known = true; render(); });
+}
+
+function watchLogin(supabase: Awaited<ReturnType<typeof db>>['supabase']): void {
   supabase.auth.getSession().then(({ data }) => {
     loggedIn = !!data.session; known = true;
     if (!loggedIn) { store.remove('mz_login'); store.remove('mz_admin'); }
@@ -124,6 +143,7 @@ export function initNav(): void {
 
 /** Ask the server whether this account is an admin; remember it so the Admin link shows right away next time. */
 async function checkAdmin(): Promise<void> {
+  const { supabase } = await db();
   const { data, error } = await supabase.rpc('my_access');
   if (error) return;
   const admin = !!(data as { is_admin?: boolean } | null)?.is_admin;

@@ -6,8 +6,8 @@
 
    Not counted: admins (the server checks), any device the admin page has been opened on (mz_notrack),
    robots/automated browsers, and the OBS warm-up page (it never calls initNav). */
-import { supabase } from './supabase';
 import { store } from './dom';
+import { DB_KEY, DB_URL } from './site';
 
 const VISIT_IDLE_MS = 30 * 60 * 1000;   // a "visit" ends after 30 minutes with no new page
 const BOT = /bot|crawl|spider|slurp|headless|lighthouse|preview|facebookexternalhit|embedly|discord|telegram|whatsapp/i;
@@ -84,11 +84,22 @@ export function trackView(): void {
     try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch { /* old browser */ }
 
     // wait until the page has settled so the counter never competes with the page loading
+    // build 86: logged-out visitors on pages without the login code (Guide, Privacy, 404) are counted with one plain
+    // request, so those pages never download it. Logged in: through Supabase, which sends the login (admins aren't counted).
     const send = () => {
-      supabase.rpc('track_view', {
+      const args = {
         p_visitor: visitor, p_visit: visit, p_path: pageName(), p_referrer: referrerHost(), p_source: source,
         p_device: device(), p_browser: browser(), p_tz: tz, p_lang: (navigator.language || '').slice(0, 12), p_new: isNew,
-      }).then(() => { /* nothing to do */ }, () => { /* a missed count is fine */ });
+      };
+      let saved = true;
+      try { saved = !!localStorage.getItem('sb-puhnuwstlujkvevsromj-auth-token'); } catch { /* ask Supabase */ }
+      const sent = saved || (globalThis as { mzDb?: boolean }).mzDb
+        ? import('./supabase').then(({ supabase }) => supabase.rpc('track_view', args))
+        : fetch(DB_URL + '/rest/v1/rpc/track_view', {
+            method: 'POST', keepalive: true, body: JSON.stringify(args),
+            headers: { apikey: DB_KEY, Authorization: 'Bearer ' + DB_KEY, 'Content-Profile': 'public', 'Content-Type': 'application/json' },   // the same headers Supabase's own code sends
+          });
+      sent.then(() => { /* nothing to do */ }, () => { /* a missed count is fine */ });
     };
     if (document.readyState === 'complete') setTimeout(send, 400);
     else addEventListener('load', () => setTimeout(send, 400), { once: true });
