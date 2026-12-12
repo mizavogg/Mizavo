@@ -165,7 +165,100 @@ function playScene(box: HTMLElement): Scene {
   };
 }
 
-const SCENES: Record<string, (box: HTMLElement) => Scene> = { login: loginScene, play: playScene };
+
+/* ---------- 2. Settings ---------- */
+function settingsScene(box: HTMLElement): Scene {
+  const segs = new Map([...box.querySelectorAll<HTMLElement>('.seg')].map((g) => [g.dataset.seg!, g]));
+  const min = box.querySelector<HTMLElement>('.sMin')!, tgs = new Map([...box.querySelectorAll<HTMLElement>('.tg')].map((t) => [t.dataset.tg!, t]));
+  /** Slides the glass bubble onto option `i` of a picker. */
+  const pick = (name: string, i: number) => {
+    const g = segs.get(name)!, opts = [...g.querySelectorAll('span')], bub = g.querySelector<HTMLElement>('.bub')!;
+    opts.forEach((o, k) => o.classList.toggle('on', k === i));
+    bub.style.left = opts[i].offsetLeft + 'px'; bub.style.width = opts[i].offsetWidth + 'px';
+  };
+  const mins = (s: string) => { if (min.textContent !== s) { min.textContent = s; min.classList.add('bump'); setTimeout(() => min.classList.remove('bump'), 300); } };
+  const tog = (n: string, on: boolean) => tgs.get(n)!.classList.toggle('on', on);
+  const base = () => { pick('mode', 0); pick('diff', 3); pick('rounds', 1); pick('secs', 1); mins('5'); tog('blind', true); tog('final', true); tog('streamer', false); };
+  new ResizeObserver(() => { for (const [n, g] of segs) { const i = [...g.querySelectorAll('span')].findIndex((o) => o.classList.contains('on')); if (i >= 0) pick(n, i); } }).observe(box);
+  return {
+    play(at) {
+      base();
+      at(900, () => pick('mode', 1)); at(1700, () => pick('mode', 2)); at(2500, () => pick('mode', 0));
+      at(3300, () => pick('diff', 0)); at(4000, () => pick('diff', 2)); at(4700, () => pick('diff', 3));
+      at(5500, () => { pick('secs', 2); }); at(6300, () => { pick('secs', 3); });
+      at(7100, () => { pick('secs', 1); pick('rounds', 0); mins('3'); }); at(7900, () => { pick('rounds', 1); mins('5'); });
+      at(8700, () => tog('streamer', true)); at(9500, () => tog('blind', false)); at(10100, () => tog('blind', true));
+      at(11000, () => tog('streamer', false));
+      return 12000;
+    },
+    still: base,
+  };
+}
+
+/* ---------- 3. OBS ---------- */
+function obsScene(box: HTMLElement): Scene {
+  const set = (s: string) => { box.dataset.s = s; };
+  return {
+    play(at) {
+      set('');
+      at(600, () => set('cap'));
+      at(2000, () => set('cap alt'));
+      at(2800, () => set('cap alt crop'));
+      at(3900, () => set('cap crop'));
+      at(4600, () => set('cap crop zone'));
+      at(5400, () => set('cap crop zone cam'));
+      return 9000;
+    },
+    still() { set('cap crop zone cam'); },
+  };
+}
+
+/* ---------- Starting Soon warm-up ---------- */
+const WARM_QS: [string, number][] = [['Octopuses have three hearts.', 0], ['The Great Wall of China is visible from the Moon with the naked eye.', 1], ['Sound travels faster in water than in air.', 0]];
+function warmupScene(box: HTMLElement): Scene {
+  const piles = [...box.querySelectorAll<HTMLElement>('.wuPile')], bins = [...box.querySelectorAll<HTMLElement>('.wuBin')];
+  const q = box.querySelector<HTMLElement>('.wuQ')!, t = box.querySelector<HTMLElement>('.wuT')!;
+  let n = 0;
+  const clear = () => { piles.forEach((p) => (p.textContent = '')); bins.forEach((b) => b.classList.remove('right', 'wrong')); };
+  const ball = (i: number) => piles[i].append(document.createElement('i'));
+  return {
+    play(at) {
+      const [text, ans] = WARM_QS[n++ % WARM_QS.length]; clear(); q.textContent = text; t.textContent = '35';
+      const votes = ans === 0 ? [11, 5] : [4, 12], order: number[] = [];
+      votes.forEach((v, i) => { for (let k = 0; k < v; k++) order.push(i); }); order.sort(() => Math.random() - 0.5);
+      order.forEach((b, i) => at(300 + i * 280 + Math.random() * 120, () => ball(b)));
+      for (let s = 34; s >= 0; s -= 1) at((35 - s) * 150, () => (t.textContent = String(s)));
+      at(5600, () => { bins[ans].classList.add('right'); bins[1 - ans].classList.add('wrong'); piles[1 - ans].querySelectorAll('i').forEach((b, k) => setTimeout(() => b.classList.add('pop'), k * 60)); });
+      return 8200;
+    },
+    still() { clear(); q.textContent = WARM_QS[0][0]; t.textContent = '12'; for (let k = 0; k < 11; k++) ball(0); for (let k = 0; k < 5; k++) ball(1); },
+  };
+}
+
+/* ---------- 5. Report ---------- */
+function reportScene(box: HTMLElement): Scene {
+  const inner = box.querySelector<HTMLElement>('.sIn')!, cur = box.querySelector<SVGElement>('.cursor')!;
+  const link = box.querySelector<HTMLElement>('[data-t="report"]')!, opt = box.querySelector<HTMLElement>('[data-t="pick"]')!, send = box.querySelector<HTMLElement>('[data-t="send"]')!;
+  const set = (s: string) => { box.dataset.s = s; };
+  return {
+    play(at) {
+      set(''); opt.classList.remove('sel'); cur.classList.remove('on'); cur.style.transition = 'none';
+      const r = inner.getBoundingClientRect(); cur.style.transform = `translate(${r.width - 40}px,${r.height - 30}px)`;
+      at(300, () => { cur.style.transition = ''; cur.classList.add('on'); aim(cur, inner, link); });
+      tap(link, at, 1200);
+      at(1450, () => set('dlg'));
+      at(2100, () => aim(cur, inner, opt));
+      at(2900, () => opt.classList.add('sel'));
+      at(3300, () => aim(cur, inner, send));
+      tap(send, at, 4200);
+      at(4500, () => { set('done'); cur.classList.remove('on'); });
+      return 7800;
+    },
+    still() { set('done'); },
+  };
+}
+
+const SCENES: Record<string, (box: HTMLElement) => Scene> = { login: loginScene, settings: settingsScene, obs: obsScene, warmup: warmupScene, play: playScene, report: reportScene };
 
 export function initScenes(): void {
   document.querySelectorAll<HTMLElement>('.scene').forEach((box, i) => {
