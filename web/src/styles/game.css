@@ -334,7 +334,7 @@ body[data-phase=final] #testTag{display:none}
 /* ---------- cleaner settings screen (Nov 7): flat like the homepage, moving glass behind ---------- */
 .pageGlass.moving{background:linear-gradient(180deg,#1d2021,#151819,#101213)}
 .pageGlass canvas{position:absolute;display:block}
-.pageGlass .pgGlow{top:-20px;left:-20px;width:calc(100% + 40px);height:calc(100% + 40px);filter:blur(2.5px) saturate(1.1);opacity:.9}
+.pageGlass .pgGlow{top:-20px;left:-20px;width:calc(100% + 40px);height:calc(100% + 40px);filter:blur(2.5px) saturate(1.15);opacity:.9}
 .pageGlass .pgEdges{top:0;left:0;width:100%;height:100%}
 /* settings screen (Nov 9): the glass light sits at the top of the page and fades into the dark background
    (ombré), so the settings and text below it stay easy to read. It scrolls away with the page. */
@@ -433,7 +433,7 @@ body[data-phase=setup] #status{display:none}                 /* the chat pill on
   /* darker toward the left (where the text is) and toward the bottom, so the glass fades into the page (Nov 11) */
   background:linear-gradient(180deg,rgba(18,21,22,.25) 0%,rgba(18,21,22,.55) 35%,rgba(18,21,22,.9) 75%,#121516 100%),
     linear-gradient(90deg,rgba(18,21,22,.82) 0%,rgba(18,21,22,.6) 45%,rgba(18,21,22,.35) 100%)}
-.pageGlass .pgGlow{opacity:.75}
+.pageGlass .pgGlow{opacity:.85}   /* build 83: a bit brighter and crisper, like the login glass; the dark layer above still keeps text readable */
 body[data-phase=setup] .pageGlass{position:fixed;height:auto;bottom:0;-webkit-mask-image:none;mask-image:none}
 /* settings card: a slab of thick frosted glass */
 .setupCard{background:linear-gradient(160deg,rgba(242,232,220,.085),rgba(242,232,220,.025) 45%,rgba(242,232,220,.04));-webkit-backdrop-filter:blur(26px) saturate(150%);backdrop-filter:blur(26px) saturate(150%);
