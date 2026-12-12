@@ -3,7 +3,7 @@
    The answer only arrives from reveal_round, after the timer ends or the streamer locks in. */
 import { $, el, show, store } from '../lib/dom';
 import { SITE_URL } from '../lib/site';
-import { S, OPT_COLORS, KEYS, SPHERE, type Difficulty, type Mode, type Round, type Viewer } from './state';
+import { S, OPT_COLORS, KEYS, SPHERE, keyList, type Difficulty, type Mode, type Round, type Viewer } from './state';
 import { api, chatServer, friendly, type ActiveGame, type RoundData, type ViewerResult } from './api';
 import { dropStreamerBall, layout, popWrong, resetArena, sortPool } from './arena';
 import { fitStatement } from './fit';
@@ -41,6 +41,22 @@ export function confirmBox(title: string, text: string, ok: string): Promise<boo
     $('#confirmOk').onclick = () => { d.close(); res(true); };
     $('#confirmCancel').onclick = () => { d.close(); res(false); };
     d.oncancel = () => res(false);
+  });
+}
+
+/* ---------- one-time tip: answer by keyboard (Dec 12) ----------
+   Streamers were seen moving the mouse to their answer while chat watched it. Shown once per device,
+   before the first game, and only where there's a mouse (phones have no keys to press). */
+const KEYS_SEEN = 'mz_keystip';
+function keysTip(): Promise<void> {
+  if (store.get(KEYS_SEEN) || !matchMedia('(hover:hover) and (pointer:fine)').matches) return Promise.resolve();
+  const d = $<HTMLDialogElement>('#keysDlg');
+  $('#keysPick').innerHTML = (S.mode === 'ff' ? KEYS.ff : KEYS.ooo).map((k) => `<kbd>${k}</kbd>`).join('');
+  d.showModal(); $('#keysOk').focus();
+  return new Promise((res) => {
+    const done = () => { store.set(KEYS_SEEN, '1'); res(); };
+    $('#keysOk').onclick = () => d.close();
+    d.onclose = done;   // Got it, Esc or Enter all count as seen
   });
 }
 
@@ -100,6 +116,7 @@ export async function startGame(): Promise<void> {
   readSettings(); setupError(null);
   S.busy = true; $<HTMLButtonElement>('#startBtn').disabled = true;
   try {
+    await keysTip();
     const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, pickedCategories(), S.difficulty);
     if (g.filled_from_difficulty) showNote(fillNote(g.filled_from_difficulty, S.difficulty));
     connectChat();
@@ -229,15 +246,17 @@ export function startRound(): void {
   R.opts.forEach((o, i) => {
     const b = el('button', 'opt'); b.style.setProperty('--c', R.colors[i]); b.style.setProperty('--ball', SPHERE[R.colors[i]]);
     b.dataset.sfx = 'off';   // plays the pick sound instead of the button tap
-    b.append(el('span', 'key', keys[i]), document.createTextNode(o));
+    b.append(el('span', 'key', keys[i]), document.createTextNode(o), el('kbd', 'kc', keys[i]));   // keycap: press it instead of clicking
+    b.title = `Press ${keys[i]} on your keyboard`;
     b.onclick = () => pick(i); box.append(b);
   });
-  $('#hint').innerHTML = R.type === 'ff'
-    ? 'Chat: type <code>1</code> for Fact or <code>2</code> for Fake. <span class="more">Your first answer counts.</span>'
-    : 'Chat: type <code>A</code>, <code>B</code>, <code>C</code> or <code>D</code>. <span class="more">Your first answer counts.</span>';
+  $('#hint').innerHTML = (R.type === 'ff'
+    ? `Chat: type <code>${keys[0]}</code> for Fact or <code>${keys[1]}</code> for Fake.`
+    : `Chat: type ${keyList('ooo')}.`) + ' <span class="more">Your first answer counts.</span>';
   // from round 2 on: Twitch blocks the exact same message twice in 30 s, so tell chat how to repeat an answer
   const tip = $('#repeatTip');
-  tip.innerHTML = R.type === 'ff' ? 'Same answer as last round? Type <code>11</code> or <code>22</code>.' : 'Same answer as last round? Type <code>AA</code>, <code>BB</code>…';
+  const twice = keys.map((k) => `<code>${k}${k}</code>`);
+  tip.innerHTML = 'Same answer as last round? Type ' + (R.type === 'ff' ? `${twice[0]} or ${twice[1]}.` : `${twice[0]}, ${twice[1]}…`);
   show(tip, R.idx > 1);
   show($('#below'), true); show($('#explain'), false);
   fitStatement(); layout();   // the question shrinks to fit, then the ball area takes the height that's left

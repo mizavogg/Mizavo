@@ -122,7 +122,7 @@ try {
           <span class="stepLbl" id="modeLbl">Game</span>
           <div class="modes" id="modes">
             <button type="button" class="mode sel" data-mode="ff"><b><span class="ball blue"></span>Fact or Fake</b><span>Chat types 1 or 2</span></button>
-            <button type="button" class="mode" data-mode="ooo"><b><span class="ball orange"></span>Odd One Out</b><span>Chat types A to D</span></button>
+            <button type="button" class="mode" data-mode="ooo"><b><span class="ball orange"></span>Odd One Out</b><span>Chat types 1 to 4</span></button>
             <button type="button" class="mode" data-mode="mix"><b><span class="ball"></span>Mixed</b><span>Both, taking turns</span></button>
           </div>
         </div>
@@ -205,9 +205,9 @@ try {
           <ul class="note howList">
             <li>Chat just types the answer. No commands, no sign-up.</li>
             <li><b>Fact or Fake:</b> type <code>1</code> for Fact, <code>2</code> for Fake.</li>
-            <li><b>Odd One Out:</b> type <code>A</code>, <code>B</code>, <code>C</code> or <code>D</code>.</li>
+            <li><b>Odd One Out:</b> type <code>1</code>, <code>2</code>, <code>3</code> or <code>4</code>.</li>
             <li>First answer counts. No changing it.</li>
-            <li>Same answer as last round? Type <code>11</code> or <code>AA</code> (Twitch blocks the same message twice in a row).</li>
+            <li>Same answer as last round? Type <code>11</code> or <code>22</code> (Twitch blocks the same message twice in a row).</li>
             <li>You answer by tapping or with the number keys.</li>
           </ul>
           <p class="note"><a href="/guide">Streamer guide →</a></p>
@@ -334,8 +334,8 @@ try {
         <p class="err hidden" id="gateMsg" role="alert"></p>
         <ol class="steps">
           <li><span class="num">01 / Fact or Fake</span><h3>Is it true?</h3><p>One statement on screen. You pick a side, and chat types 1 or 2.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span></div></li>
-          <li><span class="num">02 / Odd One Out</span><h3>Which one doesn't belong?</h3><p>Four things, one misfit. Chat types A to D.</p><div class="keys" aria-hidden="true"><span class="key b">A</span><span class="key o">B</span><span class="key s">C</span><span class="key l">D</span></div></li>
-          <li><span class="num">03 / Mix</span><h3>A bit of both.</h3><p>Shuffled together. Good for longer streams.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span><span class="sep"></span><span class="key b">A</span><span class="key o">B</span><span class="key s">C</span><span class="key l">D</span></div></li>
+          <li><span class="num">02 / Odd One Out</span><h3>Which one doesn't belong?</h3><p>Four things, one misfit. Chat types 1 to 4.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span><span class="key s">3</span><span class="key l">4</span></div></li>
+          <li><span class="num">03 / Mix</span><h3>A bit of both.</h3><p>Shuffled together. Good for longer streams.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span><span class="key s">3</span><span class="key l">4</span></div></li>
         </ol>
         <p class="launchHow">Viewers don't need an account: their first answer in chat counts. <a class="guideLink" href="/guide">Streamer guide</a> · <a class="guideLink" href="/today">Leaderboards</a></p>
         <div class="ribbed soft homeDaily" id="homeDaily">
@@ -377,6 +377,14 @@ try {
     <button class="btn ghost" id="confirmCancel">Cancel</button>
     <button class="btn danger" id="confirmOk">OK</button>
   </div>
+</dialog>
+
+<dialog id="keysDlg" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Answer with your keyboard</h2>
+  <p>Chat can see your mouse. If it drifts toward an answer, they'll follow you. Press the keys instead, and chat can't tell what you picked.</p>
+  <div class="keysRow"><span id="keysPick"></span><span>to pick</span><span class="sep"></span><kbd>Enter</kbd><span>to reveal early</span></div>
+  <p class="muted small">Each answer shows its key in the corner.</p>
+  <div class="dlgActions"><button class="btn primary" id="keysOk">Got it</button></div>
 </dialog>
 
 <dialog id="reportDlg">
