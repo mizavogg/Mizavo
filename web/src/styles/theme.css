@@ -44,6 +44,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
 .hidden{display:none!important}
 a{color:var(--paper)}
+b,strong{font-weight:600}   /* bold text a step lighter than the browser's 700 (build 80) */
 ::selection{background:rgba(183,105,53,.35)}
 
 /* header */
@@ -61,7 +62,7 @@ a{color:var(--paper)}
 .score .ch:before{content:"";width:1px;height:20px;background:var(--rule2);margin-right:4px}
 
 /* shared bits */
-.sticker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.sticker{display:inline-block;font-size:13px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .chip{display:inline-flex;align-items:center;font-size:13px;font-weight:500;padding:5px 11px;border:1px solid var(--rule2);border-radius:999px;color:var(--muted)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;min-height:44px;border-radius:12px;font-weight:600;font-size:15px;transition:transform .08s,background .15s,border-color .15s,box-shadow .15s;text-decoration:none}
 .btn:active{transform:translateY(1px)}
