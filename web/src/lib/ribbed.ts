@@ -69,11 +69,14 @@ export function ribbedGlass(box: HTMLElement, glowCv: HTMLCanvasElement, edgesCv
     paintEdges();
     return true;
   }
+  // build 86: the light drifts slowly (one sweep takes about 40 seconds), so 30 frames a second looks the same as 60
+  // and halves the work, like the hero and settings glass already do. More processor left for OBS.
+  let lastPaint = -1e9;
   function frame(t: number): void {
-    paintLight(t); paintGlow();
+    if (t - lastPaint >= 32) { lastPaint = t; paintLight(t); paintGlow(); }
     if (visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(frame);
   }
-  const go = () => { cancelAnimationFrame(raf); if (measure()) raf = requestAnimationFrame(frame); };
+  const go = () => { cancelAnimationFrame(raf); lastPaint = -1e9; if (measure()) raf = requestAnimationFrame(frame); };
   new ResizeObserver(go).observe(box);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) go(); }).observe(box);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) go(); });
