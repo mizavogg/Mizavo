@@ -9,7 +9,7 @@ import { $, el, show } from '../lib/dom';
 import { rpc, supabase, loginWithTwitch } from '../lib/supabase';
 import { plural } from '../lib/boards';
 import { initNav, rememberLogin } from '../lib/nav';
-import { OPT_COLORS, KEYS, SPHERE } from '../game/state';
+import { OPT_COLORS, KEYS, SPHERE, keyIndex } from '../game/state';
 import { SITE_HOST } from '../lib/site';
 import { shareText } from '../lib/share';
 import { showStanding } from '../lib/standing';
@@ -268,7 +268,7 @@ async function loadRound(): Promise<void> {
   opts.forEach((o, i) => {
     const c = OPT_COLORS[q!.type][i];
     const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--ball', SPHERE[c]);
-    b.append(el('span', 'key', KEYS[q!.type][i]), document.createTextNode(o));
+    b.append(el('span', 'key', KEYS[q!.type][i]), document.createTextNode(o), el('kbd', 'kc', KEYS[q!.type][i]));
     b.dataset.sfx = 'off';   // plays the pick sound instead of the button tap
     b.onclick = () => choose(i); box.append(b);
   });
@@ -368,8 +368,9 @@ $('#logoutBtn').onclick = async () => { await supabase.auth.signOut(); if (famil
 document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (phase === 'vote' && q) {
-    if (q.type === 'ff') { if (k === '1' || k === 'arrowleft') choose(0); else if (k === '2' || k === 'arrowright') choose(1); }
-    else { const m = 'abcd'.indexOf(k); if (m >= 0) choose(m); else if ('1234'.includes(k) && k.length === 1) choose(+k - 1); }
+    const m = keyIndex(k), n = q.type === 'ff' ? 2 : (q.items || []).length;   // 1–4 or A–D, either scheme
+    if (m >= 0 && m < n) choose(m);
+    else if (q.type === 'ff' && k === 'arrowleft') choose(0); else if (q.type === 'ff' && k === 'arrowright') choose(1);
   } else if (phase === 'reveal' && k === 'enter') { e.preventDefault(); next(); }
 });
 

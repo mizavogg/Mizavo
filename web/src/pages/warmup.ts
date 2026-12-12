@@ -9,7 +9,7 @@
    Silent on purpose: OBS never clicks the page, so the browser never plays sound. Balls show chatters' Twitch pictures. */
 import { $, el } from '../lib/dom';
 import { rpc } from '../lib/supabase';
-import { S, OPT_COLORS, type RoundType, type Round } from '../game/state';
+import { S, OPT_COLORS, KEYS, keyList, type RoundType, type Round } from '../game/state';
 import { layout, resetArena, startLoop, popWrong, setFitHeight } from '../game/arena';
 import { connectTwitch, onAnyChat, parseVote } from '../game/chat';
 import { setPictureKey } from '../game/avatars';
@@ -87,7 +87,7 @@ async function nextRound(): Promise<void> {
   resetArena();
   $('#wStatement').textContent = q.type === 'ff' ? R.statement : "Which one doesn't belong?";
   $('#wMode').textContent = q.type === 'ff' ? 'Fact or Fake' : 'Odd One Out';
-  $('#wHow').innerHTML = (q.type === 'ff' ? 'Type <kbd>1</kbd> Fact or <kbd>2</kbd> Fake in ' : 'Type <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> or <kbd>D</kbd> in ') + whoseChat();
+  $('#wHow').innerHTML = (q.type === 'ff' ? `Type <kbd>${KEYS.ff[0]}</kbd> Fact or <kbd>${KEYS.ff[1]}</kbd> Fake in ` : `Type ${keyList('ooo', 'kbd')} in `) + whoseChat();
   $('#wExplain').replaceChildren();
   setState('vote');
   layout();

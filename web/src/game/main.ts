@@ -1,7 +1,7 @@
 /* Mizavo — the game page: login, settings, buttons and keys. Everything starts here. */
 import { $, show, store } from '../lib/dom';
 import { supabase, loginWithTwitch } from '../lib/supabase';
-import { S, type Mode } from './state';
+import { S, keyIndex, type Mode } from './state';
 import { api, chatServer, friendly, type Channel } from './api';
 import { startLoop, binAt } from './arena';
 import { disconnectTwitch } from './chat';
@@ -213,8 +213,9 @@ document.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   if (S.phase === 'setup' && k === 'enter') { e.preventDefault(); startGame(); return; }
   if (S.phase === 'vote' && S.R) {
-    if (S.R.type === 'ff') { if (k === '1' || k === 'arrowleft') pick(0); else if (k === '2' || k === 'arrowright') pick(1); }
-    else { const m = 'abcd'.indexOf(k); if (m >= 0) pick(m); else if ('1234'.includes(k) && k.length === 1) pick(+k - 1); }
+    const m = keyIndex(k);   // 1–4 or A–D in every mode, whichever scheme is shown
+    if (m >= 0 && m < S.R.opts.length) pick(m);
+    else if (S.R.type === 'ff' && k === 'arrowleft') pick(0); else if (S.R.type === 'ff' && k === 'arrowright') pick(1);
     if (k === 'enter') { e.preventDefault(); revealNow(); }
     return;
   }

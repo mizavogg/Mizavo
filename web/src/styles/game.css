@@ -617,3 +617,17 @@ body.closedTest .loginFine{display:none}
   .setupCard .form{grid-template-columns:1fr}
   .folds{grid-template-columns:1fr}
 }
+/* keycap on each answer (Dec 12): streamers answer by keyboard so chat can't follow their mouse.
+   Only where there's a mouse; phones and tablets have no keys to press. */
+.opt{position:relative}
+.opt .kc{display:none;position:absolute;top:7px;right:8px;margin:0;min-width:20px;height:20px;padding:0 5px;border-radius:5px;
+  font:600 11px/18px var(--sans);text-align:center;color:inherit;opacity:.55;border:1px solid currentColor;border-bottom-width:2px;pointer-events:none}
+@media(hover:hover) and (pointer:fine){ .opt .kc{display:block} }
+/* one-time keyboard tip */
+#keysDlg{max-width:min(480px,calc(100% - 24px))}
+.keysRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:16px 0 14px;color:var(--paper);font-size:15px}
+.keysRow kbd,#keysPick kbd{display:inline-flex;align-items:center;justify-content:center;min-width:36px;height:36px;padding:0 10px;margin:0;
+  font:600 16px var(--sans);opacity:1;color:var(--paper);background:rgba(242,232,220,.08);border:1px solid rgba(242,232,220,.28);border-bottom-width:3px;border-radius:9px}
+#keysPick{display:inline-flex;gap:6px}
+.keysRow .sep{width:1px;height:24px;background:var(--rule2);margin:0 6px}
+#keysDlg .small{font-size:14px}

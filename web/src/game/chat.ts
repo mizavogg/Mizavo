@@ -10,14 +10,15 @@ export function parseVote(text: string, type: RoundType): number | null {
   const t = String(text).trim().toLowerCase().replace(/^!(?:vote|v)\s*/, '');
   if (t.length > 12) return null;
   // Twitch blocks the exact same message twice in 30 seconds, so a repeat answer can carry a little extra:
-  // "11", "1.", "1!" count as 1 and "AA", "b!" as A/B. Same rules as the server (migration 50).
+  // "11", "1.", "1!" count as 1 and "AA", "b!" as A/B. Same rules as the server (migrations 50 and 55).
+  // Numbers and letters both count in every mode (A/B in Fact or Fake since migration 55).
   const m = t.match(/^([a-z]+|[0-9]+)(?:[^a-z0-9].*)?$/);
   if (!m) return null;
   let w = m[1];
   if (/^(.)\1+$/.test(w)) w = w[0];
   if (type === 'ff') {
-    if (/^(1|fact|true|real|yes|t)$/.test(w)) return 0;
-    if (/^(2|fake|false|cap|no)$/.test(w)) return 1;
+    if (/^(1|a|fact|true|real|yes|t)$/.test(w)) return 0;
+    if (/^(2|b|fake|false|cap|no)$/.test(w)) return 1;
     return null;
   }
   if (/^[a-d]$/.test(w)) return w.charCodeAt(0) - 97;

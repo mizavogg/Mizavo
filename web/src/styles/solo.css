@@ -114,3 +114,9 @@
 .famFld{display:flex;flex-direction:column;gap:6px;font-size:12px;font-weight:600;letter-spacing:0;color:var(--muted)}
 .famFld input{background:var(--well);border:1px solid var(--rule2);border-radius:12px;padding:12px 12px;font-size:16px;color:var(--paper);text-transform:none;letter-spacing:0;width:100%}
 .famFld input:focus{outline:none;border-color:var(--orange-hi)}
+/* keycap on each answer (Dec 12): streamers answer by keyboard so chat can't follow their mouse.
+   Only where there's a mouse; phones and tablets have no keys to press. */
+.opt{position:relative}
+.opt .kc{display:none;position:absolute;top:7px;right:8px;margin:0;min-width:20px;height:20px;padding:0 5px;border-radius:5px;
+  font:600 11px/18px var(--sans);text-align:center;color:inherit;opacity:.55;border:1px solid currentColor;border-bottom-width:2px;pointer-events:none}
+@media(hover:hover) and (pointer:fine){ .opt .kc{display:block} }
