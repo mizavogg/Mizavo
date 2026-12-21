@@ -117,7 +117,10 @@ const DIFF_HINT: Record<string, string> = {
   easy: 'Questions most of chat should get.',
   medium: 'Know-it-alls will get most; everyone else, some.',
   hard: 'Even the smart chatters will argue.',
-  mix: 'A blend of all three, spread through the game (the default).',
+  'easy+medium': 'Half Easy, half Intermediate. No hard questions.',
+  'easy+hard': 'Half Easy, half Hard. Nothing in between.',
+  'medium+hard': 'Half Intermediate, half Hard. No easy questions.',
+  mix: 'A blend of all three. Tap one or two levels to play only those.',
 };
 function showDiffHint(): void { $('#diffHint').textContent = DIFF_HINT[$<HTMLSelectElement>('#diff').value] || ''; }
 $('#diff').addEventListener('change', showDiffHint);

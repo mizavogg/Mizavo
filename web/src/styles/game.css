@@ -533,6 +533,11 @@ body.closedTest .loginFine{display:none}
 .seg.fit{display:flex}
 .seg.fit button{flex:1 1 auto;padding:0 12px;white-space:nowrap}
 @media(max-width:400px){.seg.fit button{padding:0 8px;font-size:15px}}
+/* Difficulty takes more than one level (Dec 21), so each picked button carries its own raised pill */
+.seg.multi{gap:4px}
+.seg.multi button{transition:color .15s,background-color .15s,box-shadow .15s}
+.seg.multi button.on{background:linear-gradient(180deg,rgba(242,232,220,.20),rgba(242,232,220,.07));
+  box-shadow:0 1px 0 rgba(255,255,255,.18) inset,0 -1px 0 rgba(0,0,0,.25) inset,0 8px 16px -8px #000}
 
 /* repeat-answer tip under the question (Nov 15), from round 2 on */
 .repeatTip{margin-top:8px;font-size:14px;color:var(--muted)}
