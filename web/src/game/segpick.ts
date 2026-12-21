@@ -1,4 +1,5 @@
-/* Mizavo — tap selectors for Difficulty, Rounds and Seconds (Nov 15, 2026: replaces the dropdowns; Difficulty added Dec 10).
+/* Mizavo — tap selectors for Difficulty, Rounds and Seconds (Nov 15, 2026: replaces the dropdowns; Difficulty added Dec 10,
+   and it takes more than one level since Dec 21).
    The original <select> stays in the page, hidden, and is still what the game reads and saves,
    so nothing else changes. This file draws a row of buttons from the select's options and keeps the two in step.
    Tapping slides a raised pill to the new number (the tap sound plays for every button; Android also buzzes). */
@@ -6,10 +7,10 @@ import { buzz } from '../lib/sound';
 
 const segs: Array<() => void> = [];
 
-function build(select: HTMLSelectElement, unit: string, fit = false): void {
+function build(select: HTMLSelectElement, unit: string): void {
   const opts = [...select.options];
   const box = document.createElement('div');
-  box.className = fit ? 'seg fit' : 'seg';   // fit: each button as wide as its word (Difficulty)
+  box.className = 'seg';
   box.setAttribute('role', 'radiogroup');
   box.setAttribute('aria-labelledby', select.id + 'Lbl');
   box.style.setProperty('--n', String(opts.length));
@@ -60,11 +61,49 @@ function build(select: HTMLSelectElement, unit: string, fit = false): void {
   if ('ResizeObserver' in window) new ResizeObserver(sync).observe(box);
 }
 
+/** Difficulty (Dec 21, 2026): Easy, Intermediate and Hard switch on and off, so any two can be mixed. Works like the
+    topic chips: from Mix, a tap plays only that level; all three on, or none left, is Mix again. */
+const LEVELS = ['easy', 'medium', 'hard'];
+function buildLevels(select: HTMLSelectElement): void {
+  const box = document.createElement('div');
+  box.className = 'seg fit multi';
+  box.setAttribute('role', 'group');
+  box.setAttribute('aria-labelledby', select.id + 'Lbl');
+  const picked = (): string[] => select.value === 'mix' ? [] : select.value.split('+');
+  const btns = [...LEVELS, 'mix'].map((v) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.textContent = [...select.options].find((o) => o.value === v)!.textContent;
+    b.onclick = () => {
+      const now = picked();
+      const next = v === 'mix' ? [] : LEVELS.filter((l) => (l === v) !== now.includes(l));   // flip the tapped level
+      const value = next.length === 0 || next.length === LEVELS.length ? 'mix' : next.join('+');
+      if (value === select.value) return;
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));   // redraws below; the hint and topic note listen too
+      buzz();
+    };
+    box.appendChild(b);
+    return b;
+  });
+  const sync = (): void => {
+    const now = picked();
+    btns.forEach((b, i) => {
+      const on = i < LEVELS.length ? now.includes(LEVELS[i]) : !now.length;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+  };
+  select.addEventListener('change', sync);
+  select.closest('label')!.after(box);
+  segs.push(sync);
+  sync();
+}
+
 /** Call after the saved settings are loaded into the selects. */
 export function syncSegs(): void { segs.forEach((s) => s()); }
 
 export function initSegs(): void {
-  build(document.querySelector<HTMLSelectElement>('#diff')!, 'difficulty', true);
+  buildLevels(document.querySelector<HTMLSelectElement>('#diff')!);
   build(document.querySelector<HTMLSelectElement>('#rounds')!, 'rounds');
   build(document.querySelector<HTMLSelectElement>('#secs')!, 'seconds per round');
 }

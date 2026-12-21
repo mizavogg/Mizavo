@@ -37,10 +37,17 @@ function left(cats: readonly string[]): number[] {
 }
 const sum = (a: number[]) => a.reduce((s, n) => s + n, 0);
 
-/** Rounds wanted per difficulty: the 30/40/30 split for Mix, else all on the picked one (same as the database). */
+/** Rounds wanted per difficulty: 30/40/30 for Mix, half each for two levels (an extra round goes to the easier one),
+    else all on the picked one (same as the database, start_game). */
 function need(rounds: number): number[] {
   const d = $<HTMLSelectElement>('#diff').value;
-  if (d !== 'mix') { const out = [0, 0, 0]; out[{ easy: 0, medium: 1, hard: 2 }[d] ?? 1] = rounds; return out; }
+  if (d !== 'mix') {
+    const out = [0, 0, 0];
+    const levels = d.split('+').map((x) => ['easy', 'medium', 'hard'].indexOf(x));
+    if (levels.length === 1) out[levels[0]] = rounds;
+    else { out[levels[0]] = Math.ceil(rounds / 2); out[levels[1]] = Math.floor(rounds / 2); }
+    return out;
+  }
   const easy = Math.round(rounds * 0.3), hard = Math.floor(rounds * 0.3);
   return [easy, rounds - easy - hard, hard];
 }
@@ -79,8 +86,13 @@ function note(): void {
   if (!counts || !cats) {
     $('#topicNote').textContent = counts ? `${sum(left(CATEGORIES.map((c) => c[0]))).toLocaleString('en-US')} new for you` : '';
     // all topics: the only thing that can run short is the picked difficulty (Dec 10, 2026)
-    const short = counts ? need(rounds).reduce((s, n, d) => s + Math.max(0, n - left(CATEGORIES.map((c) => c[0]))[d]), 0) : 0;
-    if (short > 0) warn.textContent = `You've played most of the questions at this difficulty. ${short} of ${rounds} rounds will come from the nearest difficulty.`;
+    const all = left(CATEGORIES.map((c) => c[0])), want = need(rounds);
+    // two levels fill in for each other first, so only what both can't cover comes from the third
+    const pair = $<HTMLSelectElement>('#diff').value.includes('+');
+    const short = !counts ? 0
+      : pair ? Math.max(0, rounds - all.reduce((s, n, d) => s + (want[d] ? n : 0), 0))
+      : want.reduce((s, n, d) => s + Math.max(0, n - all[d]), 0);
+    if (short > 0) warn.textContent = `You've played most of the questions at ${pair ? 'these difficulties' : 'this difficulty'}. ${short} of ${rounds} rounds will come from the nearest difficulty.`;
     show(warn, short > 0);
     return;
   }
