@@ -1,9 +1,11 @@
 /* Mizavo — admin Analytics tab (src/admin/analytics.ts), Nov 13, 2026.
    One database call (admin_analytics) returns everything; this file only draws it.
    Four sections, as Aiden picked: visitors & sources, game activity, players & channels, question bank health.
+   Plus "Private leaderboards" (Dec 21, 2026): the boards hidden from the public page, from admin_leaderboards.
    "Download CSV" saves the day-by-day numbers for Excel / Tableau. */
 import { rpc } from '../lib/supabase';
 import { el } from '../lib/dom';
+import type { Today, ViewerRow } from '../lib/boards';
 
 type Row = { name: string; [k: string]: unknown };
 interface Report {
@@ -30,6 +32,12 @@ interface Report {
     by_category: { name: string; approved: number; ff: number; ooo: number; easy: number; medium: number; hard: number; used: number; left_for_busiest: number }[];
     most_missed: { id: string; category: string; mode: string; difficulty: number; text: string; answers: number; right_pct: number }[];
   };
+}
+
+interface PrivateBoards {
+  channels_today: Today;
+  solo: ViewerRow[];
+  solo_plays: { name: string; day: string; started_at: string; finished: boolean; correct: number; points: number }[];
 }
 
 const RANGES = [7, 30, 90];
@@ -154,11 +162,13 @@ export async function renderAnalytics(pane: HTMLElement): Promise<void> {
   body.append(el('p', 'empty', 'Loading analytics…'));
   pane.replaceChildren(bar, body);
 
+  // the boards load separately, so a problem there never hides the rest of the tab
+  const boardsReq = rpc<PrivateBoards>('admin_leaderboards', { p_days: days }).then(boardsSec).catch(boardsErr);
   let r: Report;
   try { r = await rpc<Report>('admin_analytics', { p_days: days }); }
   catch (e) { body.replaceChildren(el('p', 'err', 'Could not load analytics: ' + (e as Error).message)); return; }
   last = r;
-  body.replaceChildren(visitorsSec(r), gamesSec(r), playersSec(r), questionsSec(r),
+  body.replaceChildren(visitorsSec(r), gamesSec(r), playersSec(r), await boardsReq, questionsSec(r),
     el('p', 'anFoot', 'Mizavo days run midnight to midnight US Eastern. ' + shortDay(r.from) + ' – ' + shortDay(r.to) +
       '. Test games, admins and robots are never counted. Updated ' + new Date(r.generated_at).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }) + '.'));
 }
@@ -228,6 +238,40 @@ function playersSec(r: Report) {
     p.recent_channels.map((c) => [chanLink(c.name, c.login), ago(c.joined), fmt(c.games)])));
   grid.append(top, rec);
   s.append(grid);
+  return s;
+}
+
+const BOARDS_TITLE = 'Private leaderboards';
+function boardsErr(e: Error) {
+  const s = section(BOARDS_TITLE);
+  s.append(el('p', 'err', 'Could not load the leaderboards: ' + e.message));
+  return s;
+}
+function boardsSec(b: PrivateBoards) {
+  const s = section(BOARDS_TITLE, 'only admins see these. W–L–T = games the streamer won, lost and tied against chat');
+  s.classList.add('anBoards');
+  const list = (title: string, empty: string, head: string[], rows: (string | HTMLElement)[][]) => {
+    const box = el('div', 'anList');
+    box.append(el('div', 'anListTitle', title), rows.length ? table(head, rows) : el('p', 'anEmpty', empty));
+    return box;
+  };
+  const right = (n: number | null) => (n == null ? '–' : n + '%');
+  const grid = el('div', 'anGrid two');
+  grid.append(
+    list('Top solo players (daily challenge, all time)', 'No one has finished a daily challenge yet',
+      ['Player', 'Points', 'Right', 'Streak', 'Games'],
+      b.solo.map((p) => [p.rank + '.\u00a0' + p.name, fmt(p.points), right(p.accuracy), fmt(p.best_streak), fmt(p.games)])),
+    list('Top channels today (' + shortDay(b.channels_today.day) + ')',
+      'No channels yet today. A channel shows up after ' + b.channels_today.min_rounds + ' real rounds.',
+      ['Channel', 'Chat right', 'Rounds', 'W–L–T'],
+      b.channels_today.board.map((c) => {
+        const name = el('span', null, c.rank + '.\u00a0'); name.append(chanLink(c.name, c.login));
+        return [name, c.chat_pct + '%', fmt(c.rounds), [c.wins, c.losses, c.ties].join('–')];
+      })),
+  );
+  s.append(grid, list('Who played the daily challenge (last ' + days + ' days)', 'No one played in this range',
+    ['Player', 'Day', 'Right', 'Points'],
+    b.solo_plays.map((p) => [p.name, shortDay(p.day), p.finished ? p.correct + ' of 10' : 'Not finished', fmt(p.points)])));
   return s;
 }
 
