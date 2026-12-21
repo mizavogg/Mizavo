@@ -1,8 +1,9 @@
 /* Mizavo — game state: the one object every game module reads and updates. */
 
 export type Mode = 'ff' | 'ooo' | 'mix';
-/** Difficulty the streamer picks (Dec 10, 2026). 'medium' shows as Intermediate; 'mix' = 30/40/30. */
-export type Difficulty = 'easy' | 'medium' | 'hard' | 'mix';
+/** Difficulty the streamer picks (Dec 10, 2026). 'medium' shows as Intermediate; 'mix' = all three, 30/40/30.
+    Two levels joined with + are half each (Dec 21, 2026). */
+export type Difficulty = 'easy' | 'medium' | 'hard' | 'easy+medium' | 'easy+hard' | 'medium+hard' | 'mix';
 export type RoundType = 'ff' | 'ooo';
 export type Phase = 'gate' | 'setup' | 'loading' | 'vote' | 'sorting' | 'reveal' | 'final';
 

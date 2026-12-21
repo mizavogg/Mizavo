@@ -15,7 +15,10 @@ import { sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
 
 const MODE_NAME = { ff: 'Fact or Fake', ooo: 'Odd One Out', mix: 'Mixed' } as const;
-export const DIFF_NAME = { easy: 'Easy', medium: 'Intermediate', hard: 'Hard', mix: 'Mix' } as const;
+export const DIFF_NAME: Record<Difficulty, string> = {
+  easy: 'Easy', medium: 'Intermediate', hard: 'Hard', mix: 'Mix',
+  'easy+medium': 'Easy and Intermediate', 'easy+hard': 'Easy and Hard', 'medium+hard': 'Intermediate and Hard',
+};
 
 /* ---------- screens ---------- */
 export function show3(id: 'setup' | 'game' | 'final'): void {
