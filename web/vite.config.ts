@@ -61,6 +61,7 @@ export default defineConfig({
         warmup: 'warmup.html',
         notfound: '404.html',
         privacy: 'privacy.html',
+        trivia: 'twitch-chat-trivia.html',
       },
     },
   },

@@ -15,11 +15,12 @@ export async function rpc<T>(name: string, args?: Record<string, unknown>): Prom
 }
 
 /** Start Twitch login; Twitch sends the browser back to this same page. */
-export async function loginWithTwitch(): Promise<void> {
+/** path: where Twitch sends them back to (default: this page). */
+export async function loginWithTwitch(path = window.location.pathname): Promise<void> {
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'twitch',
     // channel:bot = "allow Mizavo's chat bot in your chat", so the server can read answers (trusted scoring, Nov 14)
-    options: { redirectTo: window.location.origin + window.location.pathname, scopes: 'channel:bot' },
+    options: { redirectTo: window.location.origin + path, scopes: 'channel:bot' },
   });
   if (error) throw new Error(error.message);
 }

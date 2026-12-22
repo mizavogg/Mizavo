@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- tab + search icon (favicon): the Mizavo M logo -->
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#151820">
+<!-- phone app: "Add to Home Screen" opens Mizavo full-screen with its own icon -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mizavo">
+<title>Trivia Game to Play With Your Twitch Chat (Free, No Download) | Mizavo</title>
+<!-- search engines: this page's one real address. Made for people searching for a trivia game to play with their Twitch chat (build 93). -->
+<link rel="canonical" href="https://mizavo.gg/twitch-chat-trivia">
+<meta name="description" content="Mizavo is a free browser trivia game for Twitch streamers. Play Fact or Fake and Odd One Out against your chat. Chat answers by typing 1 to 4.">
+<!-- link previews (LinkedIn, Discord, X, iMessage) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mizavo">
+<meta property="og:title" content="A trivia game to play with your Twitch chat | Mizavo">
+<meta property="og:description" content="Mizavo is a free browser trivia game for Twitch streamers. Play Fact or Fake and Odd One Out against your chat. Chat answers by typing 1 to 4.">
+<meta property="og:url" content="https://mizavo.gg/twitch-chat-trivia">
+<meta property="og:image" content="https://mizavo.gg/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Mizavo: a Fact or Fake round where chat's votes pile up as balls">
+<meta name="twitter:card" content="summary_large_image">
+<!-- search engines: the questions people ask, with their answers (the same text as on the page) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is it free?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Mizavo is free to play."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do viewers need an account?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Their first answer in chat counts."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How long is a game?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You pick 5, 10, 15 or 20 rounds."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How hard are the questions?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Easy, Intermediate, Hard, or a mix. The questions are worldwide general knowledge."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "No stream right now?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Play the daily challenge: 10 questions, the same for everyone."
+      }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/src/styles/theme.css">
+<link rel="stylesheet" href="/src/styles/trivia.css">
+</head>
+<body>
+<div class="topbar">
+<header class="mast">
+  <a class="logo" href="/">Mizavo</a>
+  <nav class="siteNav" data-page="trivia" aria-label="Mizavo"></nav>
+</header>
+</div>
+<div class="wrap">
+
+  <section class="ribbed hero" id="hero">
+    <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="heroIn">
+      <span class="sticker">Free · Runs in your browser</span>
+      <h1>A trivia game to play with your Twitch chat.</h1>
+      <p>Mizavo is a free trivia game you play against your own chat. It runs in your browser, so there's nothing to download.</p>
+      <div class="ctas">
+        <button class="btn copper twitchLogin" type="button">Log in with Twitch</button>
+        <a class="btn ghost" href="/guide">Read the streamer guide</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <h2>How it works</h2>
+    <ol class="steps">
+      <li><span class="n">1</span><div><h3>Log in with Twitch.</h3></div></li>
+      <li><span class="n">2</span><div><h3>Add Mizavo to OBS as a browser source.</h3></div></li>
+      <li><span class="n">3</span><div><h3>Play.</h3><p>You answer on screen, chat types 1&ndash;4, and every answer drops in as a ball.</p></div></li>
+    </ol>
+  </section>
+
+  <section class="block" id="modes">
+    <h2>Modes</h2>
+    <ul class="modes">
+      <li><h3>Fact or Fake</h3><p>Chat types 1 or 2.</p></li>
+      <li><h3>Odd One Out</h3><p>Chat types 1&ndash;4.</p></li>
+      <li><h3>Mix</h3><p>A bit of both.</p></li>
+    </ul>
+  </section>
+
+  <section class="block" id="faq">
+    <h2>Questions people ask</h2>
+    <div class="faq">
+      <div class="qa"><h3>Is it free?</h3><p>Yes. Mizavo is free to play.</p></div>
+      <div class="qa"><h3>Do viewers need an account?</h3><p>No. Their first answer in chat counts.</p></div>
+      <div class="qa"><h3>How long is a game?</h3><p>You pick 5, 10, 15 or 20 rounds.</p></div>
+      <div class="qa"><h3>How hard are the questions?</h3><p>Easy, Intermediate, Hard, or a mix. The questions are worldwide general knowledge.</p></div>
+      <div class="qa"><h3>No stream right now?</h3><p>Play the daily challenge: 10 questions, the same for everyone. <a href="/solo">Play today&#39;s challenge</a>.</p></div>
+    </div>
+  </section>
+
+  <section class="block end">
+    <div class="ctas">
+      <button class="btn copper twitchLogin" type="button">Log in with Twitch</button>
+      <a class="btn ghost" href="/guide">Read the streamer guide</a>
+    </div>
+  </section>
+
+  <footer class="foot"><a href="/">mizavo</a> · <a href="/today">Leaderboards</a> · <a href="/guide">Streamer guide</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/privacy">Privacy &amp; terms</a></footer>
+</div>
+<script type="module" src="/src/pages/trivia.ts"></script>
+</body>
+</html>
