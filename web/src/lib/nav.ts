@@ -112,6 +112,8 @@ function wireFamilyDoor(): void {
     back here (?code=), or when Log in is pressed. Pages that use the database (Play, Daily, boards) load it anyway. */
 const db = () => import('./supabase');
 const loginWithTwitch = async (): Promise<void> => (await db()).loginWithTwitch();
+/** Log in with Twitch from a page's own button (build 93); `path` is where Twitch sends them back to. */
+export const startTwitchLogin = async (path?: string): Promise<void> => (await db()).loginWithTwitch(path);
 const hasSavedLogin = (): boolean => {
   try { return !!localStorage.getItem('sb-puhnuwstlujkvevsromj-auth-token') || /[?&]code=/.test(location.search); }
   catch { return true; }   // storage blocked: ask Supabase
