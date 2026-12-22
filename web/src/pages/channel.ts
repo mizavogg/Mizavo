@@ -2,6 +2,7 @@
    Record vs chat (real games), today's rank, all-time top 25 viewers. No login needed. */
 import { $, el, show } from '../lib/dom';
 import { initNav } from '../lib/nav';
+import { glassPanels } from '../lib/ribbed';
 import { boards, emptyRow, plural, recordLine, viewerRow } from '../lib/boards';
 
 function stat(value: string, label: string, hi = false): HTMLElement {
@@ -50,4 +51,5 @@ async function main(): Promise<void> {
   show($('#topBox'), true);
 }
 initNav();
+glassPanels();
 main();

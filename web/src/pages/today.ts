@@ -4,6 +4,7 @@
    Public page: no login. Refreshes every minute while open. */
 import { $, el, show } from '../lib/dom';
 import { initNav } from '../lib/nav';
+import { glassPanels } from '../lib/ribbed';
 import { boards, channelUrl, emptyRow, plural, row, viewerRow } from '../lib/boards';
 
 const SHOW_HIDDEN_BOARDS = false;
@@ -50,6 +51,7 @@ async function load(): Promise<void> {
   }
 }
 initNav();
+glassPanels();
 load();
 setInterval(() => { if (!document.hidden) load(); }, 60_000);
 window.addEventListener('online', () => load());   // back online: refresh right away

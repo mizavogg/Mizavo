@@ -88,3 +88,10 @@ export const warmLight: Painter = (blob, _w, _h, s, c) => {
   blob(0.2 + 0.12 * c(0.00014, 1), 0.3 + 0.15 * s(0.0002, 2), 0.2, 0.45, [[0, '#7a5a42'], [0.45, 'rgba(110,90,70,.5)'], [1, 'rgba(92,77,60,0)']]);
   blob(0.85 + 0.1 * c(0.00018, 3), 0.25 + 0.12 * s(0.00019, 1), 0.18, 0.4, [[0, 'rgba(127,149,173,.45)'], [1, 'rgba(127,149,173,0)']]);
 };
+
+/** Start the glass in every leaderboard card on the page (leaderboards and channel pages). */
+export function glassPanels(): void {
+  document.querySelectorAll<HTMLElement>('.panel.ribbed').forEach((box, i) => {
+    ribbedGlass(box, box.querySelector('.rGlow')!, box.querySelector('.rEdges')!, 9 + i * 4, warmLight);
+  });
+}
