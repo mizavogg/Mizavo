@@ -64,7 +64,7 @@ function enterGate(msg?: string, closedFor?: string, inviteProblem?: string | nu
   show($('#closedLink'), !!inviteProblem);
   $('#gateIntro').textContent = store.get(INVITE_KEY)
     ? "You've been invited to the Mizavo closed test. Log in with Twitch to join and play against your chat."
-    : 'A quick trivia game for your stream. You answer on screen, your viewers answer in chat, and whoever gets more right wins.';
+    : 'Mizavo is a free trivia game for your stream. You answer on screen, your viewers answer in chat, and whoever gets more right wins.';
   setPhase('gate'); show3('game');
   show($('#who'), closedFor != null); show($('#scoreboard'), false);
   $('#edition').textContent = 'Streamer vs chat';
