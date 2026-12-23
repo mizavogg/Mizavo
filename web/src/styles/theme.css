@@ -286,3 +286,7 @@ h1 .skel.skTitle{height:.85em;width:min(420px,70%);border-radius:14px;margin-top
 .foot{margin-top:48px;border-top:1px solid var(--rule);padding-top:12px;font-size:13px;line-height:1.8;color:var(--muted)}
 .foot a{color:var(--muted)}
 .foot a:hover{color:var(--paper)}
+
+/* the page's main content, marked for screen readers (they can jump straight to it).
+   display:contents means it adds no box, so the layout is exactly the same (build 96) */
+main.lm{display:contents}

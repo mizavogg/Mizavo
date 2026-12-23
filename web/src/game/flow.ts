@@ -252,6 +252,7 @@ export function startRound(): void {
     b.dataset.sfx = 'off';   // plays the pick sound instead of the button tap
     b.append(el('span', 'key', keys[i]), document.createTextNode(o), el('kbd', 'kc', keys[i]));   // keycap: press it instead of clicking
     b.title = `Press ${keys[i]} on your keyboard`;
+    b.setAttribute('aria-label', `${keys[i]}: ${o}`);   // screen readers: "1: Fact", not "1 Fact 1"
     b.onclick = () => pick(i); box.append(b);
   });
   $('#hint').innerHTML = (R.type === 'ff'

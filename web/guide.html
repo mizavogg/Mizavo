@@ -41,6 +41,7 @@
 </header>
 </div>
 <div class="wrap">
+<main class="lm">
 
   <section class="hero">
     <span class="sticker">Free to play</span>
@@ -63,7 +64,7 @@
       <h2><span class="n">1</span>Log in with Twitch</h2>
       <p>Open the <a href="/">game page</a> and press <b>Log in with Twitch</b>. Mizavo uses the login only to know which channel is yours, so your games and scores stay with it. When you log in, Twitch also asks you to allow Mizavo's chat bot (<b>mizavobot</b>) in your chat: it reads answers during games so scores can be trusted, and it never posts and can't change anything on your account.</p>
     </div>
-    <div class="ribbed scene" data-scene="login" aria-label="Animation: pressing Log in with Twitch, allowing mizavobot, then your channel shows as connected">
+    <div class="ribbed scene" data-scene="login" role="img" aria-label="Animation: pressing Log in with Twitch, allowing mizavobot, then your channel shows as connected">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="lBar"><span class="lLogo">Mizavo</span><span class="pill lPill"><span class="dot"></span>#yourchannel</span></div>
@@ -88,7 +89,7 @@
       <h2><span class="n">2</span>Pick your settings</h2>
       <p>Choose the game, the difficulty, and how long the game runs. Turn off topics you don't want, and switch on <b>Webcam space</b> if your camera covers the game. The rest folds away under <b>Game rules</b> and <b>Stream extras</b>, and the defaults are fine for most streams. Every option is explained below.</p>
     </div>
-    <div class="ribbed scene" data-scene="settings" aria-label="Animation: the setup card flips through the game modes and difficulties, sets rounds and seconds, and switches the options on">
+    <div class="ribbed scene" data-scene="settings" role="img" aria-label="Animation: the setup card flips through the game modes and difficulties, sets rounds and seconds, and switches the options on">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="sRow"><span class="sLbl">Game</span><div class="seg" data-seg="mode"><i class="bub"></i><span class="on">Fact or Fake</span><span>Odd One Out</span><span>Mixed</span></div></div>
@@ -130,7 +131,7 @@
     </ol>
     <p class="muted small">Why not a Browser Source? It needs the Twitch login, and OBS's built-in browser makes that awkward. A captured window keeps you logged in and lets you click and use keys normally.</p>
     </div>
-    <div class="ribbed scene" data-scene="obs" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the webcam space">
+    <div class="ribbed scene" data-scene="obs" role="img" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the webcam space">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="obs">
@@ -160,7 +161,7 @@
       <li>Drag and resize the panel to fit your design. The page is see-through, so only the glass panel shows on top of your own art.</li>
     </ol>
     </div>
-    <div class="ribbed scene" data-scene="warmup" aria-label="Animation: a starting soon screen with the see-through warm-up panel on top, where chat answers drop in as balls by themselves">
+    <div class="ribbed scene" data-scene="warmup" role="img" aria-label="Animation: a starting soon screen with the see-through warm-up panel on top, where chat answers drop in as balls by themselves">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="ss">
@@ -184,7 +185,7 @@
       <h2><span class="n">4</span>Play</h2>
       <p>Chat types its answer, and each answer drops into its bin as a ball. You pick with the keys, your pick stays secret, and at the reveal the wrong pile pops.</p>
     </div>
-    <div class="ribbed scene" data-scene="play" aria-label="Animation: chat messages turn into balls that drop into the Fact and Fake bins, the streamer presses 1 to lock in, and the wrong pile pops">
+    <div class="ribbed scene" data-scene="play" role="img" aria-label="Animation: chat messages turn into balls that drop into the Fact and Fake bins, the streamer presses 1 to lock in, and the wrong pile pops">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab pGrid" aria-hidden="true">
         <div class="pChat well"><p class="pChatHead">Twitch chat</p><div class="pFeed"></div></div>
@@ -197,7 +198,7 @@
           </div>
           <div class="pYouRow"><span class="kcap">1</span><span class="pLock">You locked in. Your pick stays hidden until the reveal.</span></div>
         </div>
-        <canvas class="balls"></canvas>
+        <canvas class="balls" aria-hidden="true"></canvas>
       </div>
     </div>
     <div class="more">
@@ -228,7 +229,7 @@
       <h2><span class="n">5</span>Report a bad question</h2>
     <p>Every question is fact-checked with a source, but mistakes happen. After a round, press <b>Report this question</b> under the explanation and pick what's wrong: a wrong answer, out of date, unclear, too local (not known worldwide), offensive, or a typo. Reports go straight to us, and bad questions are taken out of the game.</p>
     </div>
-    <div class="ribbed scene" data-scene="report" aria-label="Animation: pressing Report this question, picking a reason, and sending the report">
+    <div class="ribbed scene" data-scene="report" role="img" aria-label="Animation: pressing Report this question, picking a reason, and sending the report">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="rp">
@@ -286,6 +287,7 @@
     </div>
   </section>
 
+</main>
   <footer class="foot"><a href="/">mizavo</a> · <a href="/today">Leaderboards</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/twitch-chat-trivia">Twitch chat trivia</a> · <a href="/privacy">Privacy &amp; terms</a></footer>
 </div>
 <script type="module" src="/src/pages/guide.ts"></script>
