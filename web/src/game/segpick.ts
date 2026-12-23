@@ -7,12 +7,14 @@ import { buzz } from '../lib/sound';
 
 const segs: Array<() => void> = [];
 
-function build(select: HTMLSelectElement, unit: string): void {
+/** mount: where to draw it. Left out: beside the select on the settings screen. The results screen draws a second bar
+    for the same select in its own box (Dec 23, 2026); both follow the select, so they always agree. */
+function build(select: HTMLSelectElement, unit: string, mount?: HTMLElement): void {
   const opts = [...select.options];
   const box = document.createElement('div');
   box.className = 'seg';
   box.setAttribute('role', 'radiogroup');
-  box.setAttribute('aria-labelledby', select.id + 'Lbl');
+  box.setAttribute('aria-labelledby', (mount ? mount.id : select.id) + 'Lbl');
   box.style.setProperty('--n', String(opts.length));
   const thumb = document.createElement('span');
   thumb.className = 'thumb';
@@ -54,7 +56,7 @@ function build(select: HTMLSelectElement, unit: string): void {
     btns[i].focus();
   });
   select.addEventListener('change', sync);
-  select.closest('label')!.after(box);
+  if (mount) mount.append(box); else select.closest('label')!.after(box);
   segs.push(sync);
   sync();
   // re-measure when the bar changes size (window resize, phone rotation, fonts loading, the setup screen appearing)
@@ -64,11 +66,11 @@ function build(select: HTMLSelectElement, unit: string): void {
 /** Difficulty (Dec 21, 2026): Easy, Intermediate and Hard switch on and off, so any two can be mixed. Works like the
     topic chips: from Mix, a tap plays only that level; all three on, or none left, is Mix again. */
 const LEVELS = ['easy', 'medium', 'hard'];
-function buildLevels(select: HTMLSelectElement): void {
+function buildLevels(select: HTMLSelectElement, mount?: HTMLElement): void {
   const box = document.createElement('div');
   box.className = 'seg fit multi';
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-labelledby', select.id + 'Lbl');
+  box.setAttribute('aria-labelledby', (mount ? mount.id : select.id) + 'Lbl');
   const picked = (): string[] => select.value === 'mix' ? [] : select.value.split('+');
   const btns = [...LEVELS, 'mix'].map((v) => {
     const b = document.createElement('button');
@@ -94,7 +96,7 @@ function buildLevels(select: HTMLSelectElement): void {
     });
   };
   select.addEventListener('change', sync);
-  select.closest('label')!.after(box);
+  if (mount) mount.append(box); else select.closest('label')!.after(box);
   segs.push(sync);
   sync();
 }
@@ -103,7 +105,8 @@ function buildLevels(select: HTMLSelectElement): void {
 export function syncSegs(): void { segs.forEach((s) => s()); }
 
 export function initSegs(): void {
-  buildLevels(document.querySelector<HTMLSelectElement>('#diff')!);
-  build(document.querySelector<HTMLSelectElement>('#rounds')!, 'rounds');
-  build(document.querySelector<HTMLSelectElement>('#secs')!, 'seconds per round');
+  const sel = (id: string) => document.querySelector<HTMLSelectElement>(id)!, box = (id: string) => document.querySelector<HTMLElement>(id)!;
+  buildLevels(sel('#diff')); buildLevels(sel('#diff'), box('#nextDiff'));
+  build(sel('#rounds'), 'rounds'); build(sel('#rounds'), 'rounds', box('#nextRounds'));
+  build(sel('#secs'), 'seconds per round'); build(sel('#secs'), 'seconds per round', box('#nextSecs'));
 }

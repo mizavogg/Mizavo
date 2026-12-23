@@ -119,6 +119,8 @@ try {
       <p id="resumeText"></p>
       <div class="row"><button class="btn primary small" id="resumeBtn">Resume</button><button class="btn ghost small" id="endOldBtn">End it</button></div>
     </div>
+    <!-- viewers who log in land here too: shown until the channel has started its first game (Dec 23, 2026) -->
+    <p class="watching hidden" id="watching">Just watching a stream? <a href="/solo">Play today's challenge</a></p>
     <div class="setupGrid">
       <!-- settings (Dec 10, 2026): one card, top to bottom in the order a streamer decides; extras fold away -->
       <div class="setupCard">
@@ -268,31 +270,36 @@ try {
     <div class="finalTop">
       <span class="sticker">Final results</span>
       <h2 id="fTitle"></h2>
-      <p class="note hidden" id="fToday"></p>
       <div class="vsrow">
         <div class="side me"><div class="k">You</div><div class="v" id="fMe"></div></div>
-        <div class="x">VS</div>
+        <div class="x"><p class="series" id="fSeries" role="status"></p></div>
         <div class="side ch"><div class="k">Chat</div><div class="v" id="fCh"></div></div>
       </div>
-      <p class="playAt final">Play Mizavo with your chat at <b>mizavo.gg</b></p>
+      <p class="note hidden" id="fToday"></p>
     </div>
     <div class="finalGrid">
-      <div>
-        <div class="cp"><h3><span>Chat MVPs</span><span id="fN"></span></h3><ul class="mvp" id="mvp"></ul></div>
+        <div class="cp"><h3><span>Chat MVPs</span><span id="fN"></span></h3><ul class="mvp" id="mvp"></ul>
+          <p class="playAt final">Play Mizavo with your chat at <b>mizavo.gg</b></p></div>
         <div class="community final hidden" id="fCommunity">
           <h3><span>All-time top 5</span><span id="fcCount"></span></h3>
-          <p class="record" id="fcRecord"></p>
-          <div class="cmLinks" id="fcLinks"></div>
           <ol class="board" id="fcBoard"></ol>
+          <div class="cmLinks" id="fcLinks"></div>
         </div>
-      </div>
+      <!-- the next game's main settings, right here (Dec 23, 2026). game/segpick.ts draws the bars; they share the
+           settings screen's own selects, so both screens always show the same picks -->
       <div class="finalSide">
-        <span class="sticker">What's next</span>
-        <div class="actions">
-          <button class="btn primary" id="againBtn">Play again <kbd>Enter</kbd></button>
-          <button class="btn ghost" id="homeBtn">Settings</button>
-          <a class="btn ghost" href="/today">Leaderboards</a>
-          <a class="btn ghost" href="/solo">Daily challenge</a>
+        <h3 class="nextTitle">Next game</h3>
+        <div class="segF" id="nextMode"><span class="stepLbl" id="nextModeLbl">Game</span></div>
+        <div class="segF" id="nextDiff"><span class="stepLbl" id="nextDiffLbl">Difficulty</span></div>
+        <div class="nextPair">
+          <div class="segF" id="nextRounds"><span class="stepLbl" id="nextRoundsLbl">Rounds</span></div>
+          <div class="segF" id="nextSecs"><span class="stepLbl" id="nextSecsLbl">Seconds per round</span></div>
+        </div>
+        <button class="btn primary" id="againBtn">Play again <kbd>Enter</kbd></button>
+        <div class="finalLinks">
+          <button class="btn link" id="homeBtn">All settings</button>
+          <a class="btn link" href="/today">Leaderboards</a>
+          <a class="btn link" href="/solo">Daily challenge</a>
           <button class="btn link" id="copyBtn">Copy results</button>
         </div>
         <textarea class="copy hidden" id="copyBox" readonly></textarea>

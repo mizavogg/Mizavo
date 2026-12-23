@@ -2,14 +2,22 @@
    One call (get_my_community) that only ever returns the logged-in streamer's own channel.
    Test games don't count toward any of it. */
 import { $, el, show } from '../lib/dom';
-import { channelUrl, emptyRow, plural, recordLine, viewerRow } from '../lib/boards';
+import { channelUrl, emptyRow, plural, recordLine, viewerRow, type GameRecord } from '../lib/boards';
 import { api, type Community } from './api';
 
 let mine: Community | null = null;
 
-function fill(c: Community, ids: { box: string; count: string; record: string; board: string }): void {
+/** "Chat leads 3–2 all-time", between the two final scores. Waits for a second game: one game isn't a series. */
+function seriesLine(r: GameRecord): string {
+  if (r.games < 2) return '';
+  const ties = r.ties ? ` (${plural(r.ties, 'tie')})` : '';
+  if (r.wins === r.losses) return `All square at ${r.wins}–${r.losses} all-time${ties}`;
+  return `${r.wins > r.losses ? 'You lead' : 'Chat leads'} ${Math.max(r.wins, r.losses)}–${Math.min(r.wins, r.losses)} all-time${ties}`;
+}
+
+function fill(c: Community, ids: { box: string; count: string; record?: string; board: string }): void {
   $(ids.count).textContent = plural(c.total_viewers, 'viewer') + ' all-time';
-  $(ids.record).textContent = recordLine(c.record);
+  if (ids.record) $(ids.record).textContent = recordLine(c.record);
   const ol = $(ids.board); ol.replaceChildren();
   if (!c.top.length) ol.append(emptyRow('Nobody on the board yet. Viewers join by answering in chat.'));
   for (const v of c.top) ol.append(viewerRow(v));
@@ -62,11 +70,12 @@ export async function loadSetupCommunity(): Promise<void> {
 
 /** Final screen: record + top 5, loaded after the game is saved so it includes this game. */
 export async function loadFinalCommunity(): Promise<void> {
-  show($('#fCommunity'), false);
+  show($('#fCommunity'), false); $('#fSeries').textContent = '';
   try {
     const c = await api.community(5);
     mine = c;
-    fill(c, { box: '#fCommunity', count: '#fcCount', record: '#fcRecord', board: '#fcBoard' });
+    fill(c, { box: '#fCommunity', count: '#fcCount', board: '#fcBoard' });
+    $('#fSeries').textContent = seriesLine(c.record);
     fillLinks(c, '#fcLinks');
   } catch { /* stays hidden */ }
 }

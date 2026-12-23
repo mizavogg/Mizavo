@@ -171,7 +171,7 @@ canvas{display:block;width:100%}
 .opts.locked .opt{cursor:default}
 .opt:focus-visible{outline:2px solid var(--yellow);outline-offset:3px}
 .below{display:flex;align-items:center;gap:12px;margin-top:16px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:16px}
-.hint{color:var(--muted);font-size:15px;flex:1;min-width:220px;line-height:1.6}
+.hint{color:var(--paper);font-size:20px;font-weight:500;flex:1;min-width:220px;line-height:1.6}
 .hint b{color:var(--orange-hi);font-weight:600}
 .explain{margin-top:16px;background:var(--glass);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--rule2);border-radius:18px;box-shadow:var(--raise);padding:16px 20px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .explain p{flex:1;min-width:240px;font-size:16px;line-height:1.55}
@@ -266,7 +266,7 @@ body[data-phase=loading] .stamp{visibility:hidden}
   .timer{margin-bottom:10px}
   .opt{font-size:15px}
   .below{margin-top:10px;padding-top:10px}
-  .hint{font-size:13px;min-width:0}
+  .hint{font-size:16px;line-height:1.45;min-width:0}
   .hint .more{display:none}   /* keep the chat instructions to one line */
   .below .btn{min-height:40px;padding:8px 12px;font-size:14px}
   .pill .dot{flex:none}
@@ -653,3 +653,51 @@ body.closedTest .loginFine{display:none}
 #keysPick{display:inline-flex;gap:6px}
 .keysRow .sep{width:1px;height:24px;background:var(--rule2);margin:0 6px}
 #keysDlg .small{font-size:14px}
+
+/* the chat line's extra sentence stays quieter than the answer keys (Dec 23, 2026) */
+.hint .more{color:var(--muted);font-weight:400;font-size:.8em}
+
+/* viewers who log in: where to play on their own (Dec 23, 2026) */
+.watching{margin:0 0 14px;font-size:15px;color:var(--muted)}
+.watching a{display:inline-block;padding:6px 0;color:var(--orange-hi);font-weight:600;text-underline-offset:3px}
+
+/* ---------- results on one screen (Dec 23, 2026) ----------
+   Title and scores in a compact band, then three columns: this game's MVPs, all-time top 5, next game.
+   Sized by the game's own width (not the window's), so it also holds with webcam space on. */
+#final{container-type:inline-size}
+.final h2{font-size:clamp(30px,4.4cqw,52px);max-width:none;margin-top:4px}
+.final .vsrow{margin-top:12px;padding-top:14px;align-items:center}
+.final .side .v{font-size:clamp(48px,6.4cqw,80px);margin-top:4px}
+.final .vsrow .x{padding:0;letter-spacing:0}
+.series{font-size:17px;font-weight:600;color:var(--paper);text-align:center;line-height:1.35}
+.final .note{margin-top:8px;font-size:14px}
+.finalGrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(300px,1.15fr);gap:clamp(20px,3cqw,44px);margin-top:20px}
+.final .cp h3,.community.final h3{padding-bottom:8px}
+.final .cp h3 span:first-child,.community.final h3 span:first-child,.nextTitle{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.02em;line-height:1.2}
+.final .cp h3 span:last-child,.community.final h3 span:last-child{font-size:13px;white-space:nowrap}
+.final .community{margin-top:0}
+.final .mvp li,.final .board li{grid-template-columns:32px minmax(0,1fr) auto;gap:8px;min-height:44px;padding:6px 2px;font-size:16px}
+.final .mvp li>span:nth-child(2),.final .board .nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.final .board .nm small{display:none}
+.final .cmLinks{margin:8px 0 0}
+.finalSide{display:flex;flex-direction:column;gap:10px}
+.finalSide .segF{gap:4px;min-width:0}
+.finalSide .seg button{min-height:40px;font-size:15px}
+.finalSide .seg.fit button{padding:0 8px}
+.nextPair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finalSide .btn.primary{width:100%;margin-top:4px}
+.finalLinks{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 12px}
+.finalLinks .btn.link{padding:4px 0;min-height:40px}
+.playAt.final{margin-top:16px}
+@container (max-width:980px){
+  .finalGrid{grid-template-columns:minmax(0,1fr) minmax(300px,1fr)}
+  .finalGrid .finalSide{grid-column:2;grid-row:1/span 2}
+}
+@container (max-width:640px){
+  .finalGrid{grid-template-columns:minmax(0,1fr);gap:24px}
+  .finalGrid .finalSide{grid-column:1;grid-row:1}
+  .final .vsrow{grid-template-columns:1fr 1fr}
+  .final .vsrow .x{grid-column:1/-1;grid-row:2}
+  .final .side .v{font-size:48px;white-space:nowrap}
+  .series{font-size:15px}
+}
