@@ -14,7 +14,7 @@ import { initPublicSwitch } from './community';
 import { initWarmupLink } from './warmuplink';
 import { initNav, rememberLogin } from '../lib/nav';
 import {
-  confirmBox, endUnfinished, goHome, next, pick, quitGame, resumeGame, revealNow,
+  MODE_NAME, confirmBox, endUnfinished, goHome, next, pick, quitGame, resumeGame, revealNow,
   setMode, setPhase, setupError, setTrust, show3, startGame, summary,
 } from './flow';
 import { setTopicPick } from './topics';
@@ -83,6 +83,7 @@ function applySettings(ch: Channel): void {
   if (typeof st.double === 'boolean') $<HTMLInputElement>('#double').checked = st.double;
   if (st.difficulty) $<HTMLSelectElement>('#diff').value = st.difficulty;
   syncSegs();
+  show($('#watching'), typeof st.double !== 'boolean');   // starting a game saves this one, so without it the channel has never hosted
   showDiffHint();
   setTopicPick(st.categories);
   const saved = store.get('hm_channel');
@@ -164,9 +165,19 @@ supabase.auth.onAuthStateChange((event, session) => {
 });
 
 /* ---------- buttons ---------- */
-function selectMode(m: Mode): void {
-  document.querySelectorAll<HTMLElement>('.mode').forEach((x) => x.classList.toggle('sel', x.dataset.mode === m));
-  setMode(m);
+function selectMode(m: Mode): void { setMode(m); }
+// the same three games on the results screen, for the next game (Dec 23, 2026)
+{
+  const bar = document.createElement('div');
+  bar.className = 'seg fit multi'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-labelledby', 'nextModeLbl');
+  for (const m of ['ff', 'ooo', 'mix'] as Mode[]) {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.nextMode = m; b.textContent = MODE_NAME[m];
+    b.onclick = () => selectMode(m);
+    bar.append(b);
+  }
+  $('#nextMode').append(bar);
+  setMode(S.mode);
 }
 document.querySelectorAll<HTMLElement>('.mode').forEach((b) => b.onclick = () => selectMode(b.dataset.mode as Mode));
 

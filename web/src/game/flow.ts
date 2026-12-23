@@ -13,8 +13,9 @@ import { loadFinalCommunity, loadSetupCommunity } from './community';
 import { pickedCategories, refreshTopics, topicsReady } from './topics';
 import { sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
+import { syncSegs } from './segpick';
 
-const MODE_NAME = { ff: 'Fact or Fake', ooo: 'Odd One Out', mix: 'Mixed' } as const;
+export const MODE_NAME = { ff: 'Fact or Fake', ooo: 'Odd One Out', mix: 'Mixed' } as const;
 export const DIFF_NAME: Record<Difficulty, string> = {
   easy: 'Easy', medium: 'Intermediate', hard: 'Hard', mix: 'Mix',
   'easy+medium': 'Easy and Intermediate', 'easy+hard': 'Easy and Hard', 'medium+hard': 'Intermediate and Hard',
@@ -123,6 +124,7 @@ export async function startGame(): Promise<void> {
     await keysTip();
     const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, pickedCategories(), S.difficulty);
     if (g.filled_from_difficulty) showNote(fillNote(g.filled_from_difficulty, S.difficulty));
+    show($('#watching'), false);
     connectChat();
     await startServerChat(g.session_id, g.is_test);   // a few seconds at most; the first question waits for it
     resetGame(g.session_id, g.is_test, !!g.double_final, g.lightning_at ?? null);
@@ -154,7 +156,7 @@ export async function resumeGame(): Promise<void> {
   const g = pendingResume; if (!g || S.busy) return;
   S.busy = true;
   try {
-    S.mode = g.mode; S.rounds = g.rounds; S.secs = g.seconds; S.blind = g.blind; S.demo = g.is_test;
+    setMode(g.mode); S.rounds = g.rounds; S.secs = g.seconds; S.blind = g.blind; S.demo = g.is_test;
     connectChat();
     resetGame(g.session_id, g.is_test, !!g.double_final, g.lightning_at ?? null);
     S.me = g.streamer_score; S.chat = g.chat_score; updateScore();
@@ -233,6 +235,12 @@ async function loadRound(): Promise<void> {
   startRound();
 }
 
+/** What chat has to type: under the answers for the whole round, also after the streamer has locked in. */
+function chatHint(type: Round['type']): string {
+  const k = KEYS[type];
+  return type === 'ff' ? `Chat: type <code>${k[0]}</code> for Fact or <code>${k[1]}</code> for Fake.` : `Chat: type ${keyList('ooo')}.`;
+}
+
 export function startRound(): void {
   const R = S.R!;
   resetArena();
@@ -255,9 +263,7 @@ export function startRound(): void {
     b.setAttribute('aria-label', `${keys[i]}: ${o}`);   // screen readers: "1: Fact", not "1 Fact 1"
     b.onclick = () => pick(i); box.append(b);
   });
-  $('#hint').innerHTML = (R.type === 'ff'
-    ? `Chat: type <code>${keys[0]}</code> for Fact or <code>${keys[1]}</code> for Fake.`
-    : `Chat: type ${keyList('ooo')}.`) + ' <span class="more">Your first answer counts.</span>';
+  $('#hint').innerHTML = chatHint(R.type) + ' <span class="more">Your first answer counts.</span>';
   // from round 2 on: Twitch blocks the exact same message twice in 30 s, so tell chat how to repeat an answer
   const tip = $('#repeatTip');
   const twice = keys.map((k) => `<code>${k}${k}</code>`);
@@ -266,7 +272,7 @@ export function startRound(): void {
   show($('#below'), true); show($('#explain'), false);
   fitStatement(); layout();   // the question shrinks to fit, then the ball area takes the height that's left
   $('#banner').className = 'banner'; $('#callout').className = 'callout';
-  S.deadline = Date.now() + S.secs * 1000;
+  S.deadline = Date.now() + S.secs * 1000; late = false;
   lastSec = -1;
   if (R.lightning && R.lightning > 1) sfx.next(); else sfx.roundStart();
   clearInterval(S.timer); S.timer = window.setInterval(tick, 100); tick();
@@ -274,6 +280,9 @@ export function startRound(): void {
 }
 
 let lastSec = -1;
+/** After the timer hits 0, chat's answers still count for this long: viewers see the stream a few seconds late (Dec 23, 2026). */
+const LATE_MS = 3000;
+let late = false;   // the timer is at 0 and the last answers are dropping in
 export function tick(): void {
   const R = S.R; if (!R) return;
   const left = Math.max(0, S.deadline - Date.now());
@@ -286,6 +295,16 @@ export function tick(): void {
     if (lastSec !== -1 && low) { sfx.tick(sec); beat($('#stamp')); }
     lastSec = sec;
   }
+  if (left <= 0) {
+    const wait = R.lightning ? 0 : LATE_MS;
+    if (Date.now() >= S.deadline + wait) { endVoting(); return; }
+    if (!late) {
+      late = true; sfx.timeUp();
+      $('#opts').classList.add('locked');   // only chat gets the extra time: the streamer has no delay
+      const c = $('#callout'); c.textContent = 'Last answers…'; c.classList.add('show');
+    }
+    return;
+  }
   const n = R.votes.size;
   if ((!S.blind || R.pick != null) && n >= 10) {
     const counts = new Array(R.opts.length).fill(0); for (const v of R.votes.values()) counts[v.choice]++;
@@ -295,34 +314,39 @@ export function tick(): void {
     else if ((sorted[0] - sorted[1]) / n <= 0.06) msg = 'Chat is split down the middle';
     const c = $('#callout'); c.textContent = msg; c.classList.toggle('show', !!msg);
   }
-  if (left <= 0) endVoting();
+  // round 1, half the time gone and not one answer: tell the streamer what to say (two new streamers quit here, Dec 2026)
+  if (R.idx === 1 && !S.demo) {
+    const quiet = n === 0 && left <= S.secs * 500;
+    const c = $('#callout');
+    if (quiet) c.textContent = R.type === 'ff' ? `No answers yet. Tell chat to type ${KEYS.ff[0]} or ${KEYS.ff[1]}` : `No answers yet. Tell chat to type ${KEYS.ooo[0]} to ${KEYS.ooo[3]}`;
+    if (quiet || n < 10) c.classList.toggle('show', quiet);
+  }
 }
 
 /** Restart the one-second pulse animation on the timer. */
 function beat(n: HTMLElement): void { n.classList.remove('beat'); void n.offsetWidth; n.classList.add('beat'); }
 
 export function pick(i: number): void {
-  const R = S.R; if (S.phase !== 'vote' || !R || R.pick != null) return;
+  const R = S.R; if (S.phase !== 'vote' || late || !R || R.pick != null) return;
   R.pick = i;
   sfx.pick(); buzz();   // same sound for every answer, so the stream can't hear which one
   // Secret pick: viewers watch this screen, so nothing shows WHICH answer was picked until the reveal.
   $('#opts').classList.add('locked');
   if (S.blind) sortPool();
-  $('#hint').innerHTML = '';
-  $('#hint').append(el('b', null, 'Streamer locked in ✓'), ' Chat still has time…');
+  $('#hint').innerHTML = '<b>Streamer locked in ✓</b> ' + chatHint(R.type);
 }
 /** Streamer pressed Enter / Reveal now. Early reveal needs a pick first (database rule). */
 export function revealNow(): void {
   const R = S.R; if (S.phase !== 'vote' || !R) return;
-  if (R.pick == null) { $('#hint').textContent = 'Pick an answer first, then you can reveal early.'; return; }
-  S.deadline = Date.now(); tick();
+  if (R.pick == null && !late) { $('#hint').textContent = 'Pick an answer first, then you can reveal early.'; return; }
+  S.deadline = Date.now() - LATE_MS; tick();   // straight to the answer, also during "Last answers…"
 }
 
 function endVoting(): void {
   if (S.phase !== 'vote') return;
   clearInterval(S.timer); clearBots();
   $('#stamp').classList.remove('low'); $('#timer').classList.remove('low');
-  if (!S.R?.lightning || S.R.lightning === 3) sfx.timeUp();
+  if (!late && (!S.R?.lightning || S.R.lightning === 3)) sfx.timeUp();   // already played when the timer hit 0
   setPhase('sorting');
   const needSort = S.blind && S.R!.pick == null;
   if (needSort) sortPool();
@@ -384,11 +408,15 @@ async function reveal(): Promise<void> {
     color = me3 > ch3 ? 'var(--yellow)' : ch3 > me3 ? 'var(--orange-hi)' : 'var(--mint)';
     sub = `You ${me3}/${S.lightBuf.length} · Chat ${ch3}/${S.lightBuf.length}`;
   } else {
-    if (meRight && chatRight) { head = 'Both nailed it'; color = 'var(--mint)'; }
+    // chat's top answer has to stand alone. If the right one shared first place, say why there's no point
+    const most = Math.max(...counts);
+    const split = !chatRight && n > 0 && counts[R.answer] === most && counts.filter((c) => c === most).length > 1;
+    if (split && !meRight) { head = 'Chat was split'; color = 'var(--paper)'; }
+    else if (meRight && chatRight) { head = 'Both nailed it'; color = 'var(--mint)'; }
     else if (meRight) { head = 'Streamer wins it'; color = 'var(--yellow)'; }
     else if (chatRight) { head = 'Chat carried'; color = 'var(--orange-hi)'; }
     else { head = R.pick == null && !n ? 'Nobody answered' : 'Everyone got fooled'; color = 'var(--pink)'; }
-    sub = n ? (pctRight >= 90 ? `In sync — ${pctRight}% of chat was right` : pctRight <= 25 ? `Bamboozled — only ${pctRight}% of chat was right` : `${pctRight}% of chat was right`) : 'no chat votes';
+    sub = split ? `Chat ${meRight ? 'was split' : 'tied'}, so no point · ${pctRight}% had it right` : n ? (pctRight >= 90 ? `In sync — ${pctRight}% of chat was right` : pctRight <= 25 ? `Bamboozled — only ${pctRight}% of chat was right` : `${pctRight}% of chat was right`) : 'no chat votes';
     if (R.weight === 2) sub += ' · worth 2';
   }
   const bn = $('#banner'); bn.replaceChildren(head, el('small', null, sub)); bn.style.setProperty('--c', color);
@@ -493,7 +521,7 @@ async function finish(): Promise<void> {
     ul.append(li);
   });
   show($('#copyBox'), false);
-  show3('final');
+  show3('final'); syncSegs();
   if (saved) loadFinalCommunity(); else show($('#fCommunity'), false);
 }
 
@@ -509,4 +537,12 @@ export function summary(): string {
   return lines.join('\n');
 }
 
-export function setMode(m: Mode): void { S.mode = m; }
+/** Pick the game, and show the pick on both screens that have the buttons (settings and results). */
+export function setMode(m: Mode): void {
+  S.mode = m;
+  document.querySelectorAll<HTMLElement>('.mode').forEach((x) => x.classList.toggle('sel', x.dataset.mode === m));
+  document.querySelectorAll<HTMLElement>('[data-next-mode]').forEach((x) => {
+    const on = x.dataset.nextMode === m;
+    x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on));
+  });
+}
