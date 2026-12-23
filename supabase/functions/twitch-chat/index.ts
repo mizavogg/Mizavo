@@ -5,6 +5,7 @@
 //  2. Mizavo (a logged-in streamer's game page):
 //       start  { session }        ask Twitch to send this channel's chat (read as mizavobot) while the game runs
 //       stop   { session }        stop it (game over)
+//                                 start and stop also save how many people are watching (Dec 23, for the data project)
 //       check  { provider_token } right after Twitch login: did this streamer approve "Mizavo's bot in your chat"?
 //       ping                      the settings screen wakes this function early, so Start is fast (Nov 15)
 //     and pg_cron:  sweep          close any leftover subscriptions (needs the schedule's password)
@@ -81,9 +82,22 @@ async function fromTwitch(req: Request, type: string): Promise<Response> {
 }
 
 // ---------- 2. Mizavo → Twitch ----------
+/** Save Twitch's live viewer count on the game, after the answer has gone out, so a game never waits for it.
+    Not live (Twitch lists only live channels) or any problem: the column stays empty. */
+function saveViewers(channelId: string, session: string, column: 'viewers_start' | 'viewers_end'): void {
+  const save = async () => {
+    const r = await helix('GET', 'https://api.twitch.tv/helix/streams?user_id=' + encodeURIComponent(channelId));
+    if (!r.ok) return;
+    const n = (await r.json()).data?.[0]?.viewer_count;
+    if (Number.isInteger(n)) await db.from('sessions').update({ [column]: n }).eq('id', session).is(column, null);
+  };
+  // @ts-ignore: EdgeRuntime is Supabase's own; it keeps the function alive until this finishes
+  EdgeRuntime.waitUntil(save().catch(() => null));
+}
 async function startChat(channelId: string, session: string): Promise<Response> {
   const { data: s } = await db.from('sessions').select('id,channel_id,status').eq('id', session).maybeSingle();
   if (!s || s.channel_id !== channelId || s.status !== 'active') return json({ verified: false, reason: 'no_game' }, 400);
+  saveViewers(channelId, session, 'viewers_start');
   const c = await config();
   if (!c.bot_id || !c.eventsub_secret) return json({ verified: false, reason: 'no_bot' });
   const body = { type: 'channel.chat.message', version: '1',
@@ -144,8 +158,11 @@ Deno.serve(async (req) => {
 
   if (body.action === 'start') return startChat(ch.id, String(body.session ?? ''));
   if (body.action === 'stop') {
-    const { data: s } = await db.from('sessions').select('id,channel_id,chat_sub').eq('id', String(body.session ?? '')).maybeSingle();
-    if (s && s.channel_id === ch.id) await closeSub(s.id, s.chat_sub);
+    const { data: s } = await db.from('sessions').select('id,channel_id,chat_sub,is_test').eq('id', String(body.session ?? '')).maybeSingle();
+    if (s && s.channel_id === ch.id) {
+      if (!s.is_test) saveViewers(ch.id, s.id, 'viewers_end');
+      await closeSub(s.id, s.chat_sub);
+    }
     return json({ ok: true });
   }
   if (body.action === 'check') {   // just logged in: what did this streamer approve?

@@ -4,6 +4,15 @@
 import { defineConfig, type Plugin } from 'vite';
 // @ts-expect-error: Node's type definitions aren't installed; Vite runs this file in Node, where node:fs exists
 import { readFileSync } from 'node:fs';
+// @ts-expect-error: same as above
+import { execSync } from 'node:child_process';
+
+/** The version saved with every game: the date and short id of the latest commit, e.g. "2026-12-23 267219a".
+    Automatic, so there is no number to remember to change. */
+function gameVersion(): string {
+  try { return execSync('git log -1 --format="%cs %h" --abbrev=7', { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim() || 'unknown'; }
+  catch { return 'unknown'; }
+}
 
 /** Page transition: put src/lib/pagefx-head.js (with the logo built in) into the <head> of every page,
     so the animation starts on the first frame instead of waiting for the page's code to download. */
@@ -48,6 +57,7 @@ function pageTransition(): Plugin {
 
 export default defineConfig({
   plugins: [pageTransition()],
+  define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   build: {
     rollupOptions: {
       input: {
