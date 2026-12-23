@@ -1,4 +1,4 @@
-/* Mizavo — streamer mode: adjustable clear space on the right for a webcam and chat overlay.
+/* Mizavo — webcam space (called streamer mode until Dec 23, 2026): adjustable clear space on the right for a webcam and chat overlay.
    The space is a % of the window, so it looks the same in a browser tab and in an OBS browser source. */
 import { $, clamp, show, store } from '../lib/dom';
 import { S } from './state';
@@ -17,6 +17,7 @@ function applyZone(): void {
   $('#zoneVal').textContent = pct + '% · ' + Math.round(window.innerWidth * pct / 100) + 'px';
   document.documentElement.style.setProperty('--zone', pct + '%');
   document.body.classList.toggle('streaming', ZONE.on && fits);
+  $('#camNote').textContent = !fits ? 'Needs a wider window' : ZONE.on ? 'Game moved left' : 'Move the game aside';
   show($('#zoneCtl'), ZONE.on && fits);
   show($('#zoneNote'), ZONE.on && !fits);
   if (S.R && S.phase !== 'setup' && S.phase !== 'final') { fitStatement(); layout(); }
