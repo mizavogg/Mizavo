@@ -151,16 +151,31 @@ try {
           <div class="segF"><span class="stepLbl" id="secsLbl">Seconds per round</span><label class="segSel">Seconds per round<select id="secs" tabindex="-1" aria-hidden="true"><option>10</option><option>15</option><option>20</option><option selected>30</option></select></label></div>
         </div>
 
-        <div class="topics step" role="group" aria-labelledby="topicLabel">
-          <div class="topicRow">
-            <span class="stepLbl" id="topicLabel">Topics</span>
-            <span class="topicPick" id="topicPick">All topics</span>
-            <span class="topicNote" id="topicNote"></span>
-            <button type="button" class="btn ghost small" id="topicToggle" aria-expanded="false" aria-controls="topicChips">Choose</button>
-          </div>
-          <div class="chips2 hidden" id="topicChips"></div>
-          <p class="topicWarn hidden" id="topicWarn" role="status"></p>
+        <!-- Topics + Webcam space (Dec 23, 2026): two tiles above Start, so streamers see both before they play -->
+        <div class="tiles">
+          <button type="button" class="tile" id="topicToggle" aria-expanded="false" aria-controls="topicPanel">
+            <span class="tDots" id="topicDots" aria-hidden="true"></span>
+            <span class="tTxt"><b>Topics</b><small id="topicPick">All 11 on</small></span>
+            <span class="tAct" id="topicAct">Turn some off</span>
+          </button>
+          <label class="tile tog">
+            <span class="tPic" aria-hidden="true"><i></i><i class="cam"></i></span>
+            <span class="tTxt"><b>Webcam space</b><small id="camNote">Move the game aside</small></span>
+            <input type="checkbox" id="streamer"><span class="sw"></span>
+          </label>
         </div>
+        <div class="topicPanel hidden" id="topicPanel" role="group" aria-label="Topics">
+          <div class="topicHead"><span>Tap a topic to turn it off or on.</span><span class="topicNote" id="topicNote"></span><button type="button" class="linkBtn" id="topicAll">Turn all off</button></div>
+          <div class="chips2" id="topicChips"></div>
+        </div>
+        <p class="topicWarn hidden" id="topicWarn" role="status"></p>
+        <div class="zonectl hidden" id="zoneCtl">
+          <label for="zoneRange">Webcam space size</label>
+          <input type="range" id="zoneRange" min="12" max="45" step="1" value="25">
+          <span class="val" id="zoneVal">25%</span>
+          <small>Or drag the edge of the dashed box. The game always keeps at least 720px.</small>
+        </div>
+        <p class="note hidden" id="zoneNote">This window is too narrow for webcam space. Make it wider (1280px works well) and the space will appear.</p>
 
         <p class="err hidden" id="setupErr" role="alert"></p>
         <div class="trust hidden" id="trustBox"><span><b>Turn on trusted scoring.</b> Re-connect Twitch once to allow Mizavo's chat bot. Until then, your games don't count on the public leaderboards.</span><button class="btn copper small" type="button" id="trustBtn">Re-connect Twitch</button></div>
@@ -175,19 +190,9 @@ try {
             </div>
           </details>
           <details class="moreOpts" id="moreOpts">
-            <summary><span><b>Stream setup</b><span class="optSum" id="optSum"></span></span></summary>
+            <summary><span><b>Stream extras</b><span class="optSum" id="optSum"></span></span></summary>
             <div class="toggles">
               <label class="tog"><input type="checkbox" id="pics" checked><span class="sw"></span><span><b>Chat's Twitch pictures</b><small>Each viewer's profile picture on their ball</small></span></label>
-              <label class="tog"><input type="checkbox" id="streamer"><span class="sw"></span><span><b>Streamer mode</b><small>Room on the right for your webcam and chat</small></span></label>
-            </div>
-            <div class="zonectl hidden" id="zoneCtl">
-              <label for="zoneRange">Overlay space</label>
-              <input type="range" id="zoneRange" min="12" max="45" step="1" value="25">
-              <span class="val" id="zoneVal">25%</span>
-              <small>Or drag the edge of the dashed box. The game always keeps at least 720px.</small>
-            </div>
-            <p class="note hidden" id="zoneNote">This window is too narrow for streamer mode. Widen it (or use a 1280px+ browser source) and the space will appear.</p>
-            <div class="toggles">
               <label class="tog"><input type="checkbox" id="publicSw" checked disabled><span class="sw"></span><span><b>Public channel</b><small>Show up on today's board and your channel page</small></span></label>
             </div>
             <div class="warmLink" id="warmLink">

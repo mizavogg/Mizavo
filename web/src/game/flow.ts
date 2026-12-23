@@ -10,7 +10,7 @@ import { fitStatement } from './fit';
 import { clearBots, makeBots, scheduleBots } from './demo';
 import { connectTwitch, disconnectTwitch, setStatus } from './chat';
 import { loadFinalCommunity, loadSetupCommunity } from './community';
-import { pickedCategories, refreshTopics } from './topics';
+import { pickedCategories, refreshTopics, topicsReady } from './topics';
 import { sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
 
@@ -117,6 +117,7 @@ function showNote(text: string): void {
 export async function startGame(): Promise<void> {
   if (S.busy) return;
   readSettings(); setupError(null);
+  if (!topicsReady()) return;
   S.busy = true; $<HTMLButtonElement>('#startBtn').disabled = true;
   try {
     await keysTip();

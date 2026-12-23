@@ -86,7 +86,7 @@
   <section class="step row" id="settings">
     <div class="txt">
       <h2><span class="n">2</span>Pick your settings</h2>
-      <p>Choose the game, the difficulty, and how long the game runs. The rest folds away under <b>Game rules</b> and <b>Stream setup</b>, and the defaults are fine for most streams. Every option is explained below.</p>
+      <p>Choose the game, the difficulty, and how long the game runs. Turn off topics you don't want, and switch on <b>Webcam space</b> if your camera covers the game. The rest folds away under <b>Game rules</b> and <b>Stream extras</b>, and the defaults are fine for most streams. Every option is explained below.</p>
     </div>
     <div class="ribbed scene" data-scene="settings" aria-label="Animation: the setup card flips through the game modes and difficulties, sets rounds and seconds, and switches the options on">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
@@ -98,7 +98,7 @@
           <div><span class="sLbl">Seconds per round</span><div class="seg" data-seg="secs"><i class="bub"></i><span>10</span><span class="on">15</span><span>20</span><span>30</span></div></div>
         </div>
         <p class="sTime">About <b class="sMin">5</b> minutes</p>
-        <div class="sToggles"><span class="tg on" data-tg="blind"><i></i>Blind mode</span><span class="tg on" data-tg="final"><i></i>Double-points final</span><span class="tg" data-tg="streamer"><i></i>Streamer mode</span></div>
+        <div class="sToggles"><span class="tg on" data-tg="blind"><i></i>Blind mode</span><span class="tg on" data-tg="final"><i></i>Double-points final</span><span class="tg" data-tg="streamer"><i></i>Webcam space</span></div>
       </div>
     </div>
     <div class="more">
@@ -107,10 +107,11 @@
       <dt>Difficulty</dt><dd><b>Mix</b> (the default) blends easy, intermediate and hard questions, spread through the game. Tap <b>Easy</b>, <b>Intermediate</b> or <b>Hard</b> to play only that level, or tap two to play half of each, like Intermediate and Hard with no easy questions. If you've played most of a level, the game fills in from the nearest one and tells you.</dd>
       <dt>Your chat</dt><dd>Mizavo reads your own channel's chat automatically. Press <b>Change</b> only if you want to read a different chat.</dd>
       <dt>Rounds &amp; seconds</dt><dd>10 rounds of 15 seconds is about 5 minutes. Use 20 or 30 seconds if your stream has a delay, so chat sees the question in time.</dd>
-      <dt>Game rules &amp; Stream setup</dt><dd>The options below fold away under <b>Game rules</b> and <b>Stream setup</b> at the bottom of the setup card. The defaults are fine for most streams.</dd>
+      <dt>Topics</dt><dd>All 11 are on to start. Open <b>Topics</b> and tap one to turn it off, or tap <b>Turn all off</b> and pick only the ones you want. If you've played most of your topics, the game fills in from the others and tells you first.</dd>
+      <dt>Webcam space</dt><dd>Moves the game to the left and keeps the right side clear for your webcam and chat overlay. Drag the edge or use the slider to size it. The game keeps at least 720px.</dd>
+      <dt>Game rules &amp; Stream extras</dt><dd>The options below fold away under <b>Game rules</b> and <b>Stream extras</b> at the bottom of the setup card. The defaults are fine for most streams.</dd>
       <dt>Blind mode</dt><dd>Chat's votes stay mixed together until you lock in your answer, so you can't just copy chat. Recommended.</dd>
       <dt>Double-points final</dt><dd>On by default. The last round counts 2 for you vs chat (comebacks happen), and viewers earn double points on it.</dd>
-      <dt>Streamer mode</dt><dd>Clears space on the right for your webcam and chat overlay. Drag the edge or use the slider to size it. The game keeps at least 720px.</dd>
       <dt>Public channel</dt><dd>On by default. Your channel shows on <a href="/today">today's board</a> and gets a public page with your record against chat and your top viewers (copy its link from the setup screen). Turn it off to hide both. Test games never count.</dd>
       <dt>Daily challenge</dt><dd>Off stream, anyone can play the <a href="/solo">daily challenge</a>: 10 questions, the same for everyone worldwide, one try a day, with its own solo leaderboard.</dd>
     </dl>
@@ -125,11 +126,11 @@
       <li>Make the window at least <b>1280 × 720</b>. Full screen on a second monitor works best.</li>
       <li>In OBS, add a source: <b>+ → Window Capture</b>, and pick the Mizavo browser window. On macOS, use <b>macOS Screen Capture</b> set to that window.</li>
       <li>Crop off the browser's tabs and address bar: hold <kbd>Alt</kbd> (<kbd>Option</kbd> on Mac) and drag the top edge of the source in OBS.</li>
-      <li>Using streamer mode? Line up your webcam and chat sources inside the dashed box. During the game that space stays empty and matches the background.</li>
+      <li>Using webcam space? Line up your webcam and chat sources inside the dashed box. During the game that space stays empty and matches the background.</li>
     </ol>
     <p class="muted small">Why not a Browser Source? It needs the Twitch login, and OBS's built-in browser makes that awkward. A captured window keeps you logged in and lets you click and use keys normally.</p>
     </div>
-    <div class="ribbed scene" data-scene="obs" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the streamer mode space">
+    <div class="ribbed scene" data-scene="obs" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the webcam space">
       <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
       <div class="sIn slab" aria-hidden="true">
         <div class="obs">

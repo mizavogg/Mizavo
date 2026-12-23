@@ -108,9 +108,9 @@ $<HTMLInputElement>('#channel').addEventListener('blur', () => showChat(false));
 const onList = (ids: [string, string][]): string[] => ids.filter(([id]) => $<HTMLInputElement>(id).checked).map(([, t]) => t);
 function updateOptSum(): void {
   $('#rulesSum').textContent = onList([['#blind', 'Blind mode'], ['#double', 'Double final']]).join(' · ') || 'All off';
-  $('#optSum').textContent = onList([['#pics', 'Pictures'], ['#streamer', 'Streamer mode'], ['#demo', 'Simulated chat']]).join(' · ') || 'Warm-up link, public channel';
+  $('#optSum').textContent = [...onList([['#pics', 'Pictures'], ['#demo', 'Simulated chat']]), 'Warm-up link'].join(' · ');
 }
-['#blind', '#double', '#pics', '#streamer', '#demo'].forEach((id) => $(id).addEventListener('change', updateOptSum));
+['#blind', '#double', '#pics', '#demo'].forEach((id) => $(id).addEventListener('change', updateOptSum));
 
 /* ---------- difficulty (Dec 10, 2026): one line under the buttons says what the pick means ---------- */
 const DIFF_HINT: Record<string, string> = {
@@ -233,8 +233,6 @@ initStreamerMode();
 initPublicSwitch();
 initWarmupLink();
 initNav();
-// keep More options open if something in it is switched on
-if ($<HTMLInputElement>('#streamer').checked) $<HTMLDetailsElement>('#moreOpts').open = true;
 updateOptSum();
 showDiffHint();
 
