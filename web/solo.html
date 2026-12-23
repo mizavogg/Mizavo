@@ -66,6 +66,7 @@
 </header>
 </div>
 <div class="wrap">
+<main class="lm">
 
   <!-- intro / closed / done -->
   <section class="card ribbed soft" id="intro">
@@ -91,12 +92,15 @@
     <div class="timer" id="timer"><i id="timerBar"></i></div>
     <div class="opts" id="opts"></div>
     <p class="hint" id="hint">Pick with a tap, or press the number or letter key.</p>
+    <!-- screen readers only: reads out each new question, the 5-seconds warning and the result (build 96) -->
+    <p class="vh" id="srSay" aria-live="polite"></p>
     <div class="explain hidden" id="explain">
       <p id="exText"></p>
       <button class="btn primary" id="nextBtn">Next <kbd>Enter</kbd></button>
     </div>
   </section>
 
+</main>
   <footer class="foot"><a href="/">mizavo</a> · <a href="/today">Leaderboards</a> · <a href="/guide">Streamer guide</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/twitch-chat-trivia">Twitch chat trivia</a> · <a href="/privacy">Privacy &amp; terms</a></footer>
 </div>
 <script type="module" src="/src/pages/solo.ts"></script>

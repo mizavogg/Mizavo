@@ -255,6 +255,9 @@ function beginGuest(): void {
   loadRound().catch((e) => { intro('Daily challenge', "Can't load this round", '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); });
 }
 
+/** Screen readers only: the hidden #srSay line reads this aloud. Nothing on screen changes. */
+function say(text: string): void { $('#srSay').textContent = text; }
+
 async function loadRound(): Promise<void> {
   q = guest ? await api.guestRound(idx) : practice ? await api.practiceRound(idx) : await api.round(idx);
   if (guest && q.date) gDate = q.date;
@@ -269,6 +272,7 @@ async function loadRound(): Promise<void> {
     const c = OPT_COLORS[q!.type][i];
     const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--ball', SPHERE[c]);
     b.append(el('span', 'key', KEYS[q!.type][i]), document.createTextNode(o), el('kbd', 'kc', KEYS[q!.type][i]));
+    b.setAttribute('aria-label', `${KEYS[q!.type][i]}: ${o}`);   // read as "1: Fact", not "1 Fact 1"
     b.dataset.sfx = 'off';   // plays the pick sound instead of the button tap
     b.onclick = () => choose(i); box.append(b);
   });
@@ -276,6 +280,8 @@ async function loadRound(): Promise<void> {
   total = q.seconds * 1000;
   const fresh = !q.shown_at || Math.abs(Date.parse(q.shown_at) - Date.now()) < 5000;
   deadline = fresh ? Date.now() + total : Date.parse(q.ends_at!);
+  const ask = q.type === 'ff' ? 'Fact or Fake: ' + (q.statement || '') : "Odd One Out: which one doesn't belong? " + opts.join(', ');
+  say(`Round ${q.idx} of 10. ${/[.?!]$/.test(ask) ? ask : ask + '.'} You have ${Math.ceil((deadline - Date.now()) / 1000)} seconds.`);
   lastSec = -1; sfx.roundStart();
   clearInterval(timer); timer = window.setInterval(tick, 100); tick();
 }
@@ -289,6 +295,7 @@ function tick(): void {
   // last 5 seconds: the timer turns orange and pulses once per second, with a soft tick
   const low = phase === 'vote' && left > 0 && sec <= 5; $('#stamp').classList.toggle('low', low); $('#timer').classList.toggle('low', low);
   if (sec !== lastSec) {
+    if (lastSec !== -1 && low && sec === 5) say('5 seconds left.');
     if (lastSec !== -1 && low) { sfx.tick(sec); const st = $('#stamp'); st.classList.remove('beat'); void st.offsetWidth; st.classList.add('beat'); }
     lastSec = sec;
   }
@@ -326,6 +333,7 @@ async function choose(i: number | null): Promise<void> {
   $('#nextBtn').replaceChildren(a.is_last ? 'See results' : 'Next', el('kbd', null, 'Enter'));
   if (a.state) { if (practice) pState = a.state as unknown as PState; else lastState = a.state; }
   show($('#hint'), false); show($('#explain'), true);
+  say(`${verdict} The answer: ${label}. ${a.explanation} Press Enter for ${a.is_last ? 'your results' : 'the next round'}.`);
 }
 
 async function next(): Promise<void> {
