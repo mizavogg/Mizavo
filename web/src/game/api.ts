@@ -39,6 +39,9 @@ export interface Community {
 export interface Access { invite_only: boolean; can_play: boolean; login: string | null }
 export interface Redeemed { status: 'joined' | 'already' | 'inactive' | 'full' }
 
+/** This build's version, e.g. "2026-12-23 267219a": filled in by vite.config.ts. */
+declare const __GAME_VERSION__: string;
+
 /** The server-side chat reader (Edge Function twitch-chat). Never throws: problems just mean "not verified". */
 async function chatFn<T>(body: Record<string, unknown>, fallback: T): Promise<T> {
   try {
@@ -72,6 +75,9 @@ export const api = {
   finish: (session: string, viewers: ViewerResult[]) => rpc<Finished>('finish_game', { p_session: session, p_viewers: viewers }),
   community: (top: number) => rpc<Community>('get_my_community', { p_top: top }),
   setVisibility: (hidden: boolean) => rpc<{ hidden: boolean }>('set_my_visibility', { p_hidden: hidden }),
+  // For the data project (Dec 23, 2026): saved on the side. The game never waits for these, and a failure is ignored.
+  logPick: (session: string, idx: number) => { void rpc('log_pick', { p_session: session, p_idx: idx }).catch(() => null); },
+  logVersion: (session: string) => { void rpc('log_game_version', { p_session: session, p_version: __GAME_VERSION__ }).catch(() => null); },
   abandon: (session: string) => rpc<unknown>('abandon_game', { p_session: session }),
 };
 

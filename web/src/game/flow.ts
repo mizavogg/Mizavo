@@ -123,6 +123,7 @@ export async function startGame(): Promise<void> {
   try {
     await keysTip();
     const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, pickedCategories(), S.difficulty);
+    api.logVersion(g.session_id);
     if (g.filled_from_difficulty) showNote(fillNote(g.filled_from_difficulty, S.difficulty));
     show($('#watching'), false);
     connectChat();
@@ -329,6 +330,7 @@ function beat(n: HTMLElement): void { n.classList.remove('beat'); void n.offsetW
 export function pick(i: number): void {
   const R = S.R; if (S.phase !== 'vote' || late || !R || R.pick != null) return;
   R.pick = i;
+  if (S.session) api.logPick(S.session, R.idx);
   sfx.pick(); buzz();   // same sound for every answer, so the stream can't hear which one
   // Secret pick: viewers watch this screen, so nothing shows WHICH answer was picked until the reveal.
   $('#opts').classList.add('locked');
