@@ -7,9 +7,10 @@
      gEdges each rib's rounded shading (dark at both edges, a soft glint near the left) and the groove between ribs
      gCut   the letters, cut through thick glass: brighter light inside "MIZAVO", a shaded top wall, a lit
             bottom wall, a bright upper-left edge, and a soft shadow the glass casts around them
-   (3D glass chosen Nov 11, 2026.)
+   (3D glass chosen Nov 11, 2026. Since Dec 24 hero3d.ts draws the hero; this version is the backup for browsers without fast 3D.)
    The animation pauses when the screen is hidden, off-screen, or the viewer prefers reduced motion. */
 import { $ } from '../lib/dom';
+import { start3d, stop3d } from './hero3d';
 
 const BG_TOP = '#1d2021', BG_MID = '#151819', BG_BOT = '#101213';
 const BLEED = 20;          // light is drawn this far past each edge so the ribs never show a gap
@@ -212,7 +213,14 @@ function kick(): void {
   if (ready) raf = requestAnimationFrame(frame);
 }
 
+let flatOnly = false;   // this browser can't draw the 3D hero
 export function startLaunch(): void {
+  if (!flatOnly && start3d($('#glass'), () => { flatOnly = true; stop3d(); startFlat(); })) return;
+  flatOnly = true;
+  startFlat();
+}
+
+function startFlat(): void {
   const box = $('#glass');
   light = light || document.createElement('canvas');
   glowCv = $<HTMLCanvasElement>('#glass .gGlow');
@@ -230,6 +238,7 @@ export function startLaunch(): void {
 }
 
 export function stopLaunch(): void {
+  stop3d();
   running = false;
   cancelAnimationFrame(raf);
   resizeObs?.disconnect();
