@@ -26,7 +26,7 @@ vec3 env(vec3 d){
 const VS = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a*2.-1.,0.,1.); }`;
 
-const WALL_FS = COMMON + SATIN_WALL + `uniform float uText,uTop,uWk; uniform sampler2D uSdf; uniform vec4 uWord; out vec4 o;
+const WALL_FS = COMMON + SATIN_WALL + `uniform float uText,uTop,uFade,uWk; uniform sampler2D uSdf; uniform vec4 uWord; out vec4 o;
 float letters(vec2 px){                     // distance to the letters' edge in px, negative inside them
   vec2 q=(px-uWord.xy)/uWord.zw+.5, k=clamp(q,vec2(.002),vec2(.998));
   return textureLod(uSdf,vec2(k.x,1.-k.y),0.).r*uWk+length((q-k)*uWord.zw);
@@ -35,7 +35,6 @@ void main(){
   vec2 px=gl_FragCoord.xy/uS, p=px/uV; vec3 col=satin(px);
   float vg=length((p-.5)*vec2(.9,1.1)); col*=1.-.45*smoothstep(.35,.8,vg);
   col*=mix(.30,1.,smoothstep(uText*.35,uText+.16,p.y));                    // the wall falls into shade behind the text
-  col*=1.-.80*smoothstep(uTop-.10,uTop+.03,p.y);                           // and behind the menu
   float d=letters(px), aa=.75/uS, th=clamp(uWord.w*.016,1.6,4.5);          // th: how thick the glass looks at the cut
   float up=letters(px+vec2(-1.,1.4)*th*.8), down=letters(px+vec2(1.,-1.4)*th*.8);
   col*=1.-.45*smoothstep(th*3.5,0.,d);                                     // the glass darkens a little toward the cut
@@ -45,6 +44,13 @@ void main(){
   vec3 face=mix(vec3(.80,.60,.41),vec3(.95,.84,.68),smoothstep(-.38,.38,rel));
   face*=1.-.62*smoothstep(-th*1.5,th*.8,up);                               // the glass's shadow along the top and left of each letter
   col=mix(col,face,smoothstep(aa,-aa,d));
+  float m=px.y-uTop; vec3 plain=vec3(.0060,.0075,.0080);                    // m: px above the bottom of the menu; plain: the page's dark
+  if(uFade>.5) col=mix(col,plain,smoothstep(-89.,0.,m));                   // the ribs melt away before they reach the menu
+  else {                                                                   // or the glass starts below it, with a lit top edge
+    col*=1.-.45*smoothstep(-13.,0.,m);
+    col=mix(col,vec3(.62,.40,.24),(1.-smoothstep(.6,.6+aa*2.,abs(m+.8)))*.8);
+    col=mix(col,plain,smoothstep(-aa,aa,m));
+  }
   o=vec4(sqrt(col)+(hash(gl_FragCoord.xy)-.5)/200.,1.);
 }`;
 const BALL_VS = `#version 300 es
@@ -74,6 +80,8 @@ interface Ball { x: number; y: number; r: number; c: number; cx: number; cy: num
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const map = { w: 0, h: 0 }, PAD = 40;    // PAD: empty border around the letters in the map
 const PHI = 0.618;
+/** Test build only: ?menu=fade fades the ribs out behind the menu instead of starting the glass below it. */
+const FADE = new URLSearchParams(location.search).get('menu') === 'fade';
 
 /** The letters as a distance map: for every point, how far it is from the letters' edge. Drawn once. */
 function wordMap(): Float32Array {
@@ -121,7 +129,7 @@ let progs: Record<'wall' | 'ball', Prog>, inst: WebGLBuffer;
 let V = { w: 0, h: 0 }, dpr = 1, quality = 1;
 let running = false, visible = true, ready = false, building = false, raf = 0, last = 0, lastDraw = 0, light = 0, slow = 0;
 let fail: () => void = () => {};
-let word = { x: 0, y: 0, w: 0, h: 0, s: 1 }, textTop = 0.4, menuEnd = 0.85, balls: Ball[] = [];
+let word = { x: 0, y: 0, w: 0, h: 0, s: 1 }, textTop = 0.4, menuEnd = 0, balls: Ball[] = [];
 
 /** Compile the shaders without freezing the page where the browser allows it. */
 async function build(): Promise<boolean> {
@@ -167,7 +175,7 @@ function layout(): void {
   const margin = V.w < 700 ? 13 : bar.offsetLeft, inkW = map.w - PAD * 2, inkH = map.h - PAD * 2;
   const s = Math.min((V.w - margin * 2) / inkW, room * PHI / inkH, 1597 / inkW), half = inkH * s / 2, air = (room - half * 2) * 0.382;
   word = { s, w: map.w * s, h: map.h * s, x: V.w / 2, y: Math.max(top + air + half, Math.min(bottom - air - half, V.h * (1 - PHI))) };
-  textTop = 1 - bottom / V.h; menuEnd = 1 - top / V.h;
+  textTop = 1 - bottom / V.h; menuEnd = V.h - top;
   // five balls, each a golden step smaller than the last size up
   const big = 9 + Math.min(V.w, 1440) * 0.018, size = [1, 0.618, 0.786, 0.618, 1];
   balls = size.map((k, i) => ({ i, c: i % 2, x: 0, y: 0, r: big * k, cx: V.w * (0.1 + 0.8 * i / 4), cy: word.y + [-0.62, 0.62, -0.5, 0.5, -0.55][i] * inkH * s }));
@@ -183,7 +191,7 @@ function use(p: Prog): Uniforms {
 function draw(): void {
   const g = gl!; g.viewport(0, 0, cv.width, cv.height);
   const u = use(progs.wall);
-  g.uniform1f(u.uRib ?? null, ribWidth(V.w)); g.uniform1f(u.uText ?? null, textTop); g.uniform1f(u.uTop ?? null, menuEnd);
+  g.uniform1f(u.uRib ?? null, ribWidth(V.w)); g.uniform1f(u.uText ?? null, textTop); g.uniform1f(u.uTop ?? null, menuEnd); g.uniform1f(u.uFade ?? null, FADE ? 1 : 0);
   g.uniform4f(u.uWord ?? null, word.x, V.h - word.y, word.w, word.h); g.uniform1f(u.uWk ?? null, word.s); g.uniform1i(u.uSdf ?? null, 0);
   g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
   const a = new Float32Array(balls.length * 4);
