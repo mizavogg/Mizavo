@@ -16,21 +16,23 @@
     <nav aria-label="Main"><a class="on" href="#top" aria-current="page">Play</a><a href="/solo">Daily challenge</a><a href="/today">Leaderboards</a><a href="/guide">Guide</a></nav>
     <a class="btn cream" id="navLogin" href="https://mizavo.gg/">Log in</a>
   </header></div>
-  <div class="window" id="window"><canvas id="glass" aria-hidden="true"></canvas><div class="word" id="word" aria-hidden="true">Mizavo</div></div>
+  <div class="band" aria-hidden="true"><canvas id="sign"></canvas></div>
+  <div class="window" id="window"><canvas id="glass" aria-hidden="true"></canvas><canvas id="lights" aria-hidden="true"></canvas></div>
   <canvas id="scale" role="img" aria-label="A counter scale weighing you, one big copper ball, against chat, a pile of small blue balls"></canvas>
   <div class="slab" aria-hidden="true"></div>
-  <div class="front" id="front">
+  <div class="front" id="front"><canvas data-mat="0" data-curve="1" aria-hidden="true"></canvas>
     <div class="frontIn">
       <div><h1>You vs. your chat.</h1><p>No stream? Take the <a href="/solo">daily challenge</a>: 10 questions, the same for everyone.</p></div>
       <div class="login"><a class="btn copper big" id="login" href="https://mizavo.gg/"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 3v15h5v3l3-3h4l5-5V3zM11 8v4M16 8v4"/></svg>Log in with Twitch</a><small>By logging in you agree to the <a href="/privacy#terms">terms</a>.</small></div>
     </div>
   </div>
+  <div class="floor" aria-hidden="true"><canvas data-mat="2"></canvas></div>
 </section>
 
-<section class="how">
+<section class="how"><canvas id="terrazzo" aria-hidden="true"></canvas>
   <div class="in">
     <div class="intro"><h2>Your chat has opinions. Give them a game.</h2><p>Mizavo is a free trivia game for your stream. You answer on screen, your viewers answer in chat, and whoever gets more right wins.</p></div>
-    <div class="round" id="round">
+    <div class="round" id="round"><canvas data-mat="0" aria-hidden="true"></canvas>
       <div class="roundIn">
         <div class="lamps">
           <div class="lamp" id="lampYou"><i></i><svg viewBox="0 0 120 74" aria-hidden="true"><use href="#dome"/></svg><p>You <b id="sYou">2</b></p></div>
@@ -38,7 +40,7 @@
           <div class="lamp" id="lampChat"><i></i><svg viewBox="0 0 120 74" aria-hidden="true"><use href="#dome"/></svg><p>Chat <b id="sChat">1</b></p></div>
         </div>
         <div class="board"><div class="bTop"><span>Fact or Fake</span><span id="rNo">Round 3 of 5</span></div><p class="q" id="q">Octopuses have three hearts.</p><p class="bNote" id="note" role="status">Tap Fact or Fake before the clock runs out.</p></div>
-        <div class="jars"><canvas data-mat aria-hidden="true"></canvas><canvas id="jars" aria-hidden="true"></canvas>
+        <div class="jars"><canvas data-mat="3" aria-hidden="true"></canvas><canvas id="jars" aria-hidden="true"></canvas>
           <div class="picks"><button id="p0"><b class="ball blue">1</b><span>Fact</span></button><button id="p1"><b class="ball orange">2</b><span>Fake</span></button></div></div>
         <div class="rFoot"><p>Every vote in chat drops in as a ball. Chat types 1 or 2.</p><button class="btn copper" id="next">Next question</button></div>
       </div>
@@ -46,7 +48,7 @@
   </div>
 </section>
 
-<section class="menu">
+<section class="menu"><canvas data-mat="1" aria-hidden="true"></canvas>
   <div class="in"><div class="menuBoard">
     <h2>What are you having?</h2>
     <ul>
@@ -63,11 +65,14 @@
   <div class="card"><div class="cTop"><strong>Mizavo</strong><span>Daily challenge</span></div><div class="holes" id="holes" aria-hidden="true"></div><p>One ball for every right answer.</p></div>
 </div></section>
 
-<section class="soon"><div class="in"><h2>Coming soon</h2>
+<section class="soon"><canvas data-mat="1" aria-hidden="true"></canvas><div class="in"><h2>Coming soon, on the shelf</h2>
   <ul>
-    <li><h3>Ball skins</h3><p>Viewers spend the points they earn on their own ball style. Spending never lowers anyone's leaderboard spot.</p></li>
-    <li><h3>Themed packs</h3><p>Special question packs for your stream, like 2000s music or anime.</p></li>
-    <li><h3>A new game mode</h3><p>A third way to play, alongside Fact or Fake and Odd One Out.</p></li>
+    <li><svg viewBox="0 0 200 190" aria-hidden="true"><g id="skinJar"></g></svg><div><h3>Ball skins</h3><p>Viewers spend the points they earn on their own ball style. Spending never lowers anyone's leaderboard spot.</p></div></li>
+    <li><svg viewBox="0 0 200 190" aria-hidden="true"><g font-family="Newsreader,Georgia,serif" font-style="italic" text-anchor="middle">
+      <ellipse cx="102" cy="187" rx="88" ry="5" fill="#000" opacity=".5"/>
+      <path d="M24 62h66v124H24z" fill="url(#tinB)"/><ellipse cx="57" cy="62" rx="33" ry="7" fill="#A9BCD0"/><path d="M24 98h66v46H24z" fill="#F2E8DC"/><text x="57" y="127" font-size="20" fill="#2c3946">Music</text>
+      <path d="M98 26h78v160H98z" fill="url(#tinO)"/><ellipse cx="137" cy="26" rx="39" ry="8" fill="#E09A62"/><path d="M98 74h78v56H98z" fill="#F2E8DC"/><text x="137" y="109" font-size="24" fill="#6b3516">Anime</text></g></svg><div><h3>Themed packs</h3><p>Special question packs for your stream, like 2000s music or anime.</p></div></li>
+    <li><svg viewBox="0 0 200 190" aria-hidden="true"><ellipse cx="100" cy="187" rx="78" ry="5" fill="#000" opacity=".5"/><circle cx="100" cy="122" r="36" fill="url(#bO)"/><text x="100" y="138" text-anchor="middle" font-family="Newsreader,Georgia,serif" font-size="46" fill="#F2E8DC">?</text><path d="M34 162V98a66 66 0 0 1 132 0v64z" fill="url(#cloche)" stroke="#F2E8DC" stroke-opacity=".5" stroke-width="2"/><path d="M48 150V98a52 52 0 0 1 26-45" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="24" r="9" fill="url(#bO)"/><path d="M22 162h156l-10 12H32zM84 174h32l10 12H74z" fill="url(#tinO)"/></svg><div><h3>A new game mode</h3><p>A third way to play, alongside Fact or Fake and Odd One Out.</p></div></li>
   </ul></div></section>
 
 <footer><div class="mosaic"><canvas id="mosaic" role="img" aria-label="Mizavo, spelled in floor mosaic"></canvas></div>
@@ -75,6 +80,11 @@
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <linearGradient id="shade" x1="0" x2="1"><stop stop-color="#6b3516"/><stop offset=".28" stop-color="#E09A62"/><stop offset=".55" stop-color="#B76935"/><stop offset="1" stop-color="#4a2410"/></linearGradient>
+  <linearGradient id="tinO" x1="0" x2="1"><stop stop-color="#5b2e15"/><stop offset=".3" stop-color="#C97B45"/><stop offset="1" stop-color="#4a2410"/></linearGradient>
+  <linearGradient id="tinB" x1="0" x2="1"><stop stop-color="#3d4a58"/><stop offset=".3" stop-color="#93a9c0"/><stop offset="1" stop-color="#2f3a46"/></linearGradient>
+  <linearGradient id="cloche" x1="0" x2="1"><stop stop-color="#fff" stop-opacity=".22"/><stop offset=".5" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity=".16"/></linearGradient>
+  <radialGradient id="bO" cx=".35" cy=".28" r=".8"><stop stop-color="#FFD2AA"/><stop offset=".3" stop-color="#D07F48"/><stop offset="1" stop-color="#4f2812"/></radialGradient>
+  <radialGradient id="bB" cx=".35" cy=".28" r=".8"><stop stop-color="#E4EEF8"/><stop offset=".3" stop-color="#8AA2BC"/><stop offset="1" stop-color="#2d3946"/></radialGradient>
   <g id="dome"><path d="M58 0h4v16h-4z" fill="#17110d"/><path d="M50 14h20v9H50z" fill="#C98A57"/><path d="M8 64C10 36 30 22 60 22s50 14 52 42z" fill="url(#shade)"/><ellipse style="fill:var(--bulb,#2a170d);transition:fill .3s" cx="60" cy="64" rx="52" ry="7"/></g>
 </defs></svg>
 <script type="module" src="/src/cafe/cafe.js"></script></body></html>
