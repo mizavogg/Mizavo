@@ -1,4 +1,5 @@
-/* Mizavo — satin ribbed glass (Dec 24, 2026): the wall of soft glass rods with copper light drifting behind it.
+/* Mizavo — ribbed (reeded) glass (Dec 24, 2026), modelled on photos of the real thing: narrow, even ribs, each one a lens,
+   with copper and blue balls drifting behind it.
    The homepage hero (game/hero3d.ts) draws it as its background, and satinPanel() draws the same wall in the
    homepage's cards, so every piece of glass on the page is one material. One small WebGL2 canvas, kept off the page,
    paints every card in turn and is copied into each card's own canvas. */
@@ -10,28 +11,41 @@ float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 `;
 export const SATIN_WALL = `
 uniform float uRib;
-vec3 blob(vec2 p,vec2 c,vec2 r,vec3 col){ float d=length((p-c)/r); d=max(0.,1.-d); return col*d*d*(3.-2.*d); }
-vec3 light(vec2 p){                         // the lamps behind the ribbed wall; p is 0..1 across the wall
-  float t=uT; vec3 c=mix(vec3(.0068,.0082,.0086),vec3(.022,.025,.025),p.y);
-  c+=blob(p,vec2(.52+.30*sin(t*.23),.60+.13*cos(t*.31)),vec2(.30,.66),HOT*.62);
-  c+=blob(p,vec2(.20+.14*cos(t*.19+1.),.72+.1*sin(t*.27+2.)),vec2(.26,.52),COP*.60);
-  c+=blob(p,vec2(.86+.08*sin(t*.35+3.),.34+.12*cos(t*.24+1.)),vec2(.20,.44),COP*.60);
-  c+=blob(p,vec2(.08+.06*sin(t*.2),.16),vec2(.30,.46),BLUE*.20);
+// the scene behind the glass, in plain shapes with real edges: a copper sun, a smaller copper ball, a blue ball, and a
+// slanted band of bronze light. They drift on slow loops. soft: how far behind the glass (0 touching it, 1 far away)
+void orb(inout vec3 c,vec2 q,vec2 at,float r,float soft,vec3 hi,vec3 mid,vec3 lo){
+  vec2 k=(q-at)/r; float d=length(k), s=length(k-vec2(-.30,.36));
+  vec3 body=mix(mix(hi,mid,smoothstep(0.,.75,s)),lo,smoothstep(.55,1.5,s));
+  c=mix(c,body,1.-smoothstep(1.-soft,1.+soft*.7,d));
+}
+vec3 scene(vec2 px){
+  float t=uT; vec2 q=(px-uV*.5)/(sqrt(uV.x*uV.y)*.5), e=uV/(sqrt(uV.x*uV.y)*.5)*.5;       // e: the wall's half size
+  vec3 c=mix(vec3(.0062,.0078,.0084),vec3(.030,.034,.034),smoothstep(-e.y,e.y,q.y));
+  float b=q.y-q.x*.16-e.y*(.30+.10*sin(t*.17));                                              // the slanted band
+  c+=COP*.30*(1.-smoothstep(.10,.26,abs(b)))*(.55+.45*sin(q.x*1.3+t*.21));
+  c+=IVORY*.05*(1.-smoothstep(.02,.07,abs(b-.34)));
+  orb(c,q,vec2(e.x*(.05+.52*sin(t*.23)),e.y*(.26+.14*cos(t*.31))),.62,.16,HOT*1.05,vec3(.60,.215,.062),vec3(.10,.028,.008));
+  orb(c,q,vec2(e.x*(-.62+.30*cos(t*.19+1.)),e.y*(-.12+.20*sin(t*.27+2.))),.34,.10,vec3(.27,.40,.55),vec3(.085,.135,.20),vec3(.012,.019,.028));
+  orb(c,q,vec2(e.x*(.70+.22*sin(t*.35+3.)),e.y*(-.20+.22*cos(t*.24+1.))),.27,.08,HOT*.8,vec3(.42,.14,.038),vec3(.06,.016,.005));
   return c;
 }
+// Reeded glass: every rib is a narrow lens that squeezes a wide slice of the scene into itself, more and more toward its
+// edges. That is what breaks a curve into a row of tapering slivers.
 vec3 satin(vec2 px){
-  float u=fract(px.x/uRib)*2.-1.;
-  vec3 n=vec3(u*.80,0.,sqrt(1.-u*u*.64)), col;            // each rib is a rod: it flips and magnifies the lamps behind it
-  for(int i=0;i<3;i++){ vec3 r=refract(vec3(0.,0.,-1.),n,1./(1.45+.02*float(i))); col[i]=light((px+r.xy/max(-r.z,.2)*uRib*5.)/uV)[i]; }
-  vec3 here=light(px/uV);
-  col=mix(col,here,.45);
-  col*=.52+.50*(1.-u*u);                                  // rounded shading: full in the middle, falling off softly to each side
-  col+=exp(-pow((u+.42)/.34,2.))*(here*.26+.0016);        // one soft highlight down the left of every rod
-  return col*(1.-.55*smoothstep(.66,1.,abs(u)));
+  float cell=px.x/uRib, u=fract(cell)*2.-1., cx=(floor(cell)+.5)*uRib;
+  float bend=u*(.62+.38*u*u*u*u); vec3 col;
+  for(int i=0;i<3;i++) col[i]=scene(vec2(cx+bend*uRib*(3.1+.16*float(i)),px.y))[i];         // colours part slightly at the edges
+  vec3 wide=(scene(vec2(cx-uRib*5.,px.y))+scene(vec2(cx+uRib*5.,px.y)))*.5;                  // light the rib gathers from both sides
+  float a=abs(u), w=1.5/(uRib*uS);
+  col*=.72+.34*(1.-a*a);
+  col+=exp(-pow((u+.46)/.10,2.))*(wide*.70+.019);                                           // crisp bright line down each rib
+  col+=exp(-pow((u-.62)/.07,2.))*(wide*.28+.007);                                           // and a fainter one on its far side
+  col*=1.-.42*exp(-pow((u-.36)/.16,2.));                                                    // the darker flank between them
+  return col*(1.-.80*smoothstep(.86-w,1.,a));                                               // the groove where two ribs meet
 }
 `;
-/** Rod width for a wall this wide: 21px on phones up to 26px on wide screens. */
-export const ribWidth = (w: number): number => Math.min(26, 20 + w / 260);
+/** Rib width for a wall this wide: narrow and even, 13px on phones up to 21px on wide screens. */
+export const ribWidth = (w: number): number => Math.max(13, Math.min(21, 10 + w / 131));
 
 const VS = `#version 300 es
 in vec2 a; void main(){ gl_Position=vec4(a,0.,1.); }`;

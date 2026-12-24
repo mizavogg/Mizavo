@@ -280,7 +280,7 @@ body.cards .opts{display:none}
 .lightList .meta{display:block;font-size:13px;color:var(--muted);margin-top:2px}
 
 /* nav: hidden during a live round (clean stream), back on setup / results / launch */
-body:is([data-phase=loading],[data-phase=vote],[data-phase=sorting],[data-phase=reveal]) :is(.siteNav,.navActs,.menuBtn){display:none}
+body:is([data-phase=loading],[data-phase=vote],[data-phase=sorting],[data-phase=reveal]) :is(.siteNav,.navActs){display:none}
 body:not([data-phase=gate]) #edition{display:none}
 body[data-phase=gate] #edition{display:none}
 /* setup: the less-used switches fold away */
@@ -653,6 +653,8 @@ body.closedTest .loginFine{display:none}
 .launch{--s1:8px;--s2:13px;--s3:21px;--s4:34px;--s5:55px;--s6:89px;--s7:144px;
   --t1:13px;--t2:16px;--t3:20px;--t4:26px;--t5:42px;--t6:68px;--edge:clamp(21px,5vw,89px)}
 body[data-phase=gate] .topbar{--edge:clamp(21px,5vw,89px)}
+body[data-phase=gate] :is(.siteNav,.navActs) a:not(.support){color:#f2e8dcd9}
+body[data-phase=gate] .siteNav a.on{color:var(--ivory)}
 /* hero: a golden rectangle, upright on phones and lying down on wide screens, never taller than the screen */
 .glass{position:relative;width:100%;height:clamp(560px,min(61.8vw,92svh),987px);overflow:hidden;isolation:isolate;background:var(--char)}
 .glassBar{position:absolute;left:var(--edge);right:var(--edge);bottom:var(--s5);display:grid;grid-template-columns:minmax(0,1.618fr) minmax(0,1fr);align-items:end;gap:var(--s4)}

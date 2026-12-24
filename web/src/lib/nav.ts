@@ -2,8 +2,7 @@
    Fills <nav class="siteNav" data-page="..."> with: Play · Daily challenge · Leaderboards · Guide (· My page).
    "My page" appears when logged in and we know the channel's login (saved by the game/solo pages).
    Log in, Get the app and Support go in a small box right after the nav (.navActs). On phones the page links
-   the links, Get the app and Support move into a full-screen menu behind one Menu button (Dec 24, 2026), so the
-   header is a single line. */
+   get their own row and wrap instead of scrolling, and that box stays up top beside the logo (build 79). */
 import { el, store } from './dom';
 import { channelUrl } from './site';
 import { trackView } from './track';
@@ -24,31 +23,6 @@ const LINKS: [key: string, text: string, href: string][] = [
 export function rememberLogin(login: string | null): void {
   if (login) store.set('mz_login', login); else store.remove('mz_login');
   render();
-}
-
-/** Phones: the Menu button and the sheet it opens. Built once; the sheet's links are copied from the bar on every render. */
-let menuBtn: HTMLButtonElement | null = null, sheet: HTMLDialogElement | null = null;
-function renderMenu(nav: HTMLElement, acts: HTMLElement): void {
-  if (!menuBtn || !sheet) {
-    menuBtn = el('button', 'menuBtn') as HTMLButtonElement; menuBtn.type = 'button';
-    menuBtn.setAttribute('aria-label', 'Menu'); menuBtn.setAttribute('aria-haspopup', 'dialog');
-    menuBtn.append(el('i'), el('i'));
-    const d = sheet = el('dialog', 'menuSheet') as HTMLDialogElement; d.setAttribute('aria-label', 'Menu');
-    menuBtn.onclick = () => d.showModal();
-    // any link or button closes the sheet, and so does a tap on the empty part
-    d.addEventListener('click', () => d.close());
-    matchMedia('(min-width:821px)').addEventListener('change', (e) => { if (e.matches) d.close(); });
-    document.body.append(d);
-  }
-  if (!menuBtn.isConnected) acts.after(menuBtn);
-  const top = el('div', 'menuTop'), close = el('button', 'menuBtn open') as HTMLButtonElement;
-  close.type = 'button'; close.setAttribute('aria-label', 'Close menu'); close.append(el('i'), el('i'));
-  top.append(el('span', 'logo', 'Mizavo'), close);
-  const links = el('nav', 'menuLinks'), foot = el('div', 'menuFoot'); links.setAttribute('aria-label', 'Mizavo');
-  for (const a of nav.querySelectorAll('a')) links.append(a.cloneNode(true));
-  if (canOfferApp()) { const b = el('button', 'btn ghost', 'Get the app') as HTMLButtonElement; b.type = 'button'; b.onclick = () => { openInstall(); }; foot.append(b); }
-  const tip = acts.querySelector('a.support'); if (tip) foot.append(tip.cloneNode(true));
-  sheet.replaceChildren(top, links, foot);
 }
 
 function render(): void {
@@ -93,7 +67,6 @@ function render(): void {
     a.title = 'Help cover the servers (optional tip on Ko-fi)';
     acts.append(a);
   }
-  renderMenu(nav, acts);
 }
 
 /** Footer links and the guide section: shown only once SUPPORT_URL is set. */

@@ -36,12 +36,24 @@ float flat2(vec2 p){
 const VS = `#version 300 es
 in vec2 a; uniform vec4 uBox; void main(){ gl_Position=vec4(mix(uBox.xy,uBox.zw,a),0.,1.); }`;
 
-const WALL_FS = COMMON + SATIN_WALL + `uniform float uText; out vec4 o;
+const WALL_FS = COMMON + SATIN_WALL + `uniform float uText,uTop,uBehind; uniform sampler2D uSdf; uniform vec4 uWord; uniform float uWk; out vec4 o;
+float letters(vec2 px){                     // distance to the letters, for the version where they stand behind the glass
+  vec2 q=(px-uWord.xy)/uWord.zw+.5, k=clamp(q,vec2(.002),vec2(.998));
+  return textureLod(uSdf,vec2(k.x,1.-k.y),0.).r*uWk+length((q-k)*uWord.zw);
+}
 void main(){
   vec2 px=gl_FragCoord.xy/uS, p=px/uV; vec3 col=satin(px);
+  if(uBehind>.5){                           // almost touching the glass, so each rib cuts the letters into slivers but they still read
+    float cell=px.x/uRib, u=fract(cell)*2.-1., x=(floor(cell)+.5)*uRib+u*(.55+.45*u*u)*uRib*.80;
+    float d=letters(vec2(x,px.y)), sh=letters(vec2(x-5.,px.y+9.)), rel=(px.y-uWord.y)/uWord.w;
+    vec3 lit=mix(vec3(.60,.36,.20),vec3(.94,.80,.62),smoothstep(-.38,.38,rel));
+    lit*=(.62+.42*(1.-u*u))*(1.-.62*smoothstep(.84,1.,abs(u)))+.45*exp(-pow((u+.46)/.12,2.));
+    col*=1.-.62*smoothstep(12.,-4.,sh);
+    col=mix(col,lit,smoothstep(1.4,-1.4,d));
+  }
   float vg=length((p-.5)*vec2(.9,1.1)); col*=1.-.45*smoothstep(.35,.8,vg);
   col*=mix(.30,1.,smoothstep(uText*.35,uText+.16,p.y));                    // the wall falls into shade behind the text
-  col*=1.-.45*smoothstep(.86,1.,p.y);                                      // and a little behind the menu
+  col*=1.-.80*smoothstep(uTop-.10,uTop+.03,p.y);                           // and behind the menu
   o=vec4(sqrt(col)+(hash(gl_FragCoord.xy)-.5)/200.,1.);
 }`;
 const SHADOW_FS = COMMON + SHAPE + `uniform float uCa; out vec4 o;
@@ -129,6 +141,8 @@ interface Ball { x: number; y: number; r: number; c: number; cx: number; cy: num
 const still = matchMedia('(prefers-reduced-motion: reduce)');
 const word = { w: 0, h: 0 }, PAD = 40;    // PAD: empty border around the letters in the map
 const PHI = 0.618;
+/** Test build only: ?word=behind shows the letters behind the ribbed glass instead of as solid glass in front of it. */
+const BEHIND = new URLSearchParams(location.search).get('word') === 'behind';
 
 /** The letters as a distance map: for every point, how far it is from the letters' edge. Drawn once. */
 function wordMap(): Float32Array {
@@ -178,7 +192,7 @@ let roomT: WebGLTexture, sdfT: WebGLTexture, blurT: WebGLTexture[], roomF: WebGL
 let V = { w: 0, h: 0 }, dpr = 1, quality = 1, bw = 1, bh = 1;
 let running = false, visible = true, ready = false, building = false, raf = 0, last = 0, lastDraw = 0, light = 0, slow = 0, activeUntil = 0;
 let fail: () => void = () => {};
-let W3: Block, textTop = 0.4, balls: Ball[] = [];
+let W3: Block, textTop = 0.4, menuEnd = 0.85, balls: Ball[] = [];
 const mouse = { x: 0, y: 0, tx: 0, ty: 0, seen: false };
 
 const block = (m: Material): Block => ({ m, x: 0, y: 0, z: 0, w: 0, h: 0, rad: 0, sc: 1, rx: 0, ry: 0, vx: 0, vy: 0, ws: 0 });
@@ -241,7 +255,7 @@ function layout(): void {
   const s = Math.min((V.w - margin * 2) / inkW, room * PHI / inkH, 1597 / inkW), half = inkH * s / 2, air = (room - half * 2) * 0.382;
   W3.ws = s; W3.w = word.w * s; W3.h = word.h * s; W3.x = V.w / 2; W3.sc = W3.w / 1150;
   W3.y = Math.max(top + air + half, Math.min(bottom - air - half, V.h * (1 - PHI)));
-  textTop = 1 - bottom / V.h;
+  textTop = 1 - bottom / V.h; menuEnd = 1 - top / V.h;
   // five balls, each a golden step smaller than the last size up
   const big = 9 + Math.min(V.w, 1440) * 0.018, size = [1, 0.618, 0.786, 0.618, 1];
   balls = size.map((k, i) => ({ i, c: i % 2, x: 0, y: 0, r: big * k, cx: V.w * (0.1 + 0.8 * i / 4), cy: W3.y + [-0.62, 0.62, -0.5, 0.5, -0.55][i] * inkH * s }));
@@ -288,9 +302,10 @@ const around = (b: Block, m: number, k: number): Box4 => {
 function draw(): void {
   const g = gl!, quad = (): void => g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
   g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, roomF); g.viewport(0, 0, cv.width, cv.height);
-  const wall = use(progs.wall); g.uniform1f(wall.uRib ?? null, ribWidth(V.w)); g.uniform1f(wall.uText ?? null, textTop); quad();
+  const wall = use(progs.wall); g.uniform1f(wall.uRib ?? null, ribWidth(V.w)); g.uniform1f(wall.uText ?? null, textTop); g.uniform1f(wall.uTop ?? null, menuEnd);
+  g.uniform1f(wall.uBehind ?? null, BEHIND ? 1 : 0); g.uniform4f(wall.uWord ?? null, W3.x, V.h - W3.y, W3.w, W3.h); g.uniform1f(wall.uWk ?? null, W3.ws); bind(2, sdfT, wall.uSdf); quad();
   g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-  { const u = use(progs.shadow, around(W3, 90, 0)); shape(u, W3); g.uniform1f(u.uCa ?? null, 0.1); quad(); }
+  if (!BEHIND) { const u = use(progs.shadow, around(W3, 90, 0)); shape(u, W3); g.uniform1f(u.uCa ?? null, 0.1); quad(); }
   const a = new Float32Array(balls.length * 4); balls.forEach((b, i) => a.set([b.x, V.h - b.y, b.r, b.c], i * 4));
   g.bindBuffer(g.ARRAY_BUFFER, inst); g.bufferData(g.ARRAY_BUFFER, a, g.DYNAMIC_DRAW); use(progs.ball); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, balls.length);
 
@@ -302,7 +317,7 @@ function draw(): void {
   g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, cv.width, cv.height);
   const c = use(progs.copy); g.uniform2f(c.uN ?? null, cv.width, cv.height); bind(0, roomT, c.uA); quad();
   g.enable(g.BLEND);
-  {
+  if (!BEHIND) {
     const b = W3, u = use(progs.glass, around(b, 44 + b.w * 0.06, 0.03)); shape(u, b); bind(0, roomT, u.uA); bind(1, blurT[1], u.uBl);
     g.uniform1f(u.uFrost ?? null, b.m.frost); g.uniform1f(u.uDim ?? null, b.m.dim); g.uniform1f(u.uShine ?? null, b.m.shine); g.uniform4fv(u.uTint ?? null, b.m.tint); quad();
   }
