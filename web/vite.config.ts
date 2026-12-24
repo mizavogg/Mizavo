@@ -61,7 +61,8 @@ export default defineConfig({
   build: {
     rollupOptions: {
       input: {
-        game: 'index.html',
+        home: 'index.html',   // TEST: the café homepage
+        game: 'play.html',
         admin: 'admin.html',
         guide: 'guide.html',
         today: 'today.html',

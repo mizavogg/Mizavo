@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- tab + search icon (favicon): the Mizavo M logo -->
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#151820">
+<!-- phone app: "Add to Home Screen" opens Mizavo full-screen with its own icon -->
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mizavo">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Mizavo: Streamer vs Chat Trivia Game + Free Daily Trivia</title>
+<!-- search engines: this page's one real address -->
+<link rel="canonical" href="https://mizavo.gg/">
+<!-- link previews (LinkedIn, Discord, X, iMessage) -->
+<meta name="description" content="Free trivia game. Streamers play Fact or Fake and Odd One Out against their Twitch chat, or anyone can play the daily trivia challenge solo.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Mizavo">
+<meta property="og:title" content="Mizavo: Streamer vs Chat Trivia Game + Free Daily Trivia">
+<meta property="og:description" content="Free trivia game. Streamers play Fact or Fake and Odd One Out against their Twitch chat, or anyone can play the daily trivia challenge solo.">
+<meta property="og:url" content="https://mizavo.gg/">
+<meta property="og:image" content="https://mizavo.gg/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="627">
+<meta property="og:image:alt" content="Mizavo: a Fact or Fake round where chat's votes pile up as balls">
+<meta name="twitter:card" content="summary_large_image">
+<!-- search engines: what this site is (a free browser trivia game) -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://mizavo.gg/#website",
+      "name": "Mizavo",
+      "url": "https://mizavo.gg/",
+      "publisher": { "@id": "https://mizavo.gg/#org" }
+    },
+    {
+      "@type": "Organization",
+      "@id": "https://mizavo.gg/#org",
+      "name": "Mizavo",
+      "url": "https://mizavo.gg/",
+      "logo": "https://mizavo.gg/icon-512.png",
+      "sameAs": [
+        "https://www.twitch.tv/mizavobot",
+        "https://github.com/mizavogg/Mizavo",
+        "https://ko-fi.com/mizavo",
+        "https://www.reddit.com/user/PlayMizavo",
+        "https://www.instagram.com/mizavogg",
+        "https://x.com/mizavogg",
+        "https://www.youtube.com/@mizavogg",
+        "https://www.linkedin.com/company/mizavo",
+        "https://mizavogg.itch.io/mizavo",
+        "https://www.tiktok.com/@mizavogg"
+      ]
+    },
+    {
+      "@type": ["VideoGame", "WebApplication"],
+      "name": "Mizavo",
+      "url": "https://mizavo.gg/",
+      "alternateName": ["Mizavo streamer vs chat trivia", "Mizavo daily trivia challenge"],
+      "description": "A free trivia game: Twitch streamers play Fact or Fake and Odd One Out against their own chat, and anyone can play the free daily trivia challenge solo, 10 general-knowledge questions a day.",
+      "image": "https://mizavo.gg/og.png",
+      "applicationCategory": "GameApplication",
+      "genre": ["Trivia", "Quiz"],
+      "gamePlatform": "Web browser",
+      "operatingSystem": "Any",
+      "playMode": ["SinglePlayer", "MultiPlayer"],
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@id": "https://mizavo.gg/#org" }
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/src/styles/theme.css">
+<link rel="stylesheet" href="/src/styles/game.css">
+</head>
+<body data-phase="gate">
+<script>
+/* Logged in already? Open straight on the settings screen instead of flashing the logged-out launch screen.
+   Supabase keeps the login in this browser under sb-<project>-auth-token. The screen stays dimmed and
+   untouchable (html.boot) until the server confirms the login and loads the channel's settings;
+   if the login turns out to be expired, the normal launch screen takes over (flow.ts setPhase clears boot). */
+document.documentElement.classList.add('fxWait');   // the opening cover waits until the first real screen is set
+try {
+  // logged in, or just back from Twitch login (?code=...): settings screen, not the launch screen
+  if (localStorage.getItem('sb-puhnuwstlujkvevsromj-auth-token') || /[?&]code=/.test(location.search)) { document.documentElement.classList.add('boot'); document.body.dataset.phase = 'setup'; }
+} catch (e) {}
+</script>
+<div class="pageGlass" aria-hidden="true"></div>
+<div class="app">
+<div class="main">
+<div class="topbar">
+<header class="mast">
+  <a class="logo" href="/" id="logoLink">Mizavo</a>
+  <nav class="siteNav" data-page="play" aria-label="Mizavo"></nav>
+  <div class="edition" id="edition">Streamer vs chat</div>
+  <div class="pill" id="status"><span class="dot"></span><span id="statusTxt">chat off</span></div>
+  <span class="chip test hidden" id="testTag">Test game</span>
+  <div class="spacer"></div>
+  <div class="score hidden" id="scoreboard"><span class="me">You <b id="sMe">0</b></span><span class="ch"><b id="sCh">0</b> Chat</span></div>
+  <div class="who hidden" id="who"><span id="whoName"></span><button class="btn ghost small" id="logoutBtn">Log out</button></div>
+</header>
+</div>
+<main class="lm">
+<div class="wrap">
+
+  <!-- SETUP (logged in) -->
+  <section class="hidden" id="setup">
+    <div class="resume hidden" id="resumeBox">
+      <p id="resumeText"></p>
+      <div class="row"><button class="btn primary small" id="resumeBtn">Resume</button><button class="btn ghost small" id="endOldBtn">End it</button></div>
+    </div>
+    <!-- viewers who log in land here too: shown until the channel has started its first game (Dec 23, 2026) -->
+    <p class="watching hidden" id="watching">Just watching a stream? <a href="/solo">Play today's challenge</a></p>
+    <div class="setupGrid">
+      <!-- settings (Dec 10, 2026): one card, top to bottom in the order a streamer decides; extras fold away -->
+      <div class="setupCard">
+        <div class="setupHead">
+          <h1 class="setupTitle">Set up your game</h1>
+          <div class="chatRow" id="chatRow">
+            <span class="chatWho">Playing with <b id="chatName">your chat</b></span>
+            <button type="button" class="linkBtn" id="chatEdit">Change</button>
+          </div>
+        </div>
+        <label class="f chatField hidden" id="chatField">Twitch chat to read<input id="channel" placeholder="e.g. yourchannel" autocomplete="off" spellcheck="false"></label>
+
+        <div class="step" role="group" aria-labelledby="modeLbl">
+          <span class="stepLbl" id="modeLbl">Game</span>
+          <div class="modes" id="modes">
+            <button type="button" class="mode sel" data-mode="ff"><b><span class="ball blue"></span>Fact or Fake</b><span>Chat types 1 or 2</span></button>
+            <button type="button" class="mode" data-mode="ooo"><b><span class="ball orange"></span>Odd One Out</b><span>Chat types 1 to 4</span></button>
+            <button type="button" class="mode" data-mode="mix"><b><span class="ball"></span>Mixed</b><span>Both, taking turns</span></button>
+          </div>
+        </div>
+
+        <!-- the hidden selects hold the values; game/segpick.ts draws the tap buttons -->
+        <div class="step segF">
+          <span class="stepLbl" id="diffLbl">Difficulty</span>
+          <label class="segSel">Difficulty<select id="diff" tabindex="-1" aria-hidden="true"><option value="easy">Easy</option><option value="medium">Intermediate</option><option value="hard">Hard</option><option value="easy+medium">Easy and Intermediate</option><option value="easy+hard">Easy and Hard</option><option value="medium+hard">Intermediate and Hard</option><option value="mix" selected>Mix</option></select></label>
+          <p class="stepHint" id="diffHint"></p>
+        </div>
+
+        <div class="form step">
+          <div class="segF"><span class="stepLbl" id="roundsLbl">Rounds</span><label class="segSel">Rounds<select id="rounds" tabindex="-1" aria-hidden="true"><option selected>5</option><option>10</option><option>15</option><option>20</option></select></label></div>
+          <div class="segF"><span class="stepLbl" id="secsLbl">Seconds per round</span><label class="segSel">Seconds per round<select id="secs" tabindex="-1" aria-hidden="true"><option>10</option><option>15</option><option>20</option><option selected>30</option></select></label></div>
+        </div>
+
+        <!-- Topics + Webcam space (Dec 23, 2026): two tiles above Start, so streamers see both before they play -->
+        <div class="tiles">
+          <button type="button" class="tile" id="topicToggle" aria-expanded="false" aria-controls="topicPanel">
+            <span class="tDots" id="topicDots" aria-hidden="true"></span>
+            <span class="tTxt"><b>Topics</b><small id="topicPick">All 11 on</small></span>
+            <span class="tAct" id="topicAct">Turn some off</span>
+          </button>
+          <label class="tile tog">
+            <span class="tPic" aria-hidden="true"><i></i><i class="cam"></i></span>
+            <span class="tTxt"><b>Webcam space</b><small id="camNote">Move the game aside</small></span>
+            <input type="checkbox" id="streamer"><span class="sw"></span>
+          </label>
+        </div>
+        <div class="topicPanel hidden" id="topicPanel" role="group" aria-label="Topics">
+          <div class="topicHead"><span>Tap a topic to turn it off or on.</span><span class="topicNote" id="topicNote"></span><button type="button" class="linkBtn" id="topicAll">Turn all off</button></div>
+          <div class="chips2" id="topicChips"></div>
+        </div>
+        <p class="topicWarn hidden" id="topicWarn" role="status"></p>
+        <div class="zonectl hidden" id="zoneCtl">
+          <label for="zoneRange">Webcam space size</label>
+          <input type="range" id="zoneRange" min="12" max="45" step="1" value="25">
+          <span class="val" id="zoneVal">25%</span>
+          <small>Or drag the edge of the dashed box. The game always keeps at least 720px.</small>
+        </div>
+        <p class="note hidden" id="zoneNote">This window is too narrow for webcam space. Make it wider (1280px works well) and the space will appear.</p>
+
+        <p class="err hidden" id="setupErr" role="alert"></p>
+        <div class="trust hidden" id="trustBox"><span><b>Turn on trusted scoring.</b> Re-connect Twitch once to allow Mizavo's chat bot. Until then, your games don't count on the public leaderboards.</span><button class="btn copper small" type="button" id="trustBtn">Re-connect Twitch</button></div>
+        <div class="startrow"><button class="btn primary" id="startBtn">Start game <kbd>Enter</kbd></button></div>
+
+        <div class="folds">
+          <details class="moreOpts" id="rulesOpts">
+            <summary><span><b>Game rules</b><span class="optSum" id="rulesSum"></span></span></summary>
+            <div class="toggles">
+              <label class="tog"><input type="checkbox" id="blind" checked><span class="sw"></span><span><b>Blind mode</b><small>Chat's answers stay hidden until you lock in yours</small></span></label>
+              <label class="tog"><input type="checkbox" id="double" checked><span class="sw"></span><span><b>Double-points final</b><small>The last round counts double</small></span></label>
+            </div>
+          </details>
+          <details class="moreOpts" id="moreOpts">
+            <summary><span><b>Stream extras</b><span class="optSum" id="optSum"></span></span></summary>
+            <div class="toggles">
+              <label class="tog"><input type="checkbox" id="pics" checked><span class="sw"></span><span><b>Chat's Twitch pictures</b><small>Each viewer's profile picture on their ball</small></span></label>
+              <label class="tog"><input type="checkbox" id="publicSw" checked disabled><span class="sw"></span><span><b>Public channel</b><small>Show up on today's board and your channel page</small></span></label>
+            </div>
+            <div class="warmLink" id="warmLink">
+              <b>Starting Soon warm-up</b>
+              <small>Add this link to OBS as a Browser Source (1280 × 720) on your starting soon scene. Chat plays by itself until you switch scenes, and their points go on your board. <a href="/guide#warmup">How to set it up</a></small>
+              <div class="warmBtns"><button class="btn ghost small" type="button" id="warmCopy">Copy link</button><button class="btn ghost small" type="button" id="warmNew">New link</button></div>
+            </div>
+            <div class="adminOnly hidden" id="adminOpts">
+              <h4 class="optGroup">Admin</h4>
+              <div class="toggles">
+                <label class="tog"><input type="checkbox" id="demo"><span class="sw"></span><span><b>Simulated chat</b><small>Fake viewers for testing (doesn't count)</small></span></label>
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <aside class="setupSide">
+        <div class="community hidden" id="community">
+          <h3><span>Your community</span><span id="cmCount"></span></h3>
+          <p class="record" id="cmRecord"></p>
+          <div class="cmLinks" id="cmLinks"></div>
+          <ol class="board" id="cmBoard"></ol>
+        </div>
+        <details class="howTo">
+          <summary>How your chat plays</summary>
+          <ul class="note howList">
+            <li>Chat just types the answer. No commands, no sign-up.</li>
+            <li><b>Fact or Fake:</b> type <code>1</code> for Fact, <code>2</code> for Fake.</li>
+            <li><b>Odd One Out:</b> type <code>1</code>, <code>2</code>, <code>3</code> or <code>4</code>.</li>
+            <li>First answer counts. No changing it.</li>
+            <li>Same answer as last round? Type <code>11</code> or <code>22</code> (Twitch blocks the same message twice in a row).</li>
+            <li>You answer by tapping or with the number keys.</li>
+          </ul>
+          <p class="note"><a href="/guide">Streamer guide →</a></p>
+        </details>
+      </aside>
+    </div>
+  </section>
+
+  <!-- GAME (also the logged-out preview) -->
+  <section id="game">
+    <p class="gameNote hidden" id="gameNote" role="status"></p>
+    <div class="gtop"><span class="chip" id="gMode"></span><span class="chip" id="gRound"></span><button class="btn ghost small quit" id="quitBtn">End game</button><div class="stamp" id="stamp"><b id="tnum"></b><small>SEC</small></div></div>
+    <span class="sticker" id="prompt"></span>
+    <div class="statement" id="statement"></div>
+    <p class="repeatTip hidden" id="repeatTip"></p>
+    <div class="arena" id="arena">
+      <div class="timer" id="timer"><i id="timerBar"></i></div>
+      <canvas id="cv"></canvas>
+      <div class="callout" id="callout"></div>
+      <div class="banner" id="banner"></div>
+    </div>
+    <div class="opts" id="opts"></div>
+    <div class="below hidden" id="below">
+      <div class="hint" id="hint"></div>
+      <button class="btn ghost" id="revealBtn">Reveal now</button>
+    </div>
+    <div class="explain hidden" id="explain">
+      <p id="exText"></p>
+      <div class="exActions">
+        <button class="btn link hidden" id="reportBtn">Report this question</button>
+        <button class="btn primary" id="nextBtn">Next <kbd>Enter</kbd></button>
+      </div>
+    </div>
+    <!-- always on during the closed test (decided Nov 7): every stream shows where to play -->
+    <p class="playAt" aria-hidden="true">Play at <b>mizavo.gg</b></p>
+  </section>
+
+  <!-- FINAL -->
+  <section class="hidden final" id="final">
+    <div class="finalTop">
+      <span class="sticker">Final results</span>
+      <h2 id="fTitle"></h2>
+      <div class="vsrow">
+        <div class="side me"><div class="k">You</div><div class="v" id="fMe"></div></div>
+        <div class="x"><p class="series" id="fSeries" role="status"></p></div>
+        <div class="side ch"><div class="k">Chat</div><div class="v" id="fCh"></div></div>
+      </div>
+      <p class="note hidden" id="fToday"></p>
+    </div>
+    <div class="finalGrid">
+        <div class="cp"><h3><span>Chat MVPs</span><span id="fN"></span></h3><ul class="mvp" id="mvp"></ul>
+          <p class="playAt final">Play Mizavo with your chat at <b>mizavo.gg</b></p></div>
+        <div class="community final hidden" id="fCommunity">
+          <h3><span>All-time top 5</span><span id="fcCount"></span></h3>
+          <ol class="board" id="fcBoard"></ol>
+          <div class="cmLinks" id="fcLinks"></div>
+        </div>
+      <!-- the next game's main settings, right here (Dec 23, 2026). game/segpick.ts draws the bars; they share the
+           settings screen's own selects, so both screens always show the same picks -->
+      <div class="finalSide">
+        <h3 class="nextTitle">Next game</h3>
+        <div class="segF" id="nextMode"><span class="stepLbl" id="nextModeLbl">Game</span></div>
+        <div class="segF" id="nextDiff"><span class="stepLbl" id="nextDiffLbl">Difficulty</span></div>
+        <div class="nextPair">
+          <div class="segF" id="nextRounds"><span class="stepLbl" id="nextRoundsLbl">Rounds</span></div>
+          <div class="segF" id="nextSecs"><span class="stepLbl" id="nextSecsLbl">Seconds per round</span></div>
+        </div>
+        <button class="btn primary" id="againBtn">Play again <kbd>Enter</kbd></button>
+        <div class="finalLinks">
+          <button class="btn link" id="homeBtn">All settings</button>
+          <a class="btn link" href="/today">Leaderboards</a>
+          <a class="btn link" href="/solo">Daily challenge</a>
+          <button class="btn link" id="copyBtn">Copy results</button>
+        </div>
+        <textarea class="copy hidden" id="copyBox" readonly></textarea>
+      </div>
+    </div>
+  </section>
+</div>
+
+  <!-- LAUNCH (logged out): the M-scale forms, then the balls scatter -->
+  <!-- LAUNCH (logged out): full-width frosted glass hero, then a clean cream section. Test design. -->
+  <section class="launch" id="launch">
+    <div class="glass" id="glass">
+      <canvas class="gGlow" aria-hidden="true"></canvas>
+      <canvas class="gEdges" aria-hidden="true"></canvas>
+      <div class="gGrain" aria-hidden="true"></div>
+      <div class="gShade" aria-hidden="true"></div>
+      <canvas class="gCut" aria-hidden="true"></canvas>
+      <div class="glassBar">
+        <div class="glassHead">
+          <span class="eyebrow">The community is the game.</span>
+          <h1>You vs. your chat.</h1>
+          <p class="glassSub">No stream? Take the <a href="/solo">daily challenge</a>: 10 questions, the same for everyone.</p>
+        </div>
+        <div class="loginCol">
+          <button class="btn copper" id="loginBtn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 3v15h5v3l3-3h4l5-5V3z"/><line x1="11" y1="8" x2="11" y2="12"/><line x1="16" y1="8" x2="16" y2="12"/></svg>Log in with Twitch</button>
+          <p class="loginFine">By logging in you agree to the <a href="/privacy#terms">terms</a>. <a href="/privacy">Privacy</a></p>
+        </div>
+      </div>
+    </div>
+    <div class="paper">
+      <div class="paperIn">
+        <p class="eyebrow">A shared screen. A shared moment.</p>
+        <h2 class="display">Your chat has opinions.<br>Give them a game.</h2>
+        <p class="lede" id="gateIntro">Mizavo is a free trivia game for your stream. You answer on screen, your viewers answer in chat, and whoever gets more right wins.</p>
+        <div class="ribbed homeRound" id="homeRound" aria-label="Example round: chat votes drop into the bins, then the wrong pile pops">
+          <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+          <div class="rIn slab">
+            <div class="rTop">
+              <span>Round 3 of 5 · Fact or Fake</span>
+              <span class="rScore"><span>You <b>2</b></span><span>Chat <b id="hrChat">1</b></span><span class="rTimer" id="hrTimer">30</span></span>
+            </div>
+            <p class="rQ">The Eiffel Tower is taller in summer than in winter.</p>
+            <div class="rBins">
+              <div class="rBin well" id="hrBin0"><div class="rBinHead"><span><span class="kb">1</span> · Fact</span><span class="v"><span id="hrN0">0</span> votes</span></div><div class="rPile" id="hrPile0"></div></div>
+              <div class="rBin well" id="hrBin1"><div class="rBinHead"><span><span class="ko">2</span> · Fake</span><span class="v"><span id="hrN1">0</span> votes</span></div><div class="rPile" id="hrPile1"></div></div>
+            </div>
+            <p class="rNote">Every vote in chat drops in as a ball. Chat types 1 or 2.</p>
+            <canvas class="balls" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div class="closed hidden" id="closedBox">
+          <span class="sticker">Closed test</span>
+          <p><b>Mizavo is invite-only for now.</b> <span id="closedWho">This channel</span> isn't on the invite list yet. If a streamer friend shared Mizavo with you, send them your Twitch name and they can add you. This page will let you in as soon as you're on the list.</p>
+          <p class="hidden" id="closedLink" role="alert"></p>
+          <button class="btn ghost small" id="closedRetry">Check again</button>
+        </div>
+        <p class="err hidden" id="gateMsg" role="alert"></p>
+        <ol class="steps">
+          <li><span class="num">01 / Fact or Fake</span><h3>Is it true?</h3><p>One statement on screen. You pick a side, and chat types 1 or 2.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span></div></li>
+          <li><span class="num">02 / Odd One Out</span><h3>Which one doesn't belong?</h3><p>Four things, one misfit. Chat types 1 to 4.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span><span class="key s">3</span><span class="key l">4</span></div></li>
+          <li><span class="num">03 / Mix</span><h3>A bit of both.</h3><p>Shuffled together. Good for longer streams.</p><div class="keys" aria-hidden="true"><span class="key b">1</span><span class="key o">2</span><span class="key s">3</span><span class="key l">4</span></div></li>
+        </ol>
+        <p class="launchHow">Viewers don't need an account: their first answer in chat counts. <a class="guideLink" href="/guide">Streamer guide</a> · <a class="guideLink" href="/today">Leaderboards</a></p>
+        <div class="ribbed soft homeDaily" id="homeDaily">
+          <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+          <div class="dIn slab">
+            <div class="dText">
+              <p class="eyebrow">Daily challenge</p>
+              <h2>No stream? Ten questions. Same for everyone.</h2>
+              <p>A new set every day at midnight Eastern. Points for being right, fast and on a streak.</p>
+              <a class="btn copper" href="/solo">Play today's challenge</a>
+            </div>
+            <div class="dots well" aria-hidden="true"><i class="b"></i><i class="b"></i><i class="o"></i><i class="b"></i><i class="b"></i><i class="b"></i><i class="o"></i><i class="b"></i><i class="b"></i><i class="b"></i></div>
+          </div>
+        </div>
+        <div class="soon" aria-labelledby="soonTitle">
+          <p class="eyebrow">In testing · more on the way</p>
+          <h2 class="soonTitle" id="soonTitle">Coming soon.</h2>
+          <ul class="soonList">
+            <li><h3>Ball skins</h3><p>Viewers spend the points they earn on their own ball style. Spending never lowers anyone's leaderboard spot.</p></li>
+            <li><h3>Themed packs</h3><p>Special question packs for your stream, like 2000s music or anime.</p></li>
+            <li><h3>A new game mode</h3><p>A third way to play, alongside Fact or Fake and Odd One Out.</p></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><span>mizavo</span> · <a href="/today">Leaderboards</a> · <a href="/guide">Streamer guide</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/twitch-chat-trivia">Twitch chat trivia</a> · <a href="/privacy">Privacy &amp; terms</a></footer>
+  </section>
+</main>
+</div>
+<aside class="zone" id="zone" aria-label="Streamer overlay space">
+  <div class="grip" id="grip" title="Drag to resize"></div>
+  <div class="guide"><b>YOUR WEBCAM + CHAT</b><span>Line up your OBS sources here. During the game this space stays empty and matches the background.</span><span>Drag the left edge to resize.</span></div>
+</aside>
+</div>
+
+<dialog id="confirmDlg">
+  <h2 id="confirmTitle"></h2>
+  <p id="confirmText"></p>
+  <div class="dlgActions">
+    <button class="btn ghost" id="confirmCancel">Cancel</button>
+    <button class="btn danger" id="confirmOk">OK</button>
+  </div>
+</dialog>
+
+<dialog id="keysDlg" aria-labelledby="keysTitle">
+  <h2 id="keysTitle">Answer with your keyboard</h2>
+  <p>Chat can see your mouse. If it drifts toward an answer, they'll follow you. Press the keys instead, and chat can't tell what you picked.</p>
+  <div class="keysRow"><span id="keysPick"></span><span>to pick</span><span class="sep"></span><kbd>Enter</kbd><span>to reveal early</span></div>
+  <p class="muted small">Each answer shows its key in the corner.</p>
+  <div class="dlgActions"><button class="btn primary" id="keysOk">Got it</button></div>
+</dialog>
+
+<dialog id="reportDlg">
+  <form id="reportForm" novalidate>
+    <h2>Report this question</h2>
+    <p class="what" id="reportWhat"></p>
+    <fieldset class="reasons" id="reportReasons"><legend>What's wrong with it?</legend></fieldset>
+    <label class="fld">Note <small>(optional; needed for "Something else")</small><textarea id="reportNote" rows="3" maxlength="500" placeholder="e.g. this changed in 2024, or a better source"></textarea></label>
+    <p class="err hidden" id="reportErr" role="alert"></p>
+    <div class="dlgActions">
+      <button class="btn ghost" type="button" id="reportCancel">Cancel</button>
+      <button class="btn danger" type="submit" id="reportSend">Send report</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="/src/game/main.ts"></script>
+</body>
+</html>
