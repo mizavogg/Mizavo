@@ -2,10 +2,12 @@
    Every frame has three steps, all on the graphics card:
    1. ROOM   the ribbed wall with drifting copper light, soft shadows and the floating balls, drawn into a texture
    2. BLUR   a small blurred copy of the room, for frosted glass and for the steep edges of clear glass
-   3. GLASS  the MIZAVO letters, the menu, the bottom panel and the Log in button, each a solid rounded block. Every
-             pixel finds the front of its block, bends by how steep the glass is there, and shows the room behind it.
-   The ribs and lamps never react to the cursor; only the letters and panel lean a little toward it.
+   3. GLASS  the MIZAVO letters, one solid rounded block. Every pixel finds the front of the glass, bends by how steep
+             it is there, and shows the room behind it. Everything else in the hero is plain text on the wall.
+   The ribs and lamps never react to the cursor; only the letters lean a little toward it.
    If the browser has no fast WebGL2, start3d() returns false or calls onFail and launch.ts draws the flat glass instead. */
+
+import { SATIN, SATIN_WALL, ribWidth } from '../lib/satin';
 
 const CAM = 1500, WALL = -150;            // camera distance, and how far the wall sits behind the page (px)
 
@@ -14,9 +16,7 @@ const COMMON = `#version 300 es
 precision highp float;
 uniform vec2 uV; uniform float uS, uT;
 const float CAM=${CAM}.0, WALL=${WALL}.0;
-const vec3 COP=vec3(.62,.215,.065), HOT=vec3(1.,.42,.14), IVORY=vec3(.95,.84,.70), BLUE=vec3(.20,.31,.44);
-float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
-// the studio the glass reflects: a big warm window, a copper strip and a cool strip, all with soft edges. It never moves.
+` + SATIN + `// the studio the glass reflects: a big warm window, a copper strip and a cool strip, all with soft edges. It never moves.
 vec3 env(vec3 d){
   vec3 c=mix(vec3(.010,.012,.013),vec3(.05,.044,.038),smoothstep(-1.,1.,d.y));
   c+=smoothstep(.50,.0,abs(d.x+.38))*smoothstep(.60,.05,abs(d.y-.66))*IVORY*1.9;
@@ -36,28 +36,12 @@ float flat2(vec2 p){
 const VS = `#version 300 es
 in vec2 a; uniform vec4 uBox; void main(){ gl_Position=vec4(mix(uBox.xy,uBox.zw,a),0.,1.); }`;
 
-const WALL_FS = COMMON + `out vec4 o;
-vec3 blob(vec2 p,vec2 c,vec2 r,vec3 col){ float d=length((p-c)/r); d=max(0.,1.-d); return col*d*d*(3.-2.*d); }
-vec3 light(vec2 p){                         // the lamps behind the ribbed wall; p is 0..1 across the screen
-  float t=uT; vec3 c=mix(vec3(.0055,.0068,.0072),vec3(.014,.017,.018),p.y);
-  c+=blob(p,vec2(.52+.30*sin(t*.23),.60+.13*cos(t*.31)),vec2(.23,.60),HOT*.80);
-  c+=blob(p,vec2(.20+.14*cos(t*.19+1.),.72+.1*sin(t*.27+2.)),vec2(.20,.46),COP*.62);
-  c+=blob(p,vec2(.86+.08*sin(t*.35+3.),.34+.12*cos(t*.24+1.)),vec2(.16,.40),COP*.62);
-  c+=blob(p,vec2(.08+.06*sin(t*.2),.16),vec2(.26,.42),BLUE*.22);
-  return c;
-}
+const WALL_FS = COMMON + SATIN_WALL + `uniform float uText; out vec4 o;
 void main(){
-  vec2 px=gl_FragCoord.xy/uS;
-  float w=clamp(uV.x/28.,14.,26.), u=fract(px.x/w)*2.-1.;
-  vec3 n=vec3(u*.86,0.,sqrt(1.-u*u*.74)), col;            // each rib is a rod: it flips and magnifies the lamps behind it
-  for(int i=0;i<3;i++){ vec3 r=refract(vec3(0.,0.,-1.),n,1./(1.45+.03*float(i))); col[i]=light((px+r.xy/max(-r.z,.2)*w*8.8)/uV)[i]; }
-  vec3 here=light(px/uV);
-  col=mix(col,here,.35);
-  col*=.30+.80*(1.-u*u);                                  // rounded shading: full in the middle, falling off softly to each side
-  col+=exp(-pow((u+.42)/.30,2.))*(here*.40+.0022);        // one soft highlight down the left of every rod
-  col*=1.-.70*smoothstep(.62,1.,abs(u));
-  float vg=length((px/uV-.5)*vec2(.9,1.1)); col*=1.-.55*smoothstep(.35,.8,vg);
-  col*=mix(.62,1.,smoothstep(400.,1000.,uV.x));
+  vec2 px=gl_FragCoord.xy/uS, p=px/uV; vec3 col=satin(px);
+  float vg=length((p-.5)*vec2(.9,1.1)); col*=1.-.45*smoothstep(.35,.8,vg);
+  col*=mix(.30,1.,smoothstep(uText*.35,uText+.16,p.y));                    // the wall falls into shade behind the text
+  col*=1.-.45*smoothstep(.86,1.,p.y);                                      // and a little behind the menu
   o=vec4(sqrt(col)+(hash(gl_FragCoord.xy)-.5)/200.,1.);
 }`;
 const SHADOW_FS = COMMON + SHAPE + `uniform float uCa; out vec4 o;
@@ -138,23 +122,20 @@ interface Prog { p: WebGLProgram; u: Uniforms }
 /** depth: half thickness · edge: how round · tilt: how far it leans (degrees) · frost: 0 clear..1 frosted
  *  dim: darkens the middle so text reads · tint: r, g, b, strength */
 interface Material { depth: number; edge: number; tilt: number; frost: number; dim: number; shine: number; tint: [number, number, number, number] }
-const WORD: Material = { depth: 27, edge: 19, tilt: 8, frost: 0.35, dim: 0, shine: 2, tint: [1, 0.8, 0.62, 0.006] };
-const MENU: Material = { depth: 10, edge: 9, tilt: 0, frost: 0.95, dim: 0.45, shine: 1, tint: [0.9, 0.86, 0.8, 0.004] };
-const PANEL: Material = { depth: 15, edge: 14, tilt: 2.2, frost: 0.95, dim: 0.48, shine: 1, tint: [0.9, 0.86, 0.8, 0.004] };
-const COPPER: Material = { depth: 12, edge: 12, tilt: 0, frost: 0.95, dim: 0, shine: 1, tint: [1, 0.36, 0.1, 0.052] };
-const LIFT = 14;                          // the Log in button floats this far above the panel
+const WORD: Material = { depth: 23, edge: 18, tilt: 5, frost: 0.35, dim: 0.34, shine: 2.1, tint: [1, 0.8, 0.62, 0.006] };
 interface Block { m: Material; x: number; y: number; z: number; w: number; h: number; rad: number; sc: number; rx: number; ry: number; vx: number; vy: number; ws: number }
 interface Ball { x: number; y: number; r: number; c: number; cx: number; cy: number; i: number }
 
 const still = matchMedia('(prefers-reduced-motion: reduce)');
-const word = { w: 0, h: 0 };
+const word = { w: 0, h: 0 }, PAD = 40;    // PAD: empty border around the letters in the map
+const PHI = 0.618;
 
 /** The letters as a distance map: for every point, how far it is from the letters' edge. Drawn once. */
 function wordMap(): Float32Array {
-  const N = 900, PAD = 40, font = '700 100px "DM Sans", system-ui, sans-serif';
+  const N = 900, font = '700 100px "DM Sans", system-ui, sans-serif';
   const c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true })!;
   g.font = font;
-  const gap = 4, letters = [...'MIZAVO'], widths = letters.map(l => g.measureText(l).width);
+  const gap = 1, letters = [...'MIZAVO'], widths = letters.map(l => g.measureText(l).width);
   const total = widths.reduce((a, b) => a + b, 0) + gap * 5, k = (N - PAD * 2) / total, H = Math.round(72 * k + PAD * 2);
   c.width = N; c.height = H; g.font = font.replace('100', (100 * k).toFixed(1)); g.fillStyle = '#fff';
   let pen = PAD; letters.forEach((l, i) => { g.fillText(l, pen, H - PAD); pen += (widths[i] + gap) * k; });
@@ -191,15 +172,14 @@ function wordMap(): Float32Array {
 
 /* ---------- the hero itself (made once, then started and stopped) ---------- */
 let gl: WebGL2RenderingContext | null = null, cv: HTMLCanvasElement, box: HTMLElement;
-let bar: HTMLElement, btn: HTMLElement, mast: HTMLElement;
+let bar: HTMLElement, mast: HTMLElement;
 let progs: Record<'wall' | 'shadow' | 'ball' | 'blur' | 'copy' | 'glass', Prog>;
 let roomT: WebGLTexture, sdfT: WebGLTexture, blurT: WebGLTexture[], roomF: WebGLFramebuffer, blurF: WebGLFramebuffer[], inst: WebGLBuffer;
 let V = { w: 0, h: 0 }, dpr = 1, quality = 1, bw = 1, bh = 1;
 let running = false, visible = true, ready = false, building = false, raf = 0, last = 0, lastDraw = 0, light = 0, slow = 0, activeUntil = 0;
 let fail: () => void = () => {};
-let W3: Block, MB: Block, PB: Block, CB: Block, balls: Ball[] = [];
+let W3: Block, textTop = 0.4, balls: Ball[] = [];
 const mouse = { x: 0, y: 0, tx: 0, ty: 0, seen: false };
-const press = { z: 0, v: 0, down: false, over: false };
 
 const block = (m: Material): Block => ({ m, x: 0, y: 0, z: 0, w: 0, h: 0, rad: 0, sc: 1, rx: 0, ry: 0, vx: 0, vy: 0, ws: 0 });
 
@@ -253,21 +233,18 @@ function resize(): void {
   make(roomT, roomF, w, h); blurT.forEach((t, i) => make(t, blurF[i], bw, bh));
 }
 
-/** Where an element sits inside the hero, ignoring its own 3D lean. */
-function place(b: Block, e: HTMLElement): void {
-  let x = 0, y = 0; for (let n: HTMLElement | null = e; n && n !== box && n !== document.body; n = n.offsetParent as HTMLElement | null) { x += n.offsetLeft; y += n.offsetTop; }
-  b.w = e.offsetWidth; b.h = e.offsetHeight; b.x = x + b.w / 2; b.y = y + b.h / 2;
-  b.rad = Math.min(parseFloat(getComputedStyle(e).borderTopLeftRadius) || 0, b.h / 2, b.w / 2);
-}
+/** The letters run from margin to margin, with their middle on the golden section of the hero (38.2% down). */
 function layout(): void {
   V = { w: box.clientWidth, h: box.clientHeight }; if (!V.w || !V.h || !ready) return;
-  place(MB, mast); place(PB, bar); place(CB, btn);
-  const top = MB.y + MB.h / 2, bottom = PB.y - PB.h / 2, room = bottom - top;
-  const s = Math.min(V.w * (V.w < 700 ? 0.94 : 0.82) / word.w, room * 0.86 / word.h, 1240 / word.w);
-  W3.ws = s; W3.w = word.w * s; W3.h = word.h * s; W3.x = V.w / 2; W3.y = top + room * 0.5; W3.sc = W3.w / 1150;
-  for (const b of [MB, PB, CB]) b.sc = Math.min(1, 0.55 + V.w / 2200);
-  const n = V.w < 700 ? 6 : 9;
-  balls = Array.from({ length: n }, (_, i) => ({ i, c: i % 2, x: 0, y: 0, r: Math.min(V.w, 1200) * (0.02 + 0.016 * ((i * 7) % 5) / 4), cx: V.w * (0.06 + 0.88 * (i + 0.5) / n), cy: W3.y + (((i * 5) % 7) / 6 - 0.5) * W3.h * 0.8 }));
+  const top = mast.getBoundingClientRect().bottom - box.getBoundingClientRect().top, bottom = bar.offsetTop, room = bottom - top;
+  const margin = V.w < 700 ? 13 : bar.offsetLeft, inkW = word.w - PAD * 2, inkH = word.h - PAD * 2;
+  const s = Math.min((V.w - margin * 2) / inkW, room * PHI / inkH, 1597 / inkW), half = inkH * s / 2, air = (room - half * 2) * 0.382;
+  W3.ws = s; W3.w = word.w * s; W3.h = word.h * s; W3.x = V.w / 2; W3.sc = W3.w / 1150;
+  W3.y = Math.max(top + air + half, Math.min(bottom - air - half, V.h * (1 - PHI)));
+  textTop = 1 - bottom / V.h;
+  // five balls, each a golden step smaller than the last size up
+  const big = 9 + Math.min(V.w, 1440) * 0.018, size = [1, 0.618, 0.786, 0.618, 1];
+  balls = size.map((k, i) => ({ i, c: i % 2, x: 0, y: 0, r: big * k, cx: V.w * (0.1 + 0.8 * i / 4), cy: W3.y + [-0.62, 0.62, -0.5, 0.5, -0.55][i] * inkH * s }));
   resize(); wake();
 }
 
@@ -280,17 +257,12 @@ function step(dt: number, t: number): void {
   }
   const f = 1 - Math.exp(-dt * 9); mouse.x += (mouse.tx - mouse.x) * f; mouse.y += (mouse.ty - mouse.y) * f;
   const mx = (mouse.x * 0.5 + 0.5) * V.w, my = (0.5 - mouse.y * 0.5) * V.h, lim = (v: number) => Math.max(-1, Math.min(1, v));
-  for (const b of [W3, PB]) {
-    const tilt = b.m.tilt * Math.PI / 180, ty = lim((mx - b.x) / (b.w * 0.5 + 160)) * tilt, tx = lim((my - b.y) / (b.h * 0.5 + 160)) * tilt;
+  {
+    const b = W3, tilt = b.m.tilt * Math.PI / 180, ty = lim((mx - b.x) / (b.w * 0.5 + 160)) * tilt, tx = lim((my - b.y) / (b.h * 0.5 + 160)) * tilt;
     b.vx += ((tx - b.rx) * 130 - b.vx * 15) * dt; b.rx += b.vx * dt;
     b.vy += ((ty - b.ry) * 130 - b.vy * 15) * dt; b.ry += b.vy * dt;
   }
-  press.v += (((press.down ? -9 : press.over ? 8 : 0) - press.z) * 420 - press.v * 22) * dt; press.z += press.v * dt;
-  for (const b of balls) { b.x = b.cx + Math.sin(light * 0.22 + b.i * 1.7) * V.w * 0.07; b.y = b.cy + Math.cos(light * 0.29 + b.i * 2.3) * 34; }
-  // the page's own text leans with the glass: the same camera, written as CSS
-  const dx = V.w / 2 - PB.x, dy = V.h / 2 - PB.y, front = PB.m.depth * PB.sc, lift = LIFT * PB.sc + press.z;
-  bar.style.transform = `translate(${dx}px,${dy}px) perspective(${CAM}px) translate(${-dx}px,${-dy}px) rotateX(${-PB.rx}rad) rotateY(${PB.ry}rad) translateZ(${front}px)`;
-  btn.style.transform = `translateZ(${lift + CB.m.depth * CB.sc}px)`;
+  for (const b of balls) { b.x = b.cx + Math.sin(light * 0.22 + b.i * 1.7) * V.w * 0.055; b.y = b.cy + Math.cos(light * 0.29 + b.i * 2.3) * W3.h * 0.13; }
 }
 
 /* ---------- drawing ---------- */
@@ -315,14 +287,10 @@ const around = (b: Block, m: number, k: number): Box4 => {
 };
 function draw(): void {
   const g = gl!, quad = (): void => g.drawArrays(g.TRIANGLE_STRIP, 0, 4);
-  // the button rides on the leaning panel: same angles, moved to the panel's turned face
-  const lx = CB.x - PB.x, ly = PB.y - CB.y, lz = PB.m.depth * PB.sc + LIFT * PB.sc + press.z;
-  const ca = Math.cos(PB.rx), sa = Math.sin(PB.rx), cb = Math.cos(PB.ry), sb = Math.sin(PB.ry);
-  const btnB: Block = { ...CB, rx: PB.rx, ry: PB.ry, x: PB.x + cb * lx + sb * lz, y: PB.y - (sa * sb * lx + ca * ly - sa * cb * lz), z: -ca * sb * lx + sa * ly + ca * cb * lz };
-
-  g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, roomF); g.viewport(0, 0, cv.width, cv.height); use(progs.wall); quad();
+  g.disable(g.BLEND); g.bindFramebuffer(g.FRAMEBUFFER, roomF); g.viewport(0, 0, cv.width, cv.height);
+  const wall = use(progs.wall); g.uniform1f(wall.uRib ?? null, ribWidth(V.w)); g.uniform1f(wall.uText ?? null, textTop); quad();
   g.enable(g.BLEND); g.blendFunc(g.ONE, g.ONE_MINUS_SRC_ALPHA);
-  for (const b of [MB, W3, PB]) { const u = use(progs.shadow, around(b, 90, 0)); shape(u, b); g.uniform1f(u.uCa ?? null, b.ws ? 0.1 : 0); quad(); }
+  { const u = use(progs.shadow, around(W3, 90, 0)); shape(u, W3); g.uniform1f(u.uCa ?? null, 0.1); quad(); }
   const a = new Float32Array(balls.length * 4); balls.forEach((b, i) => a.set([b.x, V.h - b.y, b.r, b.c], i * 4));
   g.bindBuffer(g.ARRAY_BUFFER, inst); g.bufferData(g.ARRAY_BUFFER, a, g.DYNAMIC_DRAW); use(progs.ball); g.drawArraysInstanced(g.TRIANGLE_STRIP, 0, 4, balls.length);
 
@@ -334,8 +302,8 @@ function draw(): void {
   g.bindFramebuffer(g.FRAMEBUFFER, null); g.viewport(0, 0, cv.width, cv.height);
   const c = use(progs.copy); g.uniform2f(c.uN ?? null, cv.width, cv.height); bind(0, roomT, c.uA); quad();
   g.enable(g.BLEND);
-  for (const b of [MB, W3, PB, btnB]) {
-    const u = use(progs.glass, around(b, 44 + b.w * 0.06, 0.03)); shape(u, b); bind(0, roomT, u.uA); bind(1, blurT[1], u.uBl);
+  {
+    const b = W3, u = use(progs.glass, around(b, 44 + b.w * 0.06, 0.03)); shape(u, b); bind(0, roomT, u.uA); bind(1, blurT[1], u.uBl);
     g.uniform1f(u.uFrost ?? null, b.m.frost); g.uniform1f(u.uDim ?? null, b.m.dim); g.uniform1f(u.uShine ?? null, b.m.shine); g.uniform4fv(u.uTint ?? null, b.m.tint); quad();
   }
 }
@@ -361,25 +329,22 @@ function onMove(e: PointerEvent): void {
   mouse.seen = true; mouse.tx = lim((e.clientX - r.left) / r.width * 2 - 1); mouse.ty = lim(1 - (e.clientY - r.top) / r.height * 2);
   activeUntil = performance.now() + 600; wake();
 }
-const letGo = (e: PointerEvent): void => { press.down = false; if (e.pointerType !== 'mouse') mouse.seen = false; };
+const letGo = (e: PointerEvent): void => { if (e.pointerType !== 'mouse') mouse.seen = false; };
 
 /** Start the 3D hero. Returns false straight away if this browser can't draw it. */
 export function start3d(host: HTMLElement, onFail: () => void): boolean {
   if (!gl) {
-    box = host; bar = host.querySelector('.glassBar')!; btn = host.querySelector('#loginBtn')!; mast = document.querySelector('.mast')!;
+    box = host; bar = host.querySelector('.glassBar')!; mast = document.querySelector('.mast')!;
     cv = document.createElement('canvas'); cv.className = 'g3d'; cv.setAttribute('aria-hidden', 'true');
     gl = cv.getContext('webgl2', { antialias: false, alpha: false, failIfMajorPerformanceCaveat: true });
     if (!gl) return false;
     box.prepend(cv);
-    [W3, MB, PB, CB] = [block(WORD), block(MENU), block(PANEL), block(COPPER)];
+    W3 = block(WORD);
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); if (running) fail(); });
     addEventListener('pointermove', onMove, { passive: true }); addEventListener('pointerup', letGo); addEventListener('pointercancel', letGo);
     document.documentElement.addEventListener('pointerleave', () => { mouse.seen = false; });
-    btn.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') press.over = true; });
-    btn.addEventListener('pointerleave', () => { press.over = press.down = false; });
-    btn.addEventListener('pointerdown', () => { press.down = true; });
     document.addEventListener('visibilitychange', wake); still.addEventListener('change', wake);
-    const ro = new ResizeObserver(() => { if (running) layout(); }); for (const n of [box, bar, btn, mast]) ro.observe(n);
+    const ro = new ResizeObserver(() => { if (running) layout(); }); for (const n of [box, bar, mast]) ro.observe(n);
     new IntersectionObserver(([en]) => { visible = en.isIntersecting; wake(); }).observe(box);
   }
   if (gl.isContextLost()) return false;
@@ -399,5 +364,4 @@ export function start3d(host: HTMLElement, onFail: () => void): boolean {
 export function stop3d(): void {
   running = false; cancelAnimationFrame(raf); raf = 0;
   document.documentElement.classList.remove('hero3d');
-  if (bar) { bar.style.transform = ''; btn.style.transform = ''; }
 }

@@ -4,16 +4,33 @@
    ball size shrinking as a bin fills, 7 fragments per popped ball. Runs only while it's on screen; with reduced
    motion it shows one settled round. Also starts the ribbed glass behind the round card and the daily panel. */
 import { ribbedGlass } from '../lib/ribbed';
+import { satinPanel } from '../lib/satin';
 
 type Orb = { x: number; y: number; vx: number; vy: number; r: number; bin: number; state: 'fly' | 'bin';
   from?: { x: number; y: number }; to?: { x: number; y: number }; ctrl?: { x: number; y: number }; t0?: number; dur?: number; popAt?: number; dead?: boolean };
 type Part = { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number };
 
-const COLORS = ['#7F95AD', '#B76935'], DARK = ['#3d4a58', '#5b3218'];
+const COLORS = ['#7F95AD', '#B76935'];
 const VOTES = [46, 27], ANSWER = 0;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+
+/** The hero's balls, drawn once per colour: soft ivory highlight, deep edge, a trace of copper light from below. */
+const SPRITE = 96, sprites = [['#8ea6c0', '#48607a', '#151d26'], ['#e08a4c', '#a4501f', '#2e1206']].map(([hi, mid, lo]) => {
+  const c = document.createElement('canvas'), g = c.getContext('2d')!, R = SPRITE / 2 - 8, m = SPRITE / 2;
+  c.width = c.height = SPRITE;
+  const fill = (x: number, y: number, r: number, stops: [number, string][]): void => {
+    const k = g.createRadialGradient(x, y, 0, x, y, r); for (const [at, col] of stops) k.addColorStop(at, col);
+    g.fillStyle = k; g.beginPath(); g.arc(m, m, R, 0, Math.PI * 2); g.fill();
+  };
+  g.shadowColor = 'rgba(0,0,0,.5)'; g.shadowBlur = 6; g.shadowOffsetY = 3;
+  fill(m - R * 0.3, m - R * 0.42, R * 1.55, [[0, hi], [0.42, mid], [1, lo]]);
+  g.shadowColor = 'transparent';
+  fill(m + R * 0.25, m + R * 1.05, R * 0.95, [[0, 'rgba(255,150,80,.38)'], [1, 'rgba(255,150,80,0)']]);
+  fill(m - R * 0.34, m - R * 0.46, R * 0.46, [[0, 'rgba(255,240,220,.85)'], [0.35, 'rgba(255,240,220,.3)'], [1, 'rgba(255,240,220,0)']]);
+  return c;
+}), DRAWN = SPRITE / 2 / (SPRITE / 2 - 8);
 
 function startRound(): void {
   const card = document.querySelector<HTMLElement>('#homeRound .rIn');
@@ -79,10 +96,7 @@ function startRound(): void {
   function draw(): void {
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
     for (const o of orbs) {
-      const g = ctx.createRadialGradient(o.x - o.r * 0.32, o.y - o.r * 0.4, o.r * 0.05, o.x, o.y, o.r);
-      g.addColorStop(0, 'rgba(255,255,255,.75)'); g.addColorStop(0.18, COLORS[o.bin]); g.addColorStop(1, DARK[o.bin]);
-      ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowBlur = 6; ctx.shadowOffsetY = 2;
-      ctx.beginPath(); ctx.arc(o.x, o.y, o.r, 0, Math.PI * 2); ctx.fillStyle = g; ctx.fill(); ctx.restore();
+      const d = o.r * DRAWN; ctx.drawImage(sprites[o.bin], o.x - d, o.y - d, d * 2, d * 2);
     }
     for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); }
     ctx.globalAlpha = 1;
@@ -121,11 +135,11 @@ function startRound(): void {
 
 function startPanels(): void {
   const round = document.getElementById('homeRound'), daily = document.getElementById('homeDaily');
-  if (round) ribbedGlass(round, round.querySelector('.rGlow')!, round.querySelector('.rEdges')!, 5, (blob, _w, _h, s, c) => {
+  if (round && !satinPanel(round, round.querySelector('.rGlow')!, 14)) ribbedGlass(round, round.querySelector('.rGlow')!, round.querySelector('.rEdges')!, 5, (blob, _w, _h, s, c) => {
     blob(0.3 + 0.2 * s(0.00019), 0.5 + 0.25 * c(0.00025), 0.3, 0.75, [[0, '#d68a52'], [0.3, '#b76935'], [0.6, 'rgba(147,94,56,.5)'], [1, 'rgba(111,82,59,0)']]);
     blob(0.78 + 0.12 * c(0.00017, 1), 0.4 + 0.2 * s(0.00021, 2), 0.24, 0.6, [[0, '#8a6a52'], [0.45, 'rgba(110,98,84,.5)'], [1, 'rgba(92,77,60,0)']]);
   });
-  if (daily) ribbedGlass(daily, daily.querySelector('.rGlow')!, daily.querySelector('.rEdges')!, 11, (blob, _w, _h, s, c) => {
+  if (daily && !satinPanel(daily, daily.querySelector('.rGlow')!, 31)) ribbedGlass(daily, daily.querySelector('.rGlow')!, daily.querySelector('.rEdges')!, 11, (blob, _w, _h, s, c) => {
     blob(0.75 + 0.15 * s(0.0002), 0.45 + 0.2 * c(0.00026), 0.28, 0.7, [[0, '#d68a52'], [0.3, '#b76935'], [0.6, 'rgba(147,94,56,.5)'], [1, 'rgba(111,82,59,0)']]);
     blob(0.3 + 0.15 * c(0.00018, 1), 0.6 + 0.15 * s(0.00022, 2), 0.22, 0.6, [[0, '#a56336'], [0.45, 'rgba(129,88,57,.55)'], [1, 'rgba(92,77,60,0)']]);
   });
