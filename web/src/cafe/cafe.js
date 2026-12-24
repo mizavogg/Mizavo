@@ -1,11 +1,11 @@
-/* Mizavo café homepage mockup. Three parts: materials (tile, wood, floor and ribbed glass, WebGL),
+/* Mizavo café homepage, calm version (test design). Three parts: ribbed glass (WebGL),
    the counter scale in the hero, and the sample round with glass jars. */
 {
 const $ = id => document.getElementById(id), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const DPR = Math.min(2, devicePixelRatio || 1), rnd = (a, b) => a + Math.random() * (b - a), clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 /* ---------- materials ---------- */
-const COMMON = `precision highp float;uniform vec2 R;uniform float T,D,M,C;
+const COMMON = `precision highp float;uniform vec2 R;uniform float T,D;
 float h1(float n){return fract(sin(n*91.345)*47453.5453);}
 float h2(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
 float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
@@ -13,53 +13,15 @@ float fb(vec2 p){return ns(p)*.55+ns(p*2.1+7.)*.3+ns(p*4.3+3.)*.15;}
 vec3 hx(float r,float g,float b){return vec3(r,g,b)/255.;}`;
 
 const STATIC = COMMON + `
-vec3 tile(vec2 p){
-  float sh=1.;
-  if(C>.5){float c=min(90.,R.x*.14);float e=min(p.x,R.x-p.x);
-    if(e<c){float t=(c-e)/c;float a=asin(min(t,.999))*c;p.x=p.x<R.x*.5?c-a:R.x-c+a;sh=sqrt(1.-t*t)*.85+.15;}}
-  vec2 s=vec2(R.x<700.?30.:38.,R.x<700.?88.:108.);
-  vec2 q=p+vec2(4.,-6.),id=floor(q/s),f=fract(q/s)*s;
-  vec2 e=min(f,s-f);float ed=min(e.x,e.y),grout=smoothstep(.4,1.3,ed);
-  float h=h2(id+3.);
-  vec2 n=(vec2(h2(id+9.),h2(id+17.))-.5)*.5;
-  n+=(vec2(fb(q*.045+id*5.),fb(q*.045+id*5.+31.))-.5)*1.1;
-  n.x+=(1.-smoothstep(0.,6.,e.x))*(f.x<s.x*.5?-.7:.7);n.y+=(1.-smoothstep(0.,6.,e.y))*(f.y<s.y*.5?-.7:.7);
-  vec3 b=mix(hx(38.,17.,9.),hx(86.,40.,20.),h*h*.75+.25*fb(q*.03));
-  float top=exp(-p.y/(R.y*.30));
-  vec3 c=b*(.36+1.5*top);
-  float sp=0.;
-  for(int i=0;i<4;i++){float x=R.x*(.14+.24*float(i));sp+=exp(-pow((p.x-x+n.x*95.)/(26.+R.x*.012),2.))*exp(-pow((p.y-R.y*.30+n.y*150.)/(R.y*.34),2.));}
-  c+=hx(255.,196.,140.)*sp*.13*(.75+.4*fb(q*.06));
-  c+=hx(255.,190.,120.)*top*.12*smoothstep(.3,1.,fb(q*.05+n*3.));
-  return mix(hx(12.,8.,6.),c,grout)*sh;
-}
-vec3 wood(vec2 p){
-  float w=R.x<700.?R.x/3.:R.x/6.;float id=floor(p.x/w),x=fract(p.x/w)*w,e=min(x,w-x);
-  float o=h1(id+2.)*300.;
-  float g=fb(vec2((p.x+o)*.05+2.6*fb(vec2(p.x*.006+o,p.y*.0022)),p.y*.004+o));
-  float fine=ns(vec2(p.x*.9,p.y*.018+o));
-  vec3 c=mix(hx(27.,15.,9.),hx(70.,38.,21.),smoothstep(.2,.8,g)*.75+fine*.25);
-  c*=.72+.4*exp(-pow((p.y/R.y-.18)/.4,2.))+.12*h1(id);
-  c*=mix(.25,1.,smoothstep(0.,2.5,e));c+=hx(201.,138.,87.)*.10*smoothstep(1.4,0.,abs(e-3.4));
-  return c;
-}
-vec3 flr(vec2 p){
-  float hz=-R.y*.62;float z=1./(p.y-hz);float k=R.y*5.2;
-  vec2 u=vec2((p.x-R.x*.5)*z*4.2,z*k);vec2 g=fract(u*.5)*2.;
-  float a=step(1.,g.x),b=step(1.,g.y),ch=mix(.4,abs(a-b),smoothstep(.02,.42,p.y/R.y));
-  float v=fb(u*3.+vec2(ch*9.));vec3 c=mix(hx(20.,17.,15.),hx(196.,182.,164.),ch)*(.72+.5*v);
-  vec2 f=fract(u);float gr=min(min(f.x,1.-f.x),min(f.y,1.-f.y));c*=.55+.45*smoothstep(0.,.03,gr);
-  float l=p.y/R.y;return c*(.10+.9*smoothstep(0.,.95,l))*mix(vec3(1.),hx(255.,214.,170.),.6);
-}
 vec3 rib(vec2 p){
   float w=R.x<700.?14.:19.,id=floor(p.x/w),t=fract(p.x/w)*2.-1.;vec2 u=vec2((id+.5)*w+t*w*1.3,p.y)/R;
   vec3 c=mix(hx(27.,31.,33.),hx(15.,18.,19.),smoothstep(0.,.8,u.y));
   vec2 a=(u-vec2(.93,.08))*vec2(1.7,1.5),b=(u-vec2(.05,.55))*vec2(2.2,1.5);
-  c+=hx(183.,105.,53.)*.55*exp(-dot(a,a)*2.6)+hx(127.,149.,173.)*.20*exp(-dot(b,b)*3.);
-  float l=dot(c,vec3(.33));c*=1.-.45*pow(abs(t),6.);
+  c+=hx(183.,105.,53.)*.16*exp(-dot(a,a)*2.6)+hx(127.,149.,173.)*.08*exp(-dot(b,b)*3.);
+  float l=dot(c,vec3(.33));c*=1.-.28*pow(abs(t),6.);
   c+=hx(245.,226.,205.)*(.02+.30*l)*exp(-pow((t+.55)/.2,2.));
   return c+(h2(p)-.5)*.012;}
-void main(){vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;gl_FragColor=vec4(M<.5?tile(p):M<1.5?wood(p):M<2.5?flr(p):rib(p),1.);}`;
+void main(){vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;gl_FragColor=vec4(rib(p),1.);}`;
 
 /* the room behind the ribbed glass: warm light, shelves, and chat as a crowd */
 const GLASS = COMMON + `
@@ -74,16 +36,11 @@ float crowd(vec2 u,float cell,float seed,float base,float bl){
   }return m;}
 vec3 scene(vec2 u,float asp){
   float y=u.y;
-  vec3 c=mix(hx(24.,13.,8.),hx(150.,78.,38.),smoothstep(.02,.62,y));
-  float a=u.x-asp*(.5+.30*sin(T*.11)),b=u.x-asp*(.16+.10*sin(T*.09+2.)),d=u.x-asp*(.88+.08*sin(T*.13+4.));
-  c+=hx(240.,140.,66.)*.75*exp(-a*a*3.2-pow((y-.42)*2.6,2.));
-  c=mix(c,hx(92.,120.,152.),.85*exp(-b*b*9.-pow((y-.50)*2.7,2.)));
-  c=mix(c,hx(110.,136.,166.),.55*exp(-d*d*14.-pow((y-.36)*3.,2.)));
-  float sx=u.x*2.3+.3,si=floor(sx);vec2 l=vec2((fract(sx)-.5)/2.3,y-.50-.05*h1(si));
-  c+=hx(255.,214.,150.)*.85*smoothstep(.055,.0,length(l)-.02);
-  c+=hx(255.,190.,120.)*.5*exp(-pow((y-.60)*46.,2.));
-  c=mix(c,hx(74.,38.,22.),.80*crowd(u+vec2(.17,0.),.27,3.,.66,.022));
-  c=mix(c,hx(15.,11.,10.),.95*crowd(u,.40,11.,.77,.014));
+  vec3 c=mix(hx(23.,17.,14.),hx(84.,48.,28.),smoothstep(.0,.75,y));
+  float a=(u.x-asp*(.56+.10*sin(T*.07)))/max(asp,.9),b=(u.x-asp*(.10+.05*sin(T*.06+2.)))/max(asp,.9);
+  c+=hx(214.,122.,60.)*.62*exp(-a*a*5.-pow((y-.52)*2.1,2.));
+  c=mix(c,hx(84.,104.,126.),.42*exp(-b*b*14.-pow((y-.50)*2.3,2.)));
+  c=mix(c,hx(26.,18.,14.),.50*crowd(u,.46,11.,.80,.04));
   return c;}
 void main(){
   vec2 p=vec2(gl_FragCoord.x,R.y*D-gl_FragCoord.y)/D;
@@ -93,10 +50,10 @@ void main(){
   vec2 u=vec2(x,p.y)/R.y;float asp=R.x/R.y;
   vec3 c=scene(u,asp);
   float e=abs(t);
-  c*=1.06-.62*pow(e,7.)-.13*t;
+  c*=1.03-.42*pow(e,6.)-.08*t;
   float lum=dot(c,vec3(.3,.5,.2));
-  c+=(hx(255.,232.,205.)*(.05+.42*lum))*exp(-pow((t+.52)/.13,2.));
-  c+=(hx(255.,232.,205.)*(.01+.16*lum))*exp(-pow((t-.68)/.08,2.));
+  c+=(hx(255.,232.,205.)*(.03+.26*lum))*exp(-pow((t+.52)/.13,2.));
+  c+=(hx(255.,232.,205.)*(.0+.09*lum))*exp(-pow((t-.68)/.08,2.));
   c*=.95+.07*h2(gl_FragCoord.xy);
   gl_FragColor=vec4(c,1.);}`;
 
@@ -111,19 +68,19 @@ function program(cv, frag, opt) {
   gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const a = gl.getAttribLocation(pr, 'a'); gl.enableVertexAttribArray(a); gl.vertexAttribPointer(a, 2, gl.FLOAT, false, 0, 0);
-  const u = n => gl.getUniformLocation(pr, n), U = { R: u('R'), T: u('T'), D: u('D'), M: u('M'), C: u('C') };
-  return (w, h, d, t = 0, m = 0, c = 0) => {
+  const u = n => gl.getUniformLocation(pr, n), U = { R: u('R'), T: u('T'), D: u('D') };
+  return (w, h, d, t = 0) => {
     const W = Math.round(w * d), H = Math.round(h * d); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    gl.viewport(0, 0, W, H); gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.D, d); gl.uniform1f(U.M, m); gl.uniform1f(U.C, c); gl.drawArrays(gl.TRIANGLES, 0, 3);
+    gl.viewport(0, 0, W, H); gl.uniform2f(U.R, w, h); gl.uniform1f(U.T, t); gl.uniform1f(U.D, d); gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
 }
-// tile, wood and floor never move: drawn once per size, then kept as plain pictures
+// the ribbed glass behind the bins never moves: drawn once per size, then kept as a plain picture
 const off = document.createElement('canvas'), mat = program(off, STATIC, { preserveDrawingBuffer: true });
 function materials() {
   if (!mat) return;
   document.querySelectorAll('canvas[data-mat]').forEach(cv => {
     const w = cv.clientWidth, h = cv.clientHeight; if (!w || (cv.w === w && cv.h === h)) return; cv.w = w; cv.h = h;
-    const d = Math.min(DPR, 4000 / Math.max(w, h)); mat(w, h, d, 0, +cv.dataset.mat, cv.dataset.curve ? 1 : 0);
+    const d = Math.min(DPR, 4000 / Math.max(w, h)); mat(w, h, d);
     cv.width = off.width; cv.height = off.height; cv.getContext('2d').drawImage(off, 0, 0);
   });
 }
@@ -151,16 +108,19 @@ const vote = (x, b) => b.p < 0 ? ball(x, b.k, b.x, b.y, b.r) : x.drawImage(PICS[
 /* ---------- hero: ribbed glass and counter scale ---------- */
 const hero = document.querySelector('.hero'), win = $('window'), word = $('word'), sc = $('scale'), sx = sc.getContext('2d'), glass = program($('glass'), GLASS);
 let W = 0, H = 0, base = 0, wTop = 0, wH = 0;
+const board = new URLSearchParams(location.search).get('sign') === 'board'; if (board) word.classList.add('sign');
 const scaleK = () => clamp(wH / 340, .8, 1.25) * (W < 420 ? .95 : 1);
 function baseline() { const p = document.createElement('span'); p.style.cssText = 'display:inline-block;width:0;height:0'; word.append(p); const y = p.getBoundingClientRect().bottom; p.remove(); return y; }
 function fitHero() {
   W = hero.clientWidth; H = hero.clientHeight; wTop = win.offsetTop; wH = win.clientHeight; base = wTop + wH + 5;
   sc.width = W * DPR; sc.height = H * DPR; sc.style.width = W + 'px'; sc.style.height = H + 'px';
+  // the name: painted on the glass (default), or on a lit sign like the menu board (?sign=board)
+  const room = wH - 158 * scaleK();
+  if (board) { word.style.fontSize = Math.min(W * .19, wH * .25) + 'px'; word.style.top = Math.max(14, (room - word.offsetHeight) / 2) + 'px'; return; }
   word.style.fontSize = '100px'; const r = document.createRange(); r.selectNodeContents(word); const ww = r.getBoundingClientRect().width;
-  word.style.fontSize = Math.min(100 * Math.min(W * .92, 1100) / ww, wH * .45) + 'px';
-  const k = scaleK(), room = wH - 158 * k, m = document.createElement('canvas').getContext('2d'), fs = parseFloat(word.style.fontSize); m.font = `700 ${fs}px "DM Sans",sans-serif`;
-  const b = m.measureText('MIZAVO'), cap = b.actualBoundingBoxAscent; word.style.lineHeight = cap + 'px'; word.style.height = cap + fs * .1 + 'px'; word.style.top = Math.max(18, (room - cap) / 2) - fs * .05 + 'px';
-  word.style.transform = ''; const box = word.getBoundingClientRect(), base1 = baseline(); word.style.transform = `translateY(${box.bottom - fs * .05 - base1}px)`;
+  const fs = Math.min(100 * Math.min(W * .84, 860) / ww, wH * .50); word.style.fontSize = fs + 'px';
+  const m = document.createElement('canvas').getContext('2d'); m.font = getComputedStyle(word).font; const cap = m.measureText('M').actualBoundingBoxAscent;
+  word.style.top = '0'; word.style.top = Math.max(18, (room - cap) / 2) + cap - (baseline() - win.getBoundingClientRect().top) + 'px';
 }
 const slots = []; for (let row = 0, n = 6; n > 2; n--, row++) for (let i = 0; i < n; i++) slots.push([(i - (n - 1) / 2) * 17.4, -9 - row * 15]);
 const S = { n: 7, tilt: 0, v: 0, fly: [], wait: 1, mode: 'in' }, KEEP = 4;
@@ -168,8 +128,8 @@ function tickScale(dt) {
   S.wait -= dt;
   if (S.wait < 0) {
     if (S.mode === 'in') {
-      if (S.n + S.fly.length < slots.length) { S.fly.push({ t: 0, i: S.n + S.fly.length }); S.wait = rnd(.4, .9); }
-      else if (!S.fly.length) { S.mode = 'out'; S.wait = 3; }
+      if (S.n + S.fly.length < slots.length) { S.fly.push({ t: 0, i: S.n + S.fly.length }); S.wait = rnd(.9, 1.6); }
+      else if (!S.fly.length) { S.mode = 'out'; S.wait = 5; }
     } else if (S.n > KEEP) { S.n--; S.fly.push({ t: 0, i: S.n, back: true }); S.wait = .13; }
     else if (!S.fly.length) { S.mode = 'in'; S.wait = 1.8; }
   }
@@ -264,8 +224,6 @@ $('next').onclick = () => { if (open) { reveal(); if (still) drawJars(); return;
 addEventListener('keydown', e => { if (seen.jars && (e.key === '1' || e.key === '2')) choose(+e.key - 1); });
 
 /* ---------- small set pieces ---------- */
-function terrazzo() { const cv = $('terrazzo'), w = cv.clientWidth, h = cv.clientHeight, c = cv.getContext('2d'), d = Math.min(DPR, 1.5); cv.width = w * d; cv.height = h * d; c.scale(d, d); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647, col = ['#B76935', '#8a4d26', '#7F95AD', '#2a2320', '#C9AE8E', '#fffaf0'];
-  for (let i = w * h / 520; i > 0; i--) { const x = r() * w, y = r() * h, z = 2 + r() * r() * 11, n = 4 + (r() * 3 | 0), o = r() * 6; c.fillStyle = col[r() * col.length | 0]; c.beginPath(); for (let k = 0; k < n; k++) { const a = o + k / n * 6.283, q = z * (.6 + r() * .5); c.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q * .8); } c.fill(); } }
 function mosaic() { const cv = $('mosaic'), w = cv.clientWidth, h = cv.clientHeight, s = clamp(w / 118, 4.6, 11), nx = Math.ceil(w / s), ny = Math.round(h / s), t = document.createElement('canvas'), a = t.getContext('2d', { willReadFrequently: true }); t.width = nx * 4; t.height = ny * 4;
   let f = ny * 4 * .62; a.textAlign = 'center'; a.textBaseline = 'alphabetic'; a.font = `700 ${f}px "DM Sans",sans-serif`; f *= Math.min(1, nx * 4 * .8 / a.measureText('MIZAVO').width); a.font = `700 ${f}px "DM Sans",sans-serif`; a.fillText('MIZAVO', nx * 2, ny * 2 + f * .35);
   const D = a.getImageData(0, 0, t.width, t.height).data, c = cv.getContext('2d'); cv.width = w * DPR; cv.height = h * DPR; c.scale(DPR, DPR); c.fillStyle = '#17120e'; c.fillRect(0, 0, w, h);
@@ -273,14 +231,11 @@ function mosaic() { const cv = $('mosaic'), w = cv.clientWidth, h = cv.clientHei
     c.fillStyle = on ? ['#7a3f1c', '#8f4f27', '#A8622F'][z * 3 | 0] : e === 1 || e === 3 ? '#1b1512' : e === 2 ? ((x & 1) ? '#7F95AD' : '#E8DCCB') : ['#E8DCCB', '#DDCDB8', '#EFE5D6', '#D3C1AA'][z * 4 | 0]; c.beginPath(); c.roundRect(x * s + .5, y * s + .5, s - 1, s - 1, s * .16); c.fill(); }
   const g = c.createRadialGradient(w / 2, h * .4, 0, w / 2, h * .4, w * .62); g.addColorStop(0, 'rgba(20,10,4,0)'); g.addColorStop(1, 'rgba(20,10,4,.62)'); c.fillStyle = g; c.fillRect(0, 0, w, h); }
 $('holes').innerHTML = [1, 1, 0, 1, 1, 1, 1, 0, 1, 1].map(b => `<i class="${b ? 'b' : ''}"></i>`).join('');
-{ const cs = ['bB', 'bO'], out = ['<ellipse cx="100" cy="187" rx="72" ry="5" fill="#000" opacity=".5"/>']; let i = 0;
-  [[172, 4, 0], [148, 3, 15], [124, 4, 0], [100, 3, 15]].forEach(([y, n, o]) => { for (let k = 0; k < n; k++, i++) { const x = 58 + o + k * 28, m = i % 4; out.push(`<circle cx="${x}" cy="${y - 4}" r="14" fill="url(#${cs[i % 2]})"/>`); if (m === 1) out.push(`<path d="M${x - 13} ${y - 8}h26v7h-26z" fill="#F2E8DC"/>`); if (m === 2) out.push(`<g fill="#F2E8DC"><circle cx="${x - 5}" cy="${y - 7}" r="3"/><circle cx="${x + 5}" cy="${y - 2}" r="3"/><circle cx="${x - 2}" cy="${y + 4}" r="2.4"/></g>`); if (m === 3) out.push(`<path d="M${x} ${y - 13}l2.6 6 6.4.5-5 4 1.6 6.3L${x} ${y + 1}l-5.6 2.8 1.6-6.3-5-4 6.4-.5z" fill="#E7C39B"/>`); } });
-  out.push('<path d="M38 62h124v106a18 18 0 0 1-18 18H56a18 18 0 0 1-18-18z" fill="url(#cloche)" stroke="#F2E8DC" stroke-opacity=".5" stroke-width="2"/>' + Array.from({ length: 8 }, (_, i) => `<path d="M${51 + i * 14} 64v120" stroke="#fff" stroke-opacity=".16" stroke-width="2"/>`).join('') + '<rect x="34" y="42" width="132" height="20" rx="6" fill="url(#tinO)"/><circle cx="100" cy="34" r="10" fill="url(#bO)"/>'); $('skinJar').innerHTML = out.join(''); }
 
 
 /* ---------- run ---------- */
 const seen = { hero: true, jars: false }, io = new IntersectionObserver(es => es.forEach(e => seen[e.target === hero ? 'hero' : 'jars'] = e.isIntersecting), { threshold: 0 }); io.observe(hero); io.observe(jc);
-let lw = 0; function layout(force) { materials(); if (!force && lw === innerWidth && H === hero.clientHeight) return; lw = innerWidth; fitHero(); fitJars(); terrazzo(); mosaic(); paint(); }
+let lw = 0; function layout(force) { materials(); if (!force && lw === innerWidth && H === hero.clientHeight) return; lw = innerWidth; fitHero(); fitJars(); mosaic(); paint(); }
 let clock = 6, last = 0, gt = 0, gd = Math.min(DPR, 1.75), slow = 0;
 function paint() { if (glass) glass(W, wH, gd, clock); drawScale(); drawJars(); }
 function frame(t) { requestAnimationFrame(frame); const real = (t - last) / 1000, dt = Math.min(.05, real); last = t;
