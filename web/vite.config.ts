@@ -63,6 +63,7 @@ export default defineConfig({
       input: {
         home: 'index.html',   // TEST: the café homepage
         game: 'play.html',
+        cafeGame: 'cafe-game.html',   // TEST: the café gameplay screen
         admin: 'admin.html',
         guide: 'guide.html',
         today: 'today.html',

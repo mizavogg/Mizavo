@@ -1,0 +1,73 @@
+/* Mizavo café gameplay screen (test design). One screen, no scrolling: room, menu board, glass case, counter. */
+:root{color-scheme:dark;--paper:#F2E8DC;--ink:#121516;--muted:#D3C7B8;--hi:#E09A62;--sand:#E7C39B;--rust:#6b3516;--serif:'Newsreader',Georgia,serif;--sans:'DM Sans',system-ui,sans-serif;--w:min(1180px,100% - 48px)}
+*{box-sizing:border-box;margin:0}html,body{height:100%}
+body{background:#0c0a09;color:var(--paper);font:16px/1.45 var(--sans);-webkit-font-smoothing:antialiased;display:flex;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}a{color:inherit}canvas{display:block}
+:focus-visible{outline:2px solid var(--sand);outline-offset:3px}
+.stage{position:relative;flex:1;min-width:0;height:100svh;min-height:600px;display:flex;flex-direction:column;overflow:hidden}
+.webcam{display:none;width:25%;border-left:2px dashed #f2e8dc55;background:#0c0a09;color:var(--muted);place-items:center;text-align:center;padding:21px}.cam .webcam{display:grid}
+/* the room behind: the homepage's ribbed window, turned down so the question and the balls stay in front */
+#room{position:absolute;inset:0;width:100%;height:100%}.stage:after{content:"";position:absolute;inset:0;z-index:1;background:#140c07;opacity:.54;pointer-events:none}
+header{position:relative;z-index:3;display:flex;align-items:center;gap:18px;padding:0 24px;height:52px;flex:none;background:linear-gradient(#17110d,#24160e);box-shadow:0 2px 0 #C98A57,0 14px 26px #0009}
+.logo{font-weight:700;font-size:22px;letter-spacing:-.02em;text-decoration:none}.chat{display:flex;align-items:center;gap:8px;font-size:15px;color:var(--muted);margin-right:auto}.chat i{width:9px;height:9px;border-radius:50%;background:#8FB39A}
+.quiet{font-weight:500;font-size:15px;padding:9px 14px;border-radius:99px;box-shadow:inset 0 0 0 1px #f2e8dc55}.quiet:hover{background:#f2e8dc1a}.quiet.dark{color:var(--rust);box-shadow:none;text-decoration:underline;text-underline-offset:4px}
+.btn{font-weight:600;font-size:17px;min-height:46px;padding:0 26px;border-radius:99px;color:#fff6ea;background:linear-gradient(#a85f30,#8a4a22);box-shadow:inset 0 1px 0 #ffd9b066,0 8px 22px -6px #b7693588;white-space:nowrap}.btn:hover{filter:brightness(1.1)}
+main{position:relative;z-index:2;display:none;flex:1;min-height:0;width:var(--w);margin:auto}
+[data-phase=menu] .menuWrap,[data-phase=final] .final{display:grid}[data-phase=vote] .game,[data-phase=late] .game,[data-phase=reveal] .game{display:grid}
+[data-phase=menu] .frontIn,[data-phase=final] .frontIn{visibility:hidden}[data-phase=menu] #end,[data-phase=final] #end{display:none}
+
+/* menu board */
+.sheet,.board{color:var(--rust);background:radial-gradient(120% 130% at 50% 20%,#FFF9EE,#EFE2CF);border:6px solid #1b120c;border-radius:10px;box-shadow:0 0 0 1px #C98A57,0 0 70px #e7b57a3d,0 24px 40px -20px #000}
+.menuWrap{place-items:center}.menuWrap .sheet{width:min(760px,100%);padding:34px clamp(18px,4vw,42px) 26px;text-align:center}
+h1,h2{font:italic 500 clamp(32px,4.4vw,48px)/1.08 var(--serif);letter-spacing:-.015em;text-wrap:balance}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:26px 0 18px}.modes button{padding:16px 8px;border-radius:12px;box-shadow:inset 0 0 0 1.5px #6b351640;display:grid;gap:3px}.modes b{font:italic 500 25px/1.15 var(--serif)}.modes span{font-size:15px;color:#4a2410}
+.modes [aria-checked=true]{background:#6b3516;color:#fff6ea}.modes [aria-checked=true] span{color:#f2dcc4}
+.sides{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 30px;margin-bottom:22px;color:#4a2410}.sides label{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;text-align:left}.sides input{width:20px;height:20px;accent-color:#8a4a22}
+.fine{font-size:14px;color:#6b4a35;margin-top:14px}
+
+/* the round */
+.game{grid-template:auto minmax(0,1fr)/132px minmax(0,1fr) 132px;gap:0 22px}
+.lamp{position:relative;text-align:center;z-index:0}.lamp svg{position:relative;display:block;width:124px;margin:14px auto 0;overflow:visible}.lamp.on{--bulb:#FFF0D2}
+.lamp i{position:absolute;left:50%;top:74px;width:420px;height:min(62vh,560px);transform:translateX(-50%);background:radial-gradient(50% 100% at 50% 0,#ffdca8cc,#e09a6255 45%,transparent);clip-path:polygon(38% 0,62% 0,100% 100%,0 100%);opacity:0;transition:opacity .35s;pointer-events:none}.lamp.on i{opacity:1}
+.lamp p{position:relative;display:grid;justify-items:center;margin-top:8px;font-size:18px;font-weight:500;line-height:1.2;text-shadow:0 1px 8px #000}.lamp b{font-size:52px;font-weight:600;line-height:1;font-variant-numeric:tabular-nums}.lamp.pop b{animation:pop .5s}@keyframes pop{40%{transform:scale(1.35)}}
+.board{position:relative;z-index:1;margin-top:26px;height:clamp(188px,29vh,290px);display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.bTop{display:flex;justify-content:space-between;padding:7px 18px;border-bottom:2px solid #1b120c;font-weight:500;font-size:15px}
+.clock{--p:1;position:absolute;left:50%;top:-24px;width:68px;height:68px;margin-left:-34px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(#FBF1E2 0 56%,transparent 57%),conic-gradient(var(--hi) calc(var(--p)*1turn),#3a2114 0);color:var(--ink);font-weight:600;font-size:23px;font-variant-numeric:tabular-nums;box-shadow:0 0 0 4px #1b120c,0 0 0 5px #C98A57,0 8px 18px #000a}
+[data-phase=reveal] .clock{opacity:0}.clock{transition:opacity .2s}.clock.low{--hi:#d2542f}.clock.low span{animation:pop .5s}
+.bMain{position:relative;display:grid;place-items:center;text-align:center;padding:14px 20px 6px;overflow:hidden}
+.q{font:italic 500 44px/1.08 var(--serif);letter-spacing:-.015em;text-wrap:balance;max-width:24em}
+.bNote{border-top:2px solid #1b120c;padding:7px 18px 8px;font-size:clamp(16px,1.5vw,19px);font-weight:500;color:#4a2410;text-align:center}.bNote kbd{display:inline-block;min-width:1.55em;padding:0 .35em;border-radius:6px;background:var(--rust);color:#fff6ea;font:600 .95em/1.5 var(--sans)}
+.verdict{display:none;gap:5px}.verdict h2{font-size:clamp(28px,3.6vw,46px)}.verdict p{font-size:clamp(16px,1.6vw,20px);line-height:1.35;color:#3d2415;max-width:44em;text-wrap:pretty}
+[data-phase=reveal] .bMain{align-content:center;gap:4px}[data-phase=reveal] .q{font:500 16px/1.3 var(--sans)!important;letter-spacing:0;color:#6b4a35;max-width:none}[data-phase=reveal] .verdict{display:grid}[data-phase=reveal][data-type=ooo] .q{display:none}[data-phase=reveal] .bMain{padding-block:6px}[data-phase=reveal] .board{animation:flip .45s}@keyframes flip{0%{transform:perspective(900px) rotateX(-70deg);filter:brightness(1.4)}}
+/* the glass case holds every ball. The ribs are the back wall, never in front of a picture */
+.case{grid-column:1/-1;position:relative;z-index:2;margin-top:14px;min-height:0;border-radius:22px 22px 0 0;overflow:hidden;background:#15191a;box-shadow:0 0 0 1px #C98A57,0 0 0 6px #1b120c,0 0 0 7px #C98A5788,0 24px 40px -20px #000}
+.case canvas{position:absolute;inset:0;width:100%;height:100%}
+.call{display:inline-block;padding:6px 16px;border-radius:99px;background:var(--paper);color:var(--ink);font-weight:600;text-shadow:none}
+.tap{display:none}
+
+/* counter */
+.slab{position:relative;z-index:3;flex:none;height:18px;background:linear-gradient(#fff6ea 0 2px,#E9DCCB 3px,#cdb9a2 70%,#8d7560);box-shadow:0 8px 18px #000b}
+.front{position:relative;z-index:2;flex:none;background:#2a150c}.front>canvas{position:absolute;inset:0;width:100%;height:100%;filter:brightness(.62)}
+.frontIn{position:relative;width:var(--w);margin:auto;padding:16px 0 12px}
+.opts{display:grid;gap:22px;padding:0 16px}.opts button{display:flex;align-items:center;justify-content:center;gap:12px;min-height:58px;padding:6px 14px;border-radius:14px;font-weight:600;font-size:clamp(17px,1.75vw,23px);line-height:1.15;text-align:left;color:var(--ink);background:linear-gradient(#FFF6E9,#E6D7C2);box-shadow:inset 0 -3px 0 #0002,0 10px 20px -10px #000;transition:opacity .2s,transform .2s}
+.opts button:hover{transform:translateY(-2px)}.opts.locked button{pointer-events:none;opacity:.78}
+.ball{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:50%;font:700 17px/1 var(--sans);color:var(--ink);background:radial-gradient(circle at 35% 28%,var(--a),var(--b) 45%,var(--c));box-shadow:0 3px 6px #0005}
+.k0{--a:#F1F7FC;--b:#8AA2BC;--c:#4c6078}.k1{--a:#FFE0C2;--b:#D08149;--c:#7a3f1c}.k2{--a:#EFFAF1;--b:#93B99F;--c:#4f7059}.k3{--a:#F6F1FF;--b:#AC9DCE;--c:#665a88}
+.opts .right{opacity:1!important;box-shadow:0 0 0 3px #FFE3BC,0 0 34px #ffcf8f88}.opts .wrong{opacity:.38!important}
+.foot{display:flex;align-items:center;gap:22px;margin-top:10px;padding:0 16px;min-height:46px;text-shadow:0 1px 6px #000}.foot p{flex:1;font-size:16px;color:var(--paper)}.site{font-size:16px;color:var(--muted)}.site b{color:var(--paper)}#next{text-shadow:none;margin-left:auto}.foot>*{flex:1}.foot .site{flex:none}.foot .btn{flex:none;min-width:170px}
+
+/* the end: the scale and the tab */
+.final{grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:34px;align-items:stretch}.weigh{display:flex;flex-direction:column;min-width:0;padding-top:34px;text-align:center}.weigh h2{font-size:clamp(32px,4.6vw,58px);text-shadow:0 3px 18px #000}#scale{flex:1;min-height:0;width:100%}
+.tab{align-self:center;padding:22px 26px;display:grid;gap:10px;justify-items:center}.tab h3{font:italic 500 30px/1.1 var(--serif)}.tab ol{list-style:none;padding:0;width:100%;margin-bottom:8px}.tab li{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1.5px dotted #6b351666;color:#2f1b10;font-weight:500}.tab li canvas{width:34px;height:34px;flex:none}.tab li span{flex:1;overflow:hidden;text-overflow:ellipsis}.tab li b{font-variant-numeric:tabular-nums}
+
+@media(max-width:1000px) and (min-width:641px),(max-height:680px) and (min-width:641px){.game{grid-template-columns:104px minmax(0,1fr) 104px;gap:0 14px}.lamp svg{width:96px}.opts{gap:12px}.opts button{padding:6px 8px;gap:9px}}
+/* full HD: everything grows with the screen, so it stays readable once the stream is scaled down */
+@media(min-width:1600px) and (min-height:900px){:root{--w:min(1520px,100% - 48px)}.game{grid-template-columns:180px minmax(0,1fr) 180px;gap:0 28px}.lamp svg{width:166px}.lamp p{font-size:23px}.lamp b{font-size:68px}.board{height:31vh;max-height:360px}.bTop{font-size:19px}.bNote{font-size:23px}.clock{width:88px;height:88px;margin-left:-44px;top:-30px;font-size:31px}.verdict h2{font-size:58px}.verdict p{font-size:25px}[data-phase=reveal] .q{font-size:20px!important}.opts button{min-height:72px;font-size:29px}.ball{width:44px;height:44px;font-size:21px}.foot p,.site{font-size:19px}}
+/* phones: the bins are the buttons, as in today's game */
+@media(max-width:640px){:root{--w:100% - 0px}main,.frontIn{width:calc(100% - 24px)}header{padding:0 14px;height:50px}.camOpt{display:none!important}.cam .webcam{display:none}
+.menuWrap .sheet{padding:26px 16px 20px}.modes{grid-template-columns:1fr;margin:18px 0 12px}.modes button{padding:10px}.sides{display:block}
+.game{grid-template:auto auto minmax(0,1fr)/1fr 1fr;gap:0}.lamp svg{width:84px;margin-top:6px}.lamp p{position:absolute;top:15px;display:grid;margin:0}.lamp p b{font-size:32px}.lamp p span{font-size:15px}#lampYou{grid-area:1/1;justify-self:start;width:84px}#lampChat{grid-area:1/2;justify-self:end;width:84px}#lampYou p{left:92px}#lampChat p{right:92px}.lamp i{width:240px;top:50px;height:420px}
+.board{grid-area:2/1/3/3;margin-top:16px;height:clamp(186px,26svh,230px)}.clock{top:-66px;width:58px;height:58px;margin-left:-29px;font-size:20px}.bMain{padding:8px 12px}.bNote{font-size:16px;padding:6px 8px}.verdict h2{font-size:27px}.verdict p{font-size:15.5px;line-height:1.3}[data-phase=reveal] .q{display:none}
+.case{grid-row:3;margin-top:14px}.opts{display:none}.tap{display:block;position:absolute;inset:0}.tap button{position:absolute;border-radius:18px}.foot{margin:0;padding:0;gap:12px}.foot .site{display:none}.foot p{font-size:15px;line-height:1.3}.foot .btn{min-width:128px}.slab{height:14px}.frontIn{padding:10px 0 12px}
+.final{grid-template:minmax(0,1fr) auto/1fr;gap:10px}.weigh{padding-top:18px}.tab{padding:14px 18px;width:100%;margin-bottom:12px}.tab li{padding:4px 0}.tab li:nth-child(n+4){display:none}[data-phase=final] .front,[data-phase=menu] .front{height:60px;overflow:hidden}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

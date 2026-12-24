@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<!-- TEST ONLY: the retro café gameplay screen with made-up viewers and sample questions (Dec 24, 2026). -->
+<title>Mizavo café game (test)</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48">
+<meta name="theme-color" content="#17110d">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/src/cafe/game.css"></head><body data-phase="menu">
+
+<div class="stage">
+  <canvas id="room" aria-hidden="true"></canvas>
+  <header>
+    <a class="logo" href="/">Mizavo</a>
+    <span class="chat"><i></i>Sample chat</span>
+    <button class="quiet" id="end">End game</button>
+  </header>
+
+  <!-- before a game: the menu -->
+  <main class="menuWrap" id="menu">
+    <div class="sheet">
+      <h1>What are you having?</h1>
+      <div class="modes" role="radiogroup" aria-label="Game">
+        <button role="radio" data-mode="ff"><b>Fact or Fake</b><span>Chat types 1 or 2</span></button>
+        <button role="radio" data-mode="ooo"><b>Odd One Out</b><span>Chat types 1 to 4</span></button>
+        <button role="radio" data-mode="mix"><b>Mixed</b><span>Both, taking turns</span></button>
+      </div>
+      <div class="sides">
+        <label><input type="checkbox" id="blind" checked><span><b>Hide chat's answers</b> until you pick yours</span></label>
+        <label class="camOpt"><input type="checkbox" id="cam"><span><b>Webcam space</b> on the right</span></label>
+      </div>
+      <button class="btn" id="go">Start game</button>
+      <p class="fine">Test round. The viewers, votes and questions are samples.</p>
+    </div>
+  </main>
+
+  <!-- the game -->
+  <main class="game" id="game">
+    <div class="lamp" id="lampYou"><i></i><svg viewBox="0 0 120 74" aria-hidden="true"><use href="#dome"/></svg><p><span>You</span><b id="sYou">0</b></p></div>
+    <div class="board">
+      <div class="bTop"><span id="gMode"></span><span id="gRound"></span></div>
+      <div class="clock" id="clock"><span id="secs"></span></div>
+      <div class="bMain" id="bMain">
+        <p class="q" id="q"></p>
+        <div class="verdict" id="verdict" role="status"><h2 id="head"></h2><p id="why"></p></div>
+      </div>
+      <p class="bNote" id="note"></p>
+    </div>
+    <div class="lamp" id="lampChat"><i></i><svg viewBox="0 0 120 74" aria-hidden="true"><use href="#dome"/></svg><p><span>Chat</span><b id="sChat">0</b></p></div>
+    <div class="case" id="case"><canvas data-mat="3" aria-hidden="true"></canvas><canvas id="cv" aria-hidden="true"></canvas><div class="tap" id="tap"></div></div>
+  </main>
+
+  <!-- after the last round: the scale decides -->
+  <main class="final" id="final">
+    <div class="weigh"><h2 id="fTitle"></h2><canvas id="scale" role="img" aria-label="The counter scale, tipped toward the winner"></canvas></div>
+    <div class="sheet tab"><h3>Chat MVPs</h3><ol id="mvp"></ol><button class="btn" id="again">Play again</button><button class="quiet dark" id="change">Change game</button></div>
+  </main>
+
+  <div class="slab" aria-hidden="true"></div>
+  <div class="front"><canvas data-mat="0" aria-hidden="true"></canvas>
+    <div class="frontIn"><div class="opts" id="opts"></div>
+      <div class="foot"><p id="hint"></p><span class="site">Play at <b>mizavo.gg</b></span><button class="btn" id="next"></button></div></div>
+  </div>
+</div>
+<div class="webcam" aria-hidden="true"><p>Your webcam and chat go here</p></div>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="shade" x1="0" x2="1"><stop stop-color="#6b3516"/><stop offset=".28" stop-color="#E09A62"/><stop offset=".55" stop-color="#B76935"/><stop offset="1" stop-color="#4a2410"/></linearGradient>
+  <g id="dome"><path d="M58 -200h4v216h-4z" fill="#17110d"/><path d="M50 14h20v9H50z" fill="#C98A57"/><path d="M8 64C10 36 30 22 60 22s50 14 52 42z" fill="url(#shade)"/><ellipse style="fill:var(--bulb,#2a170d);transition:fill .3s" cx="60" cy="64" rx="52" ry="7"/></g>
+</defs></svg>
+<script type="module" src="/src/cafe/game.js"></script></body></html>
