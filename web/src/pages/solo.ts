@@ -146,7 +146,7 @@ function doneScreen(s: State): void {
   const share = shareBtn(shareMessage(s.date, s.results || [], s.correct, s.points, s.best_streak), family ? 'ghost' : 'primary');
   const open = family && pState?.state === 'playing';
   const actions = family
-    ? [btn(open ? `Continue practice (round ${pState!.next_idx})` : 'Practice more', 'primary', () => beginPractice()), share, link('Leaderboards', 'ghost', '/today')]
+    ? [btn(open ? `Continue practice (round ${pState!.next_idx})` : 'Practice more', 'primary big', () => beginPractice()), share, link('Leaderboards', 'ghost', '/today')]
     : [share, link('Leaderboards', 'ghost', '/today'), link('Play against your chat', 'ghost', '/')];
   intro("Today's challenge · done", s.correct >= 8 ? 'Sharp. Very sharp.' : s.correct >= 5 ? 'Nicely played.' : 'Tough one today.',
     `Your score is saved to the solo board. The next challenge starts in ${untilReset(s.next_reset_at)} (midnight Eastern time).`
@@ -174,11 +174,11 @@ async function loggedIn(name: string): Promise<void> {
     if (s.state === 'playing') {
       return intro("Today's challenge", 'Pick up where you left off.',
         `You're on round ${s.next_idx} of 10. Any round you opened and didn't answer in time counts as a miss.`,
-        [btn(`Continue round ${s.next_idx}`, 'primary', () => begin())]);
+        [btn(`Continue round ${s.next_idx}`, 'primary big', () => begin())]);
     }
     intro("Today's challenge", 'Ten questions. Same for everyone.',
       'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question, one try a day. Your score goes on the solo board.',
-      [btn('Start today\'s challenge', 'primary', () => begin())],
+      [btn('Start today\'s challenge', 'primary big', () => begin())],
       `New challenge every day at midnight Eastern time (in ${untilReset(s.next_reset_at)}).`);
   } catch (e) {
     const m = friendly(e);
@@ -191,7 +191,7 @@ async function loggedIn(name: string): Promise<void> {
 
 async function loggedOut(): Promise<void> {
   show($('#who'), false);
-  const login = btn('Log in with Twitch', 'primary', async () => {
+  const login = btn('Log in with Twitch', 'primary big', async () => {
     try { await loginWithTwitch(); } catch (e) { err('Login failed: ' + (e as Error).message); }
   });
   let info: Info;
@@ -227,7 +227,7 @@ function practiceDone(s: PState): void {
   practice = false; show($('#edition'), false); show($('#scoreboard'), false);
   intro('Practice · done', `${s.correct} out of 10.`,
     "Practice scores don't go on the boards. Every practice round uses questions you haven't seen yet.",
-    [btn('Practice again', 'primary', () => beginPractice()),
+    [btn('Practice again', 'primary big', () => beginPractice()),
      btn("Today's results", 'ghost', () => { if (lastState) doneScreen(lastState); })],
     s.games_done === 1 ? 'Your first practice game is done.' : `${plural(s.games_done, 'practice game')} played.`);
   const r = $('#result'); r.replaceChildren(stat(`${s.correct}/10`, 'Right'), stat(s.points.toLocaleString('en-US'), 'Points', true), stat(String(s.best_streak), 'Best streak'));
@@ -355,7 +355,7 @@ async function finish(): Promise<void> {
     show($('#scoreboard'), false);
     intro("Yesterday's challenge · guest", `${gScore} out of 10.`,
       "Guest scores aren't saved. Log in with Twitch to play today's challenge and get on the solo board.",
-      [btn('Log in with Twitch', 'primary', async () => { try { await loginWithTwitch(); } catch (e) { err((e as Error).message); } }),
+      [btn('Log in with Twitch', 'primary big', async () => { try { await loginWithTwitch(); } catch (e) { err((e as Error).message); } }),
        ...(gDate ? [shareBtn(shareMessage(gDate, gResults, gScore, gPts, gBest), 'ghost')] : []),
        link('Leaderboards', 'ghost', '/today')]);
     const r = $('#result'); r.replaceChildren(stat(`${gScore}/10`, 'Right'), stat(gPts.toLocaleString('en-US'), 'Points', true), stat(String(gBest), 'Best streak'));

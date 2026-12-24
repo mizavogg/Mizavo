@@ -40,13 +40,22 @@
       <label class="famFld">Username<input id="famUser" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="20" required></label>
       <label class="famFld">Password<input id="famPass" type="password" autocomplete="current-password" maxlength="72" required></label>
       <p class="err hidden" id="err" role="alert"></p>
-      <div class="row"><button class="btn primary" type="submit" id="famBtn">Log in</button></div>
+      <div class="row"><button class="btn primary big" type="submit" id="famBtn">Log in</button></div>
     </form>
     <div class="row hidden" id="famDone"></div>
     </div>
   </section>
 </main>
-  <footer class="foot"><a href="/">mizavo</a> · <a href="/today">Leaderboards</a> · <a href="/guide">Streamer guide</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/privacy">Privacy &amp; terms</a></footer>
+  <footer class="foot">
+    <div class="footIn">
+      <div class="footBrand"><a class="footLogo" href="/">Mizavo</a><p>The community is the game.</p></div>
+      <div class="footCols">
+        <div><b>Play</b><ul><li><a href="/">Play with your chat</a></li><li><a href="/solo">Daily challenge</a></li><li><a href="/today">Leaderboards</a></li></ul></div>
+        <div><b>Learn</b><ul><li><a href="/guide">Streamer guide</a></li><li><a href="/twitch-chat-trivia">Twitch chat trivia</a></li></ul></div>
+        <div><b>More</b><ul><li><a href="https://discord.gg/TEdQY7RTtS" target="_blank" rel="noopener noreferrer">Discord</a></li><li class="supportWrap hidden"><a class="supportLink" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li><li><a href="/privacy">Privacy &amp; terms</a></li></ul></div>
+      </div>
+    </div>
+  </footer>
 </div>
 <script type="module" src="/src/pages/family.ts"></script>
 </body>
