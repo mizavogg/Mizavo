@@ -98,7 +98,7 @@
       <h1>A trivia game to play with your Twitch chat.</h1>
       <p>Mizavo is a free trivia game you play against your own chat. It runs in your browser, so there's nothing to download.</p>
       <div class="ctas">
-        <button class="btn copper twitchLogin" type="button">Log in with Twitch</button>
+        <button class="btn copper big twitchLogin" type="button">Log in with Twitch</button>
         <a class="btn ghost" href="/guide">Read the streamer guide</a>
       </div>
     </div>
@@ -135,13 +135,22 @@
 
   <section class="block end">
     <div class="ctas">
-      <button class="btn copper twitchLogin" type="button">Log in with Twitch</button>
+      <button class="btn copper big twitchLogin" type="button">Log in with Twitch</button>
       <a class="btn ghost" href="/guide">Read the streamer guide</a>
     </div>
   </section>
 
 </main>
-  <footer class="foot"><a href="/">mizavo</a> · <a href="/today">Leaderboards</a> · <a href="/guide">Streamer guide</a> <span class="supportWrap hidden">· <a class="supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></span> · <a href="/privacy">Privacy &amp; terms</a></footer>
+  <footer class="foot">
+    <div class="footIn">
+      <div class="footBrand"><a class="footLogo" href="/">Mizavo</a><p>The community is the game.</p></div>
+      <div class="footCols">
+        <div><b>Play</b><ul><li><a href="/">Play with your chat</a></li><li><a href="/solo">Daily challenge</a></li><li><a href="/today">Leaderboards</a></li></ul></div>
+        <div><b>Learn</b><ul><li><a href="/guide">Streamer guide</a></li><li><a href="/twitch-chat-trivia">Twitch chat trivia</a></li></ul></div>
+        <div><b>More</b><ul><li><a href="https://discord.gg/TEdQY7RTtS" target="_blank" rel="noopener noreferrer">Discord</a></li><li class="supportWrap hidden"><a class="supportLink" target="_blank" rel="noopener noreferrer">Support on Ko-fi</a></li><li><a href="/privacy">Privacy &amp; terms</a></li></ul></div>
+      </div>
+    </div>
+  </footer>
 </div>
 <script type="module" src="/src/pages/trivia.ts"></script>
 </body>

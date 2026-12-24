@@ -23,7 +23,6 @@ a{color:var(--blue-hi)} a:hover{color:var(--paper)}
 .card h3{font-size:12px;font-weight:600;letter-spacing:0;border-bottom:1px solid var(--rule);padding-bottom:6px}
 .card p{font-size:14px}
 .small{font-size:13px!important}
-#feedbackLink{display:inline-block;text-decoration:none;margin-top:6px}
 @media (max-width:720px){
   .defs{grid-template-columns:1fr;gap:2px}
   .defs dd{margin-bottom:10px}

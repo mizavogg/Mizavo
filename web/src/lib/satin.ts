@@ -83,8 +83,8 @@ function painter(): Paint | null {
 }
 
 /** Fill `cv` (inside `box`) with the moving wall. `phase` starts each card at a different moment of the light's loop.
- *  30 frames a second, only while on screen; one still frame with reduced motion. False if this browser can't draw it. */
-export function satinPanel(box: HTMLElement, cv: HTMLCanvasElement, phase: number): boolean {
+ *  `after` can draw on top or cut the picture into a shape. 30 frames a second, only while on screen; one still frame with reduced motion. False if this browser can't draw it. */
+export function satinPanel(box: HTMLElement, cv: HTMLCanvasElement, phase: number, after?: (g: CanvasRenderingContext2D, w: number, h: number) => void): boolean {
   if (shared === undefined) shared = painter();
   if (!shared) return false;
   const out = cv.getContext('2d')!;
@@ -92,15 +92,15 @@ export function satinPanel(box: HTMLElement, cv: HTMLCanvasElement, phase: numbe
   box.classList.add('satin');
   const frame = (now: number): void => {
     raf = 0;
-    if (now - last >= 31) { last = now; shared?.(out, W, H, dpr, phase + (reduce.matches ? 0 : now / 1000)); }
+    if (now - last >= 31) { last = now; shared?.(out, W, H, dpr, phase + (reduce.matches ? 0 : now / 1000)); after?.(out, cv.width, cv.height); }
     if (visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(frame);
   };
   const go = (): void => { cancelAnimationFrame(raf); last = -1e9; if (W && H && visible) raf = requestAnimationFrame(frame); };
   new ResizeObserver(() => {
-    W = box.clientWidth; H = box.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
+    W = cv.clientWidth; H = cv.clientHeight; dpr = Math.min(2, devicePixelRatio || 1);
     cv.width = Math.max(1, Math.round(W * dpr)); cv.height = Math.max(1, Math.round(H * dpr)); go();
-  }).observe(box);
-  new IntersectionObserver(([en]) => { visible = en.isIntersecting; go(); }).observe(box);
+  }).observe(cv);
+  new IntersectionObserver(([en]) => { visible = en.isIntersecting; go(); }).observe(cv);
   document.addEventListener('visibilitychange', go);
   return true;
 }

@@ -84,7 +84,7 @@ let loggedIn = false, known = false;   // known: the login check has finished (a
     One tap still does what it always did (the link goes home), after a short wait to see if a second tap comes.
     Navigation goes through a hidden link, so the page transition still plays. */
 function wireFamilyDoor(): void {
-  const word = document.querySelector<HTMLElement>('footer.foot > a:first-child, footer.foot > span:first-child');
+  const word = document.querySelector<HTMLElement>('footer.foot .footLogo');
   if (!word) return;
   word.classList.add('famDoor');
   const go = (href: string) => {

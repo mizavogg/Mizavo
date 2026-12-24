@@ -5,6 +5,7 @@
    motion it shows one settled round. Also starts the ribbed glass behind the round card and the daily panel. */
 import { ribbedGlass } from '../lib/ribbed';
 import { satinPanel } from '../lib/satin';
+import { startHomeMotion } from './homemotion';
 
 type Orb = { x: number; y: number; vx: number; vy: number; r: number; bin: number; state: 'fly' | 'bin';
   from?: { x: number; y: number }; to?: { x: number; y: number }; ctrl?: { x: number; y: number }; t0?: number; dur?: number; popAt?: number; dead?: boolean };
@@ -145,4 +146,4 @@ function startPanels(): void {
   });
 }
 
-export function startHome(): void { startPanels(); startRound(); }
+export function startHome(): void { startPanels(); startRound(); startHomeMotion(); }
