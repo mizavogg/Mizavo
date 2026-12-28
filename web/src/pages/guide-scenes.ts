@@ -214,7 +214,7 @@ function obsScene(box: HTMLElement): Scene {
 }
 
 /* ---------- Starting Soon warm-up ---------- */
-const WARM_QS: [string, number][] = [['Octopuses have three hearts.', 0], ['The Great Wall of China is visible from the Moon with the naked eye.', 1], ['Sound travels faster in water than in air.', 0]];
+const WARM_QS: [string, number][] = [['Octopuses have 3 hearts.', 0], ['Bats are blind.', 1], ['Sound travels faster in water.', 0]];
 function warmupScene(box: HTMLElement): Scene {
   const piles = [...box.querySelectorAll<HTMLElement>('.wuPile')], bins = [...box.querySelectorAll<HTMLElement>('.wuBin')];
   const q = box.querySelector<HTMLElement>('.wuQ')!, t = box.querySelector<HTMLElement>('.wuT')!;
