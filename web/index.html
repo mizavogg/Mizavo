@@ -429,14 +429,6 @@ try {
   </form>
 </dialog>
 
-<!-- MOCKUP ONLY: switch between the three hero edges -->
-<div class="edgePick" role="group" aria-label="Hero edge options"><button data-e="a">Shadow</button><button data-e="b">Curved</button><button data-e="c">Fade</button></div>
-<script>
-(function(){var h=document.documentElement,bs=document.querySelectorAll('.edgePick button');
-function set(e){h.dataset.edge=e;bs.forEach(function(b){b.setAttribute('aria-pressed',b.dataset.e===e)})}
-bs.forEach(function(b){b.onclick=function(){set(b.dataset.e)}});
-var q=new URLSearchParams(location.search).get('edge');set(/^[abc]$/.test(q)?q:'b')})();
-</script>
 <script type="module" src="/src/game/main.ts"></script>
 </body>
 </html>
