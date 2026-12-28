@@ -37,6 +37,10 @@ body[data-phase=gate] .logo{color:var(--ivory)}
 .glass .gGrain,.glass .gShade{position:absolute;top:0;right:0;bottom:0;left:0;pointer-events:none}
 .glass .gGrain{opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .glass .gShade{background:linear-gradient(#f2e8dc0d,#f2e8dc0d),linear-gradient(180deg,#1215168c,#12151600 18%,#12151600 55%,#121516d9)}
+/* the hero ends like a pane of glass: rounded bottom corners, a thin lit rim, and a shadow on the page below (build 104) */
+.glass{z-index:2;border-radius:0 0 clamp(32px,4vw,56px) clamp(32px,4vw,56px);box-shadow:0 30px 60px -10px rgba(0,0,0,.95)}
+.glass::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 -1.5px 0 rgba(245,239,230,.3),inset 0 -14px 22px -14px rgba(0,0,0,.8)}
 .glassBar{position:absolute;left:var(--edge);right:var(--edge);bottom:clamp(28px,5vh,48px);display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-top:20px;border-top:1px solid rgba(242,232,220,.18)}
 .glassHead{display:flex;flex-direction:column;gap:10px}
 .glassHead .eyebrow{color:#f2e8dcb3;font-size:12px}
@@ -47,8 +51,8 @@ body[data-phase=gate] .logo{color:var(--ivory)}
 .btn.copper{background:#93552c;color:var(--ivory);font-size:16px;padding:16px 24px;box-shadow:0 1px #f2e8dc38 inset,0 -2px #0000002e inset,0 14px 28px -14px #b7693599}
 .btn.copper:hover{background:#864d28}
 /* below the hero: dark like every other page (build 103; it was cream #e8e2d6 before) */
-.paper{background:radial-gradient(1000px 620px at 50% 0,rgba(183,105,53,.09),transparent 70%) no-repeat,var(--bg);color:var(--paper)}
-.paperIn{max-width:1040px;margin:0 auto;padding:clamp(72px,10vw,128px) var(--edge) clamp(64px,8vw,104px)}
+.paper{background:radial-gradient(1000px 620px at 50% 420px,rgba(183,105,53,.07),transparent 70%) no-repeat,var(--bg);color:var(--paper)}
+.paperIn{position:relative;z-index:3;max-width:1040px;margin:0 auto;padding:clamp(72px,10vw,128px) var(--edge) clamp(64px,8vw,104px)}
 .paper .eyebrow{color:var(--muted)}
 .paper .display{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,84px);line-height:1;letter-spacing:-.035em;margin:28px 0 0;color:var(--paper)}
 .paper .lede{font-size:19px;line-height:1.6;color:var(--muted);max-width:620px;margin-top:28px}
