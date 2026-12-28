@@ -1,10 +1,10 @@
 /* Mizavo — boards.css
    Public pages: today's board (today.html) and channel pages (channel.html). Load theme.css first. */
-.wrap{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+.wrap{margin:0 auto}
 .mast .btn{text-decoration:none}
 .hero h1{font-family:var(--serif);font-weight:500;font-size:clamp(40px,6vw,72px);line-height:1;letter-spacing:-.03em;margin-top:12px;overflow-wrap:anywhere}
 .hero p{margin-top:12px;font-size:16px;line-height:1.6;color:var(--muted);max-width:640px}
-.hero p a{color:var(--blue-hi)}
+.hero p a{color:var(--yellow)}
 .cols{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:40px;align-items:start}
 /* board cards: a window of moving ribbed glass with a frosted slab inside, like the daily challenge card
    (build 88, Aiden Dec 21: back to glass after the cream cards of build 83) */
@@ -25,9 +25,8 @@
 .board .nm a:hover{text-decoration:underline}
 .board .s small{display:block;font-size:11px;font-weight:500;color:var(--muted);text-align:right}
 .fine{font-size:13px;color:var(--muted);margin-top:12px;line-height:1.55}
-.fine a{color:var(--blue-hi)}
+.fine a{color:var(--yellow)}
 .stats{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
-.stat{background:var(--panel);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--raise);padding:12px 16px;min-width:120px}
 .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:36px;line-height:1;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted);letter-spacing:0}
 .stat.hi b{color:var(--orange-hi)}

@@ -89,6 +89,18 @@ export const warmLight: Painter = (blob, _w, _h, s, c) => {
   blob(0.85 + 0.1 * c(0.00018, 3), 0.25 + 0.12 * s(0.00019, 1), 0.18, 0.4, [[0, 'rgba(127,149,173,.45)'], [1, 'rgba(127,149,173,0)']]);
 };
 
+/** Put the glass behind the frosted cards of every .glassBox on the page (guide, Twitch chat trivia, privacy; build 102).
+    It adds its own canvases, so the page only needs class="ribbed soft glassBox". */
+export function glassBoxes(): void {
+  document.querySelectorAll<HTMLElement>('.glassBox').forEach((box, i) => {
+    const glow = document.createElement('canvas'), edges = document.createElement('canvas'), dim = document.createElement('div');
+    glow.className = 'rGlow'; edges.className = 'rEdges'; dim.className = 'rDim';
+    for (const x of [glow, edges, dim]) x.setAttribute('aria-hidden', 'true');
+    box.prepend(glow, edges, dim);
+    ribbedGlass(box, glow, edges, 7 + i * 4, warmLight);
+  });
+}
+
 /** Start the glass in every leaderboard card on the page (leaderboards and channel pages). */
 export function glassPanels(): void {
   document.querySelectorAll<HTMLElement>('.panel.ribbed').forEach((box, i) => {

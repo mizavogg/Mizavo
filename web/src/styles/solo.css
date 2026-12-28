@@ -7,10 +7,9 @@
 .card p{margin-top:12px;font-size:16px;line-height:1.6;color:var(--muted);max-width:620px}
 .card .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
 .card .fine{font-size:13px}
-.card a{color:var(--blue-hi)}
+.card a{color:var(--yellow)}
 .card .btn{text-decoration:none;color:var(--paper)}
 .result{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
-.stat{background:var(--panel);border:1px solid var(--rule);border-radius:16px;box-shadow:var(--raise);padding:12px 16px;min-width:120px}
 .stat b{display:block;font-family:var(--serif);font-weight:500;font-size:38px;line-height:1;font-variant-numeric:tabular-nums}
 .stat span{font-size:12px;color:var(--muted);letter-spacing:0}
 .stat.hi b{color:var(--orange-hi)}

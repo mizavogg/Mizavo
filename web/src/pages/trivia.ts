@@ -1,9 +1,10 @@
 /* Mizavo — the "trivia game to play with your Twitch chat" page (build 93).
    A landing page for people who search for that; the shared nav, a ribbed-glass hero, and two Log in buttons. */
 import { initNav, startTwitchLogin } from '../lib/nav';
-import { ribbedGlass } from '../lib/ribbed';
+import { glassBoxes, ribbedGlass } from '../lib/ribbed';
 
 initNav();
+glassBoxes();
 { // the hero's window of moving ribbed glass (same light as the homepage round)
   const hero = document.getElementById('hero')!;
   ribbedGlass(hero, hero.querySelector<HTMLCanvasElement>('.rGlow')!, hero.querySelector<HTMLCanvasElement>('.rEdges')!, 5, (blob, _w, _h, s, c) => {
