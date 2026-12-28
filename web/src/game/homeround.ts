@@ -3,7 +3,7 @@
    pops and the right pile bounces. The motion is the game's own (arena.ts): curved flights, gravity, collisions,
    ball size shrinking as a bin fills, 7 fragments per popped ball. Runs only while it's on screen; with reduced
    motion it shows one settled round. Also starts the ribbed glass behind the round card and the daily panel. */
-import { ribbedGlass } from '../lib/ribbed';
+import { glassBoxes, ribbedGlass } from '../lib/ribbed';
 
 type Orb = { x: number; y: number; vx: number; vy: number; r: number; bin: number; state: 'fly' | 'bin';
   from?: { x: number; y: number }; to?: { x: number; y: number }; ctrl?: { x: number; y: number }; t0?: number; dur?: number; popAt?: number; dead?: boolean };
@@ -121,6 +121,7 @@ function startRound(): void {
 
 function startPanels(): void {
   const round = document.getElementById('homeRound'), daily = document.getElementById('homeDaily');
+  glassBoxes();   // the Coming soon cards
   if (round) ribbedGlass(round, round.querySelector('.rGlow')!, round.querySelector('.rEdges')!, 5, (blob, _w, _h, s, c) => {
     blob(0.3 + 0.2 * s(0.00019), 0.5 + 0.25 * c(0.00025), 0.3, 0.75, [[0, '#d68a52'], [0.3, '#b76935'], [0.6, 'rgba(147,94,56,.5)'], [1, 'rgba(111,82,59,0)']]);
     blob(0.78 + 0.12 * c(0.00017, 1), 0.4 + 0.2 * s(0.00021, 2), 0.24, 0.6, [[0, '#8a6a52'], [0.45, 'rgba(110,98,84,.5)'], [1, 'rgba(92,77,60,0)']]);

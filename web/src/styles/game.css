@@ -701,3 +701,25 @@ body.closedTest .loginFine{display:none}
   .final .side .v{font-size:48px;white-space:nowrap}
   .series{font-size:15px}
 }
+
+/* ===================== MOCKUP (Dec 28, 2026): the homepage without the cream. Not live; Aiden asked to see it. =====================
+   Same layout and words; only the colors change, plus glass for the Coming soon cards. */
+.paper{background:radial-gradient(1000px 620px at 50% 0,rgba(183,105,53,.09),transparent 70%) no-repeat,var(--bg);color:var(--paper)}
+.paper :is(.eyebrow,.launchHow){color:var(--muted)}
+.paper :is(.display,.soonTitle,.guideLink),.steps h3,.soonList h3{color:var(--paper)}
+.paper .lede,.steps p{color:var(--muted)}
+.paper .homeDaily .eyebrow,.steps .num{color:var(--orange-hi)}
+.steps,.steps li{border-color:var(--rule2)}
+.steps .sep{background:var(--rule2)}
+.steps .key{box-shadow:inset 0 1px 0 rgba(245,239,230,.3),inset 0 -2px 0 rgba(0,0,0,.45),0 10px 18px -10px rgba(0,0,0,.9)}
+.paper .ribbed{box-shadow:0 50px 90px -40px rgba(0,0,0,.85)}
+.paper .closed{background:var(--panel);border-color:var(--rule2)}
+.paper .closed p{color:var(--paper)!important}
+.paper .closed .sticker{color:var(--orange-hi)}
+.paper .err{color:#F0B3A4;background:rgba(217,130,110,.08);border-color:rgba(217,130,110,.5)}
+.soonGlass{margin-top:36px}
+.soonList{margin-top:0;gap:16px}
+.soonList li{border-radius:20px;background:linear-gradient(160deg,rgba(242,232,220,.085),rgba(242,232,220,.025) 45%,rgba(242,232,220,.04));
+  box-shadow:inset 1px 1px 0 rgba(245,239,230,.28),inset -1px -1px 0 rgba(0,0,0,.35),0 40px 80px -40px rgba(0,0,0,.9)}
+.soonList p{color:#d6cfc4}
+.launch .foot{border-top:1px solid var(--rule)}
