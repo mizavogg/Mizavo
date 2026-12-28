@@ -21,7 +21,10 @@ interface Reveal { idx: number; correct_position: number; explanation: string; v
 
 const REVEAL_MS = 6500;     // how long the answer stays up before the next question
 const EMPTY_LIMIT = 3;      // rounds in a row with no answers before pausing
-const code = (new URLSearchParams(location.search).get('k') || '').trim().toLowerCase();
+const params = new URLSearchParams(location.search);
+const code = (params.get('k') || '').trim().toLowerCase();
+/** ?s=brb: the same warm-up on a "be right back" scene, so the panel's title says so (build 99). */
+if (params.get('s') === 'brb') { $('#wTitle').textContent = 'Be right back'; document.title = 'Mizavo — Be right back warm-up'; }
 
 let warmup: Start | null = null;
 let empty = 0, timer = 0, deadline = 0, total = 35000, busy = false;
@@ -40,13 +43,13 @@ function code0(e: unknown): string { return (e instanceof Error ? e.message : St
 /* ---------- start ---------- */
 async function start(): Promise<void> {
   if (!/^[a-f0-9]{24}$/.test(code)) {
-    return idle('Warm-up link missing', 'Copy your Starting Soon link from mizavo.gg (Play → More options → Your channel) and paste it into this Browser Source.', 'error');
+    return idle('Warm-up link missing', 'Copy your warm-up link from mizavo.gg (Play → Stream extras → Chat warm-up) and paste it into this Browser Source.', 'error');
   }
   for (let tries = 0; ; tries++) {
     try { warmup = await rpc<Start>('warmup_start', { p_code: code }); break; }
     catch (e) {
       const c = code0(e);
-      if (c === 'bad_link') return idle("This warm-up link doesn't work", 'It may have been replaced with a new one. Copy the current link from mizavo.gg (Play → More options → Your channel).', 'error');
+      if (c === 'bad_link') return idle("This warm-up link doesn't work", 'It may have been replaced with a new one. Copy the current link from mizavo.gg (Play → Stream extras → Chat warm-up).', 'error');
       idle('Chat warm-up', 'Connecting to Mizavo…', 'loading');
       await wait(c === 'slow_down' ? 5000 : Math.min(30000, 3000 * (tries + 1)));
     }
