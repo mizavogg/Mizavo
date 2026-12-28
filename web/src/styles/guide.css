@@ -163,9 +163,10 @@ a{color:var(--blue-hi)} a:hover{color:var(--paper)}
 .scene[data-s~="cam"] .cam,.scene[data-s~="cam"] .chatBox{transform:none}
 
 /* scene: starting soon warm-up */
-.ss{position:relative;height:100%;min-height:256px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 15% 20%,#3a4a5c 0%,transparent 55%),radial-gradient(90% 80% at 90% 90%,#6b3d22 0%,transparent 60%),#15191c;display:flex;align-items:flex-end;justify-content:flex-end;padding:14px}
-.scene .ssTitle{position:absolute;left:18px;top:16px;font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1;color:rgba(242,232,220,.9);letter-spacing:-.02em}
-.wu{width:min(260px,70%);border-radius:14px;padding:10px 12px;background:linear-gradient(160deg,rgba(242,232,220,.12),rgba(242,232,220,.04));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 1px 1px 0 rgba(245,239,230,.28),inset -1px -1px 0 rgba(0,0,0,.35),0 20px 40px -20px rgba(0,0,0,.9)}
+.ss{position:relative;height:100%;min-height:256px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 15% 20%,#3a4a5c 0%,transparent 55%),radial-gradient(90% 80% at 90% 90%,#6b3d22 0%,transparent 60%),#15191c;display:flex;flex-direction:column;justify-content:space-between;gap:14px;padding:14px}
+/* the title sits in the flow above the panel, so a long question grows the scene instead of covering the title */
+.scene .ssTitle{margin:2px 0 0 4px;font-family:var(--serif);font-size:clamp(26px,3.2vw,38px);line-height:1;color:rgba(242,232,220,.9);letter-spacing:-.02em}
+.wu{align-self:flex-end;width:min(260px,70%);border-radius:14px;padding:10px 12px;background:linear-gradient(160deg,rgba(242,232,220,.12),rgba(242,232,220,.04));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:inset 1px 1px 0 rgba(245,239,230,.28),inset -1px -1px 0 rgba(0,0,0,.35),0 20px 40px -20px rgba(0,0,0,.9)}
 .wuTop{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted)}
 .wuT{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:var(--paper);font-weight:600;box-shadow:inset 0 0 0 2px #B76935;font-variant-numeric:tabular-nums}
 .scene .wuQ{font-family:var(--serif);font-size:15px;color:var(--paper);margin:6px 0 8px;transition:opacity .3s}
