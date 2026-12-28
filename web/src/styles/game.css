@@ -702,3 +702,21 @@ body.closedTest .loginFine{display:none}
   .series{font-size:15px}
 }
 
+
+/* ===================== MOCKUP (Dec 28, 2026): three ways to join the hero to the rest of the homepage. Not live. ===================== */
+/* the copper tint starts lower, so the page is exactly the hero's ending color where they meet */
+html[data-edge] .paper{background:radial-gradient(1000px 620px at 50% 420px,rgba(183,105,53,.07),transparent 70%) no-repeat,var(--bg)}
+html[data-edge] .paperIn{position:relative;z-index:3}   /* the shadow falls on the page, not on its words */
+/* A: shadow. The glass ends in a lit edge, like a thick pane, and casts a shadow on the page below */
+html[data-edge=a] .glass{z-index:2;box-shadow:0 1px 0 rgba(0,0,0,.9),0 26px 50px -6px rgba(0,0,0,.95),0 60px 110px 0 rgba(0,0,0,.6)}
+html[data-edge=a] .glass::after{content:"";position:absolute;left:0;right:0;bottom:0;height:10px;z-index:3;pointer-events:none;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.4) 80%,transparent 80%),linear-gradient(90deg,rgba(245,239,230,.14),rgba(224,154,98,.6) 50%,rgba(245,239,230,.14)) bottom/100% 1.5px no-repeat}
+/* B: curved. The glass is a pane with rounded bottom corners, like every other glass window on the site, plus the shadow */
+html[data-edge=b] .glass{z-index:2;border-radius:0 0 clamp(32px,4vw,56px) clamp(32px,4vw,56px);box-shadow:0 30px 60px -10px rgba(0,0,0,.95)}
+html[data-edge=b] .glass::after{content:"";position:absolute;inset:0;z-index:3;pointer-events:none;border-radius:inherit;
+  box-shadow:inset 0 -1.5px 0 rgba(245,239,230,.3),inset 0 -14px 22px -14px rgba(0,0,0,.8)}
+/* C: fade. The ribs melt into the page, so there is no edge at all */
+html[data-edge=c] .gShade{background:linear-gradient(180deg,#1215168c,#12151600 18%,#12151600 48%,#121516b3 74%,#121516 97%)}
+.edgePick{position:fixed;right:12px;top:50%;transform:translateY(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;padding:6px;border-radius:18px;background:#1b1f21f2;box-shadow:inset 0 0 0 1px rgba(242,232,220,.2),0 14px 30px -12px #000}
+.edgePick button{padding:10px 12px;min-height:44px;border-radius:13px;font:600 13px var(--sans);color:var(--muted)}
+.edgePick button[aria-pressed=true]{background:var(--copper-btn);color:#fff}
