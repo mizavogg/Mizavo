@@ -46,29 +46,30 @@ body[data-phase=gate] .logo{color:var(--ivory)}
 .glassSub a:hover{text-decoration-color:var(--ivory)}
 .btn.copper{background:#93552c;color:var(--ivory);font-size:16px;padding:16px 24px;box-shadow:0 1px #f2e8dc38 inset,0 -2px #0000002e inset,0 14px 28px -14px #b7693599}
 .btn.copper:hover{background:#864d28}
-.paper{background:#e8e2d6;color:#1e2326}
+/* below the hero: dark like every other page (build 103; it was cream #e8e2d6 before) */
+.paper{background:radial-gradient(1000px 620px at 50% 0,rgba(183,105,53,.09),transparent 70%) no-repeat,var(--bg);color:var(--paper)}
 .paperIn{max-width:1040px;margin:0 auto;padding:clamp(72px,10vw,128px) var(--edge) clamp(64px,8vw,104px)}
-.paper .eyebrow{color:#1e2326}
-.paper .display{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,84px);line-height:1;letter-spacing:-.035em;margin:28px 0 0;color:#1e2326}
-.paper .lede{font-size:19px;line-height:1.6;color:#4e5457;max-width:620px;margin-top:28px}
-.steps{list-style:none;margin-top:clamp(48px,7vw,80px);border-top:1px solid #B9B4AA}
-.steps li{padding:clamp(32px,4vw,44px) 0;border-bottom:1px solid #B9B4AA;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);column-gap:40px;row-gap:12px}
-.steps .num{font-size:14px;font-weight:500;letter-spacing:0;color:#8a4e27;grid-row:span 2}
-.steps h3{font-weight:500;font-size:clamp(26px,3vw,32px);letter-spacing:-.02em;line-height:1.15;color:#1e2326}
-.steps p{font-size:17px;line-height:1.65;color:#5a6063}
-.paper .launchHow{margin-top:36px;font-size:15px;color:#5a6063}
-.paper .guideLink{color:#1e2326;font-size:15px}
-.paper .closed{margin-top:28px;align-items:flex-start;background:#f3eee5;border:1px solid rgba(147,85,44,.35);box-shadow:none}
-.paper .closed p{color:#1e2326!important}
-.paper .closed .sticker{color:#8a4e27}
-.paper .err{color:#8f2f1d;background:#d9826e24;border-color:#8f2f1d59;max-width:620px}
+.paper .eyebrow{color:var(--muted)}
+.paper .display{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(46px,7vw,84px);line-height:1;letter-spacing:-.035em;margin:28px 0 0;color:var(--paper)}
+.paper .lede{font-size:19px;line-height:1.6;color:var(--muted);max-width:620px;margin-top:28px}
+.steps{list-style:none;margin-top:clamp(48px,7vw,80px);border-top:1px solid var(--rule2)}
+.steps li{padding:clamp(32px,4vw,44px) 0;border-bottom:1px solid var(--rule2);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);column-gap:40px;row-gap:12px}
+.steps .num{font-size:14px;font-weight:500;letter-spacing:0;color:var(--orange-hi);grid-row:span 2}
+.steps h3{font-weight:500;font-size:clamp(26px,3vw,32px);letter-spacing:-.02em;line-height:1.15;color:var(--paper)}
+.steps p{font-size:17px;line-height:1.65;color:var(--muted)}
+.paper .launchHow{margin-top:36px;font-size:15px;color:var(--muted)}
+.paper .guideLink{color:var(--paper);font-size:15px}
+.paper .closed{margin-top:28px;align-items:flex-start;box-shadow:none}
+.paper .closed .sticker{color:var(--orange-hi)}
+.paper .err{max-width:620px}
 /* coming soon (testing phase) */
 .soon{margin-top:clamp(64px,8vw,96px)}
-.paper .soonTitle{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.03em;margin-top:16px;color:#1e2326}
-.soonList{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:36px}
-.soonList li{background:#f3eee5;border:1px solid #d3ccbf;border-radius:16px;padding:24px}
-.soonList h3{font-weight:500;font-size:21px;letter-spacing:-.01em;color:#1e2326}
-.soonList p{font-size:15px;line-height:1.6;color:#5a6063;margin-top:10px}
+.paper .soonTitle{font-family:Newsreader,Georgia,serif;font-weight:500;font-size:clamp(34px,4.6vw,52px);line-height:1.05;letter-spacing:-.03em;margin-top:16px;color:var(--paper)}
+.soonList{list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.soonGlass{margin-top:36px}   /* the cards are frosted slabs in a window of ribbed glass, like the other pages */
+.soonList li{border-radius:20px;padding:24px}
+.soonList h3{font-weight:500;font-size:21px;letter-spacing:-.01em;color:var(--paper)}
+.soonList p{font-size:15px;line-height:1.6;color:#d6cfc4;margin-top:10px}
 .soonMini{margin-top:40px}
 .soonMini h3{font-family:var(--serif);font-weight:500;font-size:24px;letter-spacing:-.02em;padding-bottom:12px;border-bottom:1px solid var(--rule2)}
 .soonMini ul{list-style:none}
@@ -79,7 +80,7 @@ body[data-phase=gate] .logo{color:var(--ivory)}
   .soonMini li{flex-direction:column;gap:2px}
   .soonMini li span{text-align:left}
 }
-.launch .foot{margin-top:0;border-top:0;padding:40px var(--edge);background:var(--char)}   /* homepage: the footer is a full-width band */
+.launch .foot{margin-top:0;border-top:1px solid var(--rule);padding:40px var(--edge);background:var(--char)}   /* homepage: the footer is a full-width band */
 @media(prefers-reduced-motion:reduce){
   .glass{animation:none}
 }
@@ -380,6 +381,7 @@ body[data-phase=setup] #status{display:none}                 /* the chat pill on
 
 /* ===================== glass refinements (Nov 11, 2026) ===================== */
 /* ---- homepage: the example round and the daily panel sit in windows of moving ribbed glass ---- */
+.paper .ribbed{box-shadow:0 50px 90px -40px rgba(0,0,0,.85)}
 .homeRound{margin-top:clamp(44px,6vw,64px)}
 .homeRound .rIn{position:relative;z-index:1;margin:clamp(12px,2.5vw,24px);padding:26px clamp(16px,3.5vw,36px);border-radius:22px}
 .rTop{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;font-size:13px;color:var(--muted)}
@@ -404,15 +406,15 @@ body[data-phase=setup] #status{display:none}                 /* the chat pill on
 /* answer keys in each game row: raised glass keys */
 .steps .keys{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px;grid-column:2}
 .steps .key{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;font-size:20px;font-weight:600;
-  background:linear-gradient(180deg,#2a3034,#171b1d);box-shadow:inset 0 1px 0 rgba(245,239,230,.22),inset 0 -2px 0 rgba(0,0,0,.45),0 10px 18px -10px rgba(30,35,38,.8)}
+  background:linear-gradient(180deg,#2a3034,#171b1d);box-shadow:inset 0 1px 0 rgba(245,239,230,.3),inset 0 -2px 0 rgba(0,0,0,.45),0 10px 18px -10px rgba(0,0,0,.9)}
 .steps .key.b{color:#A9BCD0}.steps .key.o{color:#E09A62}.steps .key.s{color:#8FB39A}.steps .key.l{color:#A99BC9}
-.steps .sep{width:1px;height:32px;background:#B9B4AA;margin:0 4px}
+.steps .sep{width:1px;height:32px;background:var(--rule2);margin:0 4px}
 @media(max-width:720px){ .steps .keys{grid-column:1} }
 /* daily challenge panel */
 .homeDaily{margin-top:clamp(64px,8vw,88px)}
 .homeDaily .dIn{position:relative;z-index:1;margin:clamp(14px,3vw,28px);padding:clamp(28px,5vw,52px);border-radius:22px;display:flex;flex-wrap:wrap;gap:36px;align-items:center;justify-content:space-between}
 .homeDaily .dText{flex:1 1 400px;min-width:0}
-.homeDaily .eyebrow{color:var(--orange-hi)}
+.paper .homeDaily .eyebrow{color:var(--orange-hi)}
 .homeDaily h2{font-family:var(--serif);font-weight:500;font-size:clamp(34px,4.6vw,52px);line-height:1.04;letter-spacing:-.03em;margin:16px 0 12px;color:var(--paper)}
 .homeDaily .dText p:not(.eyebrow){font-size:17px;line-height:1.6;color:var(--muted);max-width:460px}
 .homeDaily .btn{margin-top:28px;padding:16px 24px;font-size:16px}
@@ -421,8 +423,6 @@ body[data-phase=setup] #status{display:none}                 /* the chat pill on
 .homeDaily .dots i.b{background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.6) 0 8%,#7F95AD 42%,#3d4a58 100%)}
 .homeDaily .dots i.o{background:radial-gradient(circle at 34% 30%,rgba(255,255,255,.6) 0 8%,#B76935 42%,#5b3218 100%)}
 @media(max-width:620px){ .homeDaily .dots{display:none} }
-/* coming soon: frosted cream tiles */
-.soonList li{border:0;background:linear-gradient(160deg,#f6f2ea,#ece6db);box-shadow:inset 1px 1px 0 rgba(255,255,255,.9),inset -1px -1px 0 rgba(160,150,135,.35),0 18px 30px -22px rgba(60,50,40,.45)}
 
 /* ---- settings + game + results: the 3D ribbed glass fills the background, dimmed toward the edges ---- */
 .pageGlass::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
@@ -702,24 +702,3 @@ body.closedTest .loginFine{display:none}
   .series{font-size:15px}
 }
 
-/* ===================== MOCKUP (Dec 28, 2026): the homepage without the cream. Not live; Aiden asked to see it. =====================
-   Same layout and words; only the colors change, plus glass for the Coming soon cards. */
-.paper{background:radial-gradient(1000px 620px at 50% 0,rgba(183,105,53,.09),transparent 70%) no-repeat,var(--bg);color:var(--paper)}
-.paper :is(.eyebrow,.launchHow){color:var(--muted)}
-.paper :is(.display,.soonTitle,.guideLink),.steps h3,.soonList h3{color:var(--paper)}
-.paper .lede,.steps p{color:var(--muted)}
-.paper .homeDaily .eyebrow,.steps .num{color:var(--orange-hi)}
-.steps,.steps li{border-color:var(--rule2)}
-.steps .sep{background:var(--rule2)}
-.steps .key{box-shadow:inset 0 1px 0 rgba(245,239,230,.3),inset 0 -2px 0 rgba(0,0,0,.45),0 10px 18px -10px rgba(0,0,0,.9)}
-.paper .ribbed{box-shadow:0 50px 90px -40px rgba(0,0,0,.85)}
-.paper .closed{background:var(--panel);border-color:var(--rule2)}
-.paper .closed p{color:var(--paper)!important}
-.paper .closed .sticker{color:var(--orange-hi)}
-.paper .err{color:#F0B3A4;background:rgba(217,130,110,.08);border-color:rgba(217,130,110,.5)}
-.soonGlass{margin-top:36px}
-.soonList{margin-top:0;gap:16px}
-.soonList li{border-radius:20px;background:linear-gradient(160deg,rgba(242,232,220,.085),rgba(242,232,220,.025) 45%,rgba(242,232,220,.04));
-  box-shadow:inset 1px 1px 0 rgba(245,239,230,.28),inset -1px -1px 0 rgba(0,0,0,.35),0 40px 80px -40px rgba(0,0,0,.9)}
-.soonList p{color:#d6cfc4}
-.launch .foot{border-top:1px solid var(--rule)}
