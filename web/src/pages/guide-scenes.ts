@@ -2,7 +2,6 @@
    A scene runs only while it's on screen and the tab is visible. With reduced motion it shows its finished state, still.
    The ball motion in the Play scene is the game's own (same as the homepage round): curved flights, gravity,
    collisions, balls shrinking as a bin fills, and the wrong pile popping into fragments. */
-import { ribbedGlass, warmLight } from '../lib/ribbed';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -261,8 +260,7 @@ function reportScene(box: HTMLElement): Scene {
 const SCENES: Record<string, (box: HTMLElement) => Scene> = { login: loginScene, settings: settingsScene, obs: obsScene, warmup: warmupScene, play: playScene, report: reportScene };
 
 export function initScenes(): void {
-  document.querySelectorAll<HTMLElement>('.scene').forEach((box, i) => {
-    ribbedGlass(box, box.querySelector('.rGlow')!, box.querySelector('.rEdges')!, 7 + i * 4, warmLight);
+  document.querySelectorAll<HTMLElement>('.scene').forEach((box) => {
     const make = SCENES[box.dataset.scene || '']; if (make) mount(box, make(box));
   });
 }

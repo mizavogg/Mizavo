@@ -40,7 +40,7 @@
   <nav class="siteNav" data-page="guide" aria-label="Mizavo"></nav>
 </header>
 </div>
-<div class="wrap">
+<div class="wrap site">
 <main class="lm">
 
   <section class="hero">
@@ -59,13 +59,12 @@
     <a href="#feedback">Feedback</a>
   </nav>
 
-  <section class="step row" id="login">
-    <div class="txt">
-      <h2><span class="n">1</span>Log in with Twitch</h2>
+  <section class="step row ribbed soft glassBox" id="login">
+    <div class="txt slab">
+      <h2><span class="nBall">1</span>Log in with Twitch</h2>
       <p>Open the <a href="/">game page</a> and press <b>Log in with Twitch</b>. Mizavo uses the login only to know which channel is yours, so your games and scores stay with it. When you log in, Twitch also asks you to allow Mizavo's chat bot (<b>mizavobot</b>) in your chat: it reads answers during games so scores can be trusted, and it never posts and can't change anything on your account.</p>
     </div>
-    <div class="ribbed scene" data-scene="login" role="img" aria-label="Animation: pressing Log in with Twitch, allowing mizavobot, then your channel shows as connected">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="login" role="img" aria-label="Animation: pressing Log in with Twitch, allowing mizavobot, then your channel shows as connected">
       <div class="sIn slab" aria-hidden="true">
         <div class="lBar"><span class="lLogo">Mizavo</span><span class="pill lPill"><span class="dot"></span>#yourchannel</span></div>
         <div class="lStage">
@@ -84,13 +83,12 @@
     </div>
   </section>
 
-  <section class="step row" id="settings">
-    <div class="txt">
-      <h2><span class="n">2</span>Pick your settings</h2>
+  <section class="step row ribbed soft glassBox" id="settings">
+    <div class="txt slab">
+      <h2><span class="nBall orange">2</span>Pick your settings</h2>
       <p>Choose the game, the difficulty, and how long the game runs. Turn off topics you don't want, and switch on <b>Webcam space</b> if your camera covers the game. The rest folds away under <b>Game rules</b> and <b>Stream extras</b>, and the defaults are fine for most streams. Every option is explained below.</p>
     </div>
-    <div class="ribbed scene" data-scene="settings" role="img" aria-label="Animation: the setup card flips through the game modes and difficulties, sets rounds and seconds, and switches the options on">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="settings" role="img" aria-label="Animation: the setup card flips through the game modes and difficulties, sets rounds and seconds, and switches the options on">
       <div class="sIn slab" aria-hidden="true">
         <div class="sRow"><span class="sLbl">Game</span><div class="seg" data-seg="mode"><i class="bub"></i><span class="on">Fact or Fake</span><span>Odd One Out</span><span>Mixed</span></div></div>
         <div class="sRow"><span class="sLbl">Difficulty</span><div class="seg" data-seg="diff"><i class="bub"></i><span>Easy</span><span>Intermediate</span><span>Hard</span><span class="on">Mix</span></div></div>
@@ -102,7 +100,7 @@
         <div class="sToggles"><span class="tg on" data-tg="blind"><i></i>Blind mode</span><span class="tg on" data-tg="final"><i></i>Double-points final</span><span class="tg" data-tg="streamer"><i></i>Webcam space</span></div>
       </div>
     </div>
-    <div class="more">
+    <div class="more slab">
     <dl class="defs">
       <dt>Mode</dt><dd><b>Fact or Fake</b>: one statement, is it true? <b>Odd One Out</b>: four things, which doesn't belong? <b>Mixed</b>: both, taking turns.</dd>
       <dt>Difficulty</dt><dd><b>Mix</b> (the default) blends easy, intermediate and hard questions, spread through the game. Tap <b>Easy</b>, <b>Intermediate</b> or <b>Hard</b> to play only that level, or tap two to play half of each, like Intermediate and Hard with no easy questions. If you've played most of a level, the game fills in from the nearest one and tells you.</dd>
@@ -119,9 +117,9 @@
     </div>
   </section>
 
-  <section class="step row" id="obs">
-    <div class="txt">
-      <h2><span class="n">3</span>Put it on stream (OBS)</h2>
+  <section class="step row ribbed soft glassBox" id="obs">
+    <div class="txt slab">
+      <h2><span class="nBall sage">3</span>Put it on stream (OBS)</h2>
     <ol class="list">
       <li>Open Mizavo in its own browser window (Chrome, Edge or Firefox) and log in there.</li>
       <li>Make the window at least <b>1280 × 720</b>. Full screen on a second monitor works best.</li>
@@ -131,8 +129,7 @@
     </ol>
     <p class="muted small">Why not a Browser Source? It needs the Twitch login, and OBS's built-in browser makes that awkward. A captured window keeps you logged in and lets you click and use keys normally.</p>
     </div>
-    <div class="ribbed scene" data-scene="obs" role="img" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the webcam space">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="obs" role="img" aria-label="Animation: the Mizavo browser window is captured into OBS, the tabs and address bar are cropped off, and the webcam and chat slide into the webcam space">
       <div class="sIn slab" aria-hidden="true">
         <div class="obs">
           <div class="obsBar"><span class="dots"><i></i><i></i><i></i></span>OBS · Scene: Mizavo</div>
@@ -150,8 +147,8 @@
     </div>
   </section>
 
-  <section class="step row" id="warmup">
-    <div class="txt">
+  <section class="step row ribbed soft glassBox" id="warmup">
+    <div class="txt slab">
       <h2>Chat warm-up (starting soon and be right back)</h2>
     <p>Put Mizavo on your <b>starting soon</b> or <b>be right back</b> screen, and chat plays by itself while you get ready or take a break. You set it up once.</p>
     <ol class="list">
@@ -161,8 +158,7 @@
       <li>Drag and resize the panel to fit your design. The page is see-through, so only the glass panel shows on top of your own art.</li>
     </ol>
     </div>
-    <div class="ribbed scene" data-scene="warmup" role="img" aria-label="Animation: a starting soon screen with the see-through warm-up panel on top, where chat answers drop in as balls by themselves">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="warmup" role="img" aria-label="Animation: a starting soon screen with the see-through warm-up panel on top, where chat answers drop in as balls by themselves">
       <div class="sIn slab" aria-hidden="true">
         <div class="ss">
           <p class="ssTitle">Starting soon</p>
@@ -174,19 +170,18 @@
         </div>
       </div>
     </div>
-    <div class="more">
+    <div class="more slab">
     <p>Rounds are 35 seconds, so stream delay doesn't matter. Chat types <code>1</code>–<code>4</code>, each viewer's first answer counts, and the answer shows for a few seconds before the next question. Points go on your chat's leaderboard. Warm-ups don't count as your games. Like your games, the balls show chatters' Twitch pictures. It's silent, so it won't talk over your music. After 3 rounds with no answers it pauses until someone types an answer.</p>
     <p class="muted small">Keep the link to yourself: anyone with it can run your warm-up. If it leaks, press <b>New links</b> and the old ones stop working.</p>
     </div>
   </section>
 
-  <section class="step row wide" id="play">
-    <div class="txt">
-      <h2><span class="n">4</span>Play</h2>
+  <section class="step row wide ribbed soft glassBox" id="play">
+    <div class="txt slab">
+      <h2><span class="nBall lilac">4</span>Play</h2>
       <p>Chat types its answer, and each answer drops into its bin as a ball. You pick with the keys, your pick stays secret, and at the reveal the wrong pile pops.</p>
     </div>
-    <div class="ribbed scene" data-scene="play" role="img" aria-label="Animation: chat messages turn into balls that drop into the Fact and Fake bins, the streamer presses 1 to lock in, and the wrong pile pops">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="play" role="img" aria-label="Animation: chat messages turn into balls that drop into the Fact and Fake bins, the streamer presses 1 to lock in, and the wrong pile pops">
       <div class="sIn slab pGrid" aria-hidden="true">
         <div class="pChat well"><p class="pChatHead">Twitch chat</p><div class="pFeed"></div></div>
         <div class="pMain">
@@ -201,7 +196,7 @@
         <canvas class="balls" aria-hidden="true"></canvas>
       </div>
     </div>
-    <div class="more">
+    <div class="more slab">
     <div class="cols">
       <div class="card">
         <h3>What chat types</h3>
@@ -224,13 +219,12 @@
     </div>
   </section>
 
-  <section class="step row" id="report">
-    <div class="txt">
-      <h2><span class="n">5</span>Report a bad question</h2>
+  <section class="step row ribbed soft glassBox" id="report">
+    <div class="txt slab">
+      <h2><span class="nBall">5</span>Report a bad question</h2>
     <p>Every question is fact-checked with a source, but mistakes happen. After a round, press <b>Report this question</b> under the explanation and pick what's wrong: a wrong answer, out of date, unclear, too local (not known worldwide), offensive, or a typo. Reports go straight to us, and bad questions are taken out of the game.</p>
     </div>
-    <div class="ribbed scene" data-scene="report" role="img" aria-label="Animation: pressing Report this question, picking a reason, and sending the report">
-      <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
+    <div class="scene" data-scene="report" role="img" aria-label="Animation: pressing Report this question, picking a reason, and sending the report">
       <div class="sIn slab" aria-hidden="true">
         <div class="rp">
           <p class="rpTag">Right. The answer was <b>Fact</b>.</p>
@@ -248,8 +242,8 @@
     </div>
   </section>
 
-  <section class="step row wide plain" id="help">
-    <div class="txt">
+  <section class="step row wide plain ribbed soft glassBox" id="help">
+    <div class="txt slab">
     <h2>Fixes</h2>
     <dl class="defs">
       <dt>No votes show up</dt><dd>Check the pill next to the logo shows your channel (like <b>#yourname</b>) with a green dot, and that the chat name in settings matches your channel. Votes must be a message on their own, like <code>2</code>.</dd>
@@ -260,8 +254,8 @@
     </div>
   </section>
 
-  <section class="step row wide plain" id="soon">
-    <div class="txt">
+  <section class="step row wide plain ribbed soft glassBox" id="soon">
+    <div class="txt slab">
     <h2>Coming soon</h2>
     <dl class="defs">
       <dt>Ball skins</dt><dd>Viewers spend the points they earn on their own ball style. Spending never lowers anyone's leaderboard spot.</dd>
@@ -271,16 +265,16 @@
     </div>
   </section>
 
-  <section class="step row wide plain" id="feedback">
-    <div class="txt">
+  <section class="step row wide plain ribbed soft glassBox" id="feedback">
+    <div class="txt slab">
     <h2>Tell us what you think</h2>
     <p>Bugs, confusing bits, questions your chat loved or hated: all of it helps. Drop it in the Mizavo Discord.</p>
     <p><a class="btn primary" id="feedbackLink" href="https://discord.gg/TEdQY7RTtS" target="_blank" rel="noopener noreferrer">Join the Mizavo Discord</a></p>
     </div>
   </section>
 
-  <section class="step row wide plain hidden" id="support">
-    <div class="txt">
+  <section class="step row wide plain hidden ribbed soft glassBox" id="support">
+    <div class="txt slab">
     <h2>Support Mizavo</h2>
     <p>Mizavo is free to play for streamers and viewers. If you'd like to help cover the servers, you can leave a tip on Ko-fi. It's completely optional and doesn't change anything in the game.</p>
     <p><a class="btn ghost supportLink" target="_blank" rel="noopener noreferrer">Support Mizavo on Ko-fi</a></p>
