@@ -53,7 +53,7 @@ export interface HistoryItem { round: Round; meRight: boolean; chatRight: boolea
 export const S = {
   phase: 'gate' as Phase,
   // settings for the next game
-  mode: 'ff' as Mode, rounds: 10, secs: 15, blind: true, demo: true, double: true,
+  mode: 'mix' as Mode, rounds: 10, secs: 15, blind: true, demo: true, double: true,
   difficulty: 'mix' as Difficulty,
   // the game in progress
   session: null as string | null,
