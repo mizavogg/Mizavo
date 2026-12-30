@@ -5,9 +5,10 @@
    If the closed test is switched back on, logged-in play needs an invite; guests can still play.
    Family logins (Nov 13; made on the admin page, log in at /family): play today's like everyone else, then
    unlimited practice games. Practice is never on a board, never repeats a question and never uses today's. */
-import { $, el, show } from '../lib/dom';
+import { $, el, show, store } from '../lib/dom';
 import { rpc, supabase, loginWithTwitch } from '../lib/supabase';
 import { plural } from '../lib/boards';
+import { enterPressesButton, isShortcut } from '../lib/keys';
 import { initNav, rememberLogin } from '../lib/nav';
 import { OPT_COLORS, KEYS, SPHERE, keyIndex } from '../game/state';
 import { SITE_HOST } from '../lib/site';
@@ -77,7 +78,7 @@ function friendly(e: unknown): string {
 }
 function untilReset(iso: string): string {
   const ms = Math.max(0, Date.parse(iso) - Date.now());
-  const h = Math.floor(ms / 3.6e6), m = Math.ceil((ms % 3.6e6) / 6e4);
+  const mins = Math.ceil(ms / 6e4), h = Math.floor(mins / 60), m = mins % 60;
   return h ? `${h}h ${m}m` : `${m}m`;
 }
 function btn(text: string, cls: string, onclick: () => void): HTMLButtonElement {
@@ -166,7 +167,7 @@ function doneScreen(s: State): void {
     ? [btn(open ? `Continue practice (round ${pState!.next_idx})` : 'Practice more', 'primary', () => beginPractice()), share, link('Leaderboards', 'ghost', '/today')]
     : [share, link('Leaderboards', 'ghost', '/today'), link('Play against your chat', 'ghost', '/')];
   intro("Today's challenge · done", s.correct >= 8 ? 'Sharp. Very sharp.' : s.correct >= 5 ? 'Nicely played.' : 'Tough one today.',
-    `Your score is saved to the solo board. The next challenge starts in ${untilReset(s.next_reset_at)} (midnight Eastern time).`
+    `Your score is saved. The next challenge starts in ${untilReset(s.next_reset_at)} (midnight Eastern time).`
       + (family ? ' Until then, practice as much as you like: practice rounds are always new questions and never go on the boards.' : ''),
     actions);
   showResult(s);
@@ -197,7 +198,7 @@ async function loggedIn(name: string): Promise<void> {
       return;
     }
     intro("Today's challenge", 'Ten questions. Same for everyone.',
-      'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question, one try a day. Your score goes on the solo board.',
+      'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question, one try a day. Your score is saved.',
       [btn('Start today\'s challenge', 'primary', () => begin())],
       `New challenge every day at midnight Eastern time (in ${untilReset(s.next_reset_at)}).`);
     glassStart();
@@ -241,6 +242,7 @@ async function beginPractice(): Promise<void> {
   if (busy) return; busy = true; err(null);
   try {
     const s = await api.practiceStart();
+    reopened = pState?.state === 'playing' || (s.next_idx || 1) > 1;
     pState = s; practice = true; guest = false;
     $('#edition').textContent = 'Practice · not on the boards'; show($('#edition'), true);
     setScore(s.correct, s.points); show($('#scoreboard'), true);
@@ -277,7 +279,7 @@ async function begin(): Promise<void> {
     const s = await api.start();
     if (s.state === 'done') return doneScreen(s);
     setScore(s.correct, s.points); show($('#scoreboard'), true);
-    idx = s.next_idx || 1;
+    idx = s.next_idx || 1; reopened = lastState?.state === 'playing' || idx > 1;
     await openGlass(s.correct);
     await loadRound();
   } catch (e) { err(friendly(e)); }
@@ -316,14 +318,26 @@ async function loadRound(): Promise<void> {
     b.dataset.sfx = 'off';   // plays the pick sound instead of the button tap
     b.onclick = () => choose(i); box.append(b);
   });
-  // timer: a fresh round gets the full 15 s; a round reopened after a reload keeps its original end time
+  // timer: the full 15 s from now; a round reopened after a reload keeps its original end time
   total = q.seconds * 1000;
-  const fresh = !q.shown_at || Math.abs(Date.parse(q.shown_at) - Date.now()) < 5000;
-  deadline = fresh ? Date.now() + total : Date.parse(q.ends_at!);
+  deadline = Date.now() + (reopened ? timeLeft(q) : total);
+  if (!reopened && q.shown_at) store.set(CLOCK, String(Date.parse(q.shown_at) - Date.now()));
+  reopened = false;
   const ask = q.type === 'ff' ? 'Fact or Fake: ' + (q.statement || '') : "Odd One Out: which one doesn't belong? " + opts.join(', ');
   say(`Round ${q.idx} of 10. ${/[.?!]$/.test(ask) ? ask : ask + '.'} You have ${Math.ceil((deadline - Date.now()) / 1000)} seconds.`);
   lastSec = -1; sfx.roundStart();
   clearInterval(timer); timer = window.setInterval(tick, 100); tick();
+}
+
+/* The server's times can't be compared with the player's clock directly: a clock 20 s fast ended the round at once
+   (build 112). So each new round notes how far apart the two clocks are, for use after a reload. */
+const CLOCK = 'mz_clock';
+let reopened = false;     // the next round may already have been opened before a reload
+function timeLeft(r: Q): number {
+  if (!r.ends_at) return total;
+  const off = Number(store.get(CLOCK) ?? 0) || 0;
+  const left = Date.parse(r.ends_at) - (Date.now() + off);
+  return left > 0 && left <= total ? left : total;   // impossible (the server only hands out open rounds): the clock is wrong, the server still judges
 }
 
 let lastSec = -1;
@@ -421,7 +435,10 @@ async function finish(): Promise<void> {
 $('#nextBtn').onclick = next;
 $('#logoutBtn').onclick = async () => { await supabase.auth.signOut(); if (family) location.href = '/family'; else location.reload(); };
 document.addEventListener('keydown', (e) => {
+  if (isShortcut(e) || document.querySelector('dialog[open]')) return;
   const k = e.key.toLowerCase();
+  if ((e.target as HTMLElement).tagName === 'INPUT' && k !== 'enter') return;   // the volume slider's arrow keys aren't answers
+  if (k === 'enter' && enterPressesButton(e)) return;
   if (phase === 'vote' && q) {
     const m = keyIndex(k), n = q.type === 'ff' ? 2 : (q.items || []).length;   // 1–4 or A–D, either scheme
     if (m >= 0 && m < n) choose(m);
@@ -439,11 +456,13 @@ initRemind();
     blob(0.3 + 0.15 * c(0.00018, 1), 0.65 + 0.15 * s(0.00022, 2), 0.22, 0.6, [[0, '#7a5a42'], [0.45, 'rgba(110,90,70,.5)'], [1, 'rgba(92,77,60,0)']]);
   });
 }
-let started = false;
+let started = false, startedAs = '';
 supabase.auth.onAuthStateChange((event, session) => {
   if (event !== 'INITIAL_SESSION' && event !== 'SIGNED_IN' && event !== 'SIGNED_OUT') return;
-  if (started && event === 'SIGNED_IN') return;      // token refreshes mid-game
-  started = true;
+  const id = session?.user.id ?? '';
+  // token refreshes mid-game, or the same login announced twice while the page opens
+  if (started && (event === 'SIGNED_IN' || (event === 'INITIAL_SESSION' && id === startedAs))) return;
+  started = true; startedAs = id;
   setTimeout(() => {
     if (!session) return loggedOut();
     const meta = session.user.user_metadata || {};

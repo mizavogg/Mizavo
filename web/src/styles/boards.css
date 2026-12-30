@@ -15,7 +15,6 @@
 .panel h2 span.sub,.panel .fine,.panel .board .r,.panel .board .nm small,.panel .board .s small,.panel .board li.empty{color:#d6cfc4;font-weight:500}
 .panel .board li:first-child .r{color:var(--yellow)}
 .panel .fine a{color:var(--yellow)}
-.panel .board .nm>*{max-width:100%}   /* a long name ends in … instead of running into the score */
 .cols .panel{margin-top:0}
 .cols:has(> .panel[hidden]){grid-template-columns:1fr}   /* one board hidden: the other takes the full width */
 .panel h2{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding-bottom:12px;border-bottom:1px solid var(--rule2);margin-bottom:4px}

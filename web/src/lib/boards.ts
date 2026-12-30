@@ -13,6 +13,10 @@ export type ChannelPage =
   | { status: 'private'; login: string }
   | { status: 'not_found' };
 
+/** "Top channels today" and "Top solo players" are hidden (Dec 10, 2026), so no page mentions them either. The settings
+    screen, guide and daily challenge texts that named them were reworded in build 112. */
+export const SHOW_HIDDEN_BOARDS: boolean = false;
+
 export const boards = {
   today: () => rpc<Today>('get_top_channels_today'),
   players: () => rpc<PlayerRow[]>('get_top_players'),

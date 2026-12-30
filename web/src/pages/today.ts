@@ -1,13 +1,11 @@
 /* Mizavo — leaderboards page: top players worldwide.
-   "Top channels today" and "Top solo players" are hidden for now (Dec 10, 2026); flip SHOW_HIDDEN_BOARDS
+   "Top channels today" and "Top solo players" are hidden for now (Dec 10, 2026); flip SHOW_HIDDEN_BOARDS in lib/boards.ts
    and remove the hidden attributes in today.html to bring them back.
    Public page: no login. Refreshes every minute while open. */
 import { $, el, show } from '../lib/dom';
 import { initNav } from '../lib/nav';
 import { glassPanels } from '../lib/ribbed';
-import { boards, channelUrl, emptyRow, plural, row, viewerRow } from '../lib/boards';
-
-const SHOW_HIDDEN_BOARDS = false;
+import { SHOW_HIDDEN_BOARDS, boards, channelUrl, emptyRow, plural, row, viewerRow } from '../lib/boards';
 
 function err(msg: string | null): void { const e = $('#err'); e.textContent = msg || ''; show(e, !!msg); }
 

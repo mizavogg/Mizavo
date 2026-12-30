@@ -2,7 +2,7 @@
    One call (get_my_community) that only ever returns the logged-in streamer's own channel.
    Test games don't count toward any of it. */
 import { $, el, show } from '../lib/dom';
-import { channelUrl, emptyRow, plural, recordLine, viewerRow, type GameRecord } from '../lib/boards';
+import { SHOW_HIDDEN_BOARDS, channelUrl, emptyRow, plural, recordLine, viewerRow, type GameRecord } from '../lib/boards';
 import { api, type Community } from './api';
 
 let mine: Community | null = null;
@@ -24,9 +24,10 @@ function fill(c: Community, ids: { box: string; count: string; record?: string; 
   show($(ids.box), true);
 }
 
-/** "#3 today" / "hidden" / "N more rounds to get on today's board" */
+/** "Hidden", or how this channel stands on today's board (only while that board is showing) */
 function todayLine(c: Community): string {
   if (c.hidden) return 'Your channel is hidden from the public pages.';
+  if (!SHOW_HIDDEN_BOARDS) return '';
   if (c.today_rank) return `Your chat is #${c.today_rank} on today's board.`;
   const left = 10 - c.today_rounds;
   return left > 0 ? `Play ${plural(left, 'more round')} today to get on today's board.` : '';

@@ -23,5 +23,5 @@ export function faceFor(login: string, id: string | null): HTMLImageElement | nu
   return img;
 }
 
-/** Start loading every face image early so the first vote doesn't draw a blank ball. */
+/** Start loading every face image as a game starts, so the first vote doesn't draw a blank ball. */
 export function preloadFaces(): void { for (const f of FACE_BALLS) faceFor(f.login, f.id ?? null); }

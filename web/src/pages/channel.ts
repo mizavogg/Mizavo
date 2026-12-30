@@ -3,7 +3,7 @@
 import { $, el, show } from '../lib/dom';
 import { initNav } from '../lib/nav';
 import { glassPanels } from '../lib/ribbed';
-import { boards, emptyRow, plural, recordLine, viewerRow } from '../lib/boards';
+import { SHOW_HIDDEN_BOARDS, boards, emptyRow, plural, recordLine, viewerRow } from '../lib/boards';
 
 function stat(value: string, label: string, hi = false): HTMLElement {
   const d = el('div', 'stat' + (hi ? ' hi' : '')); d.append(el('b', null, value), el('span', null, label)); return d;
@@ -38,7 +38,7 @@ async function main(): Promise<void> {
   lede.append('Watch at ', tw, '.');
 
   const r = p.record, st = $('#stats'); st.replaceChildren();
-  if (p.today_rank) st.append(stat('#' + p.today_rank, "Today's board", true));
+  if (SHOW_HIDDEN_BOARDS && p.today_rank) st.append(stat('#' + p.today_rank, "Today's board", true));
   st.append(stat(String(r.games), plural(r.games, 'game').replace(/^[\d,]+ /, '')),
             stat(`${r.wins}–${r.losses}`, 'Streamer vs chat'),
             stat(p.total_viewers.toLocaleString('en-US'), plural(p.total_viewers, 'viewer').replace(/^[\d,]+ /, '')));

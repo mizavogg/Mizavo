@@ -178,15 +178,16 @@ function settingsScene(box: HTMLElement): Scene {
   };
   const mins = (s: string) => { if (min.textContent !== s) { min.textContent = s; min.classList.add('bump'); setTimeout(() => min.classList.remove('bump'), 300); } };
   const tog = (n: string, on: boolean) => tgs.get(n)!.classList.toggle('on', on);
-  const base = () => { pick('mode', 0); pick('diff', 3); pick('rounds', 1); pick('secs', 1); mins('5'); tog('blind', true); tog('final', true); tog('streamer', false); };
+  /** The game's real defaults: Mixed, Mix, 5 rounds of 30 seconds. */
+  const base = () => { pick('mode', 2); pick('diff', 3); pick('rounds', 0); pick('secs', 3); mins('4'); tog('blind', true); tog('final', true); tog('streamer', false); };
   new ResizeObserver(() => { for (const [n, g] of segs) { const i = [...g.querySelectorAll('span')].findIndex((o) => o.classList.contains('on')); if (i >= 0) pick(n, i); } }).observe(box);
   return {
     play(at) {
       base();
-      at(900, () => pick('mode', 1)); at(1700, () => pick('mode', 2)); at(2500, () => pick('mode', 0));
+      at(900, () => pick('mode', 0)); at(1700, () => pick('mode', 1)); at(2500, () => pick('mode', 2));
       at(3300, () => pick('diff', 0)); at(4000, () => pick('diff', 2)); at(4700, () => pick('diff', 3));
-      at(5500, () => { pick('secs', 2); }); at(6300, () => { pick('secs', 3); });
-      at(7100, () => { pick('secs', 1); pick('rounds', 0); mins('3'); }); at(7900, () => { pick('rounds', 1); mins('5'); });
+      at(5500, () => { pick('secs', 2); mins('3'); }); at(6300, () => { pick('secs', 1); });
+      at(7100, () => { pick('secs', 3); pick('rounds', 1); mins('8'); }); at(7900, () => { pick('rounds', 0); mins('4'); });
       at(8700, () => tog('streamer', true)); at(9500, () => tog('blind', false)); at(10100, () => tog('blind', true));
       at(11000, () => tog('streamer', false));
       return 12000;

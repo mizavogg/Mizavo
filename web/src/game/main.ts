@@ -13,9 +13,10 @@ import { initStreamerMode } from './streamer-mode';
 import { openReport } from './report';
 import { initPublicSwitch } from './community';
 import { initWarmupLink } from './warmuplink';
+import { enterPressesButton, isShortcut } from '../lib/keys';
 import { initNav, rememberLogin } from '../lib/nav';
 import {
-  MODE_NAME, confirmBox, endUnfinished, goHome, next, pick, quitGame, resumeGame, revealNow,
+  MODE_NAME, cancelRun, confirmBox, endUnfinished, goHome, next, pick, quitGame, resumeGame, revealNow,
   setMode, setPhase, setupError, setTrust, show3, startGame, summary,
 } from './flow';
 import { setTopicPick } from './topics';
@@ -57,6 +58,7 @@ async function useInviteCode(): Promise<string | null> {
 /* ---------- logged out: preview + login ---------- */
 function enterGate(msg?: string, closedFor?: string, inviteProblem?: string | null): void {
   disconnectTwitch();
+  cancelRun();
   S.session = null;
   document.body.classList.toggle('closedTest', closedFor != null);
   show($('#closedBox'), closedFor != null);
@@ -222,10 +224,11 @@ $('#cv').addEventListener('click', (e) => {
 
 /* ---------- keys: number keys / arrows / A–D to pick, Enter to reveal or continue ---------- */
 document.addEventListener('keydown', (e) => {
-  if (document.querySelector('dialog[open]')) return;
+  if (document.querySelector('dialog[open]') || isShortcut(e)) return;
   const tag = (e.target as HTMLElement).tagName;
   if ((tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') && e.key !== 'Enter') return;
   const k = e.key.toLowerCase();
+  if (k === 'enter' && enterPressesButton(e)) return;
   if (S.phase === 'setup' && k === 'enter') { e.preventDefault(); startGame(); return; }
   if (S.phase === 'vote' && S.R) {
     const m = keyIndex(k);   // 1–4 or A–D in every mode, whichever scheme is shown
