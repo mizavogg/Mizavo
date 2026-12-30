@@ -3,6 +3,7 @@
    pops and the right pile bounces. The motion is the game's own (arena.ts): curved flights, gravity, collisions,
    ball size shrinking as a bin fills, 7 fragments per popped ball. Runs only while it's on screen; with reduced
    motion it shows one settled round. Also starts the ribbed glass behind the round card and the daily panel. */
+import { canvasDpr, ui } from '../lib/scale';
 import { glassBoxes, ribbedGlass } from '../lib/ribbed';
 
 type Orb = { x: number; y: number; vx: number; vy: number; r: number; bin: number; state: 'fly' | 'bin';
@@ -29,9 +30,9 @@ function startRound(): void {
   const later = (fn: () => void, ms: number) => { timers.push(window.setTimeout(fn, ms)); };
 
   function measure(): void {
-    const cr = card!.getBoundingClientRect(); W = cr.width; H = cr.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cr = card!.getBoundingClientRect(); const u = ui(); W = cr.width / u; H = cr.height / u; dpr = canvasDpr();
     cv!.width = Math.round(W * dpr); cv!.height = Math.round(H * dpr);
-    bins = piles.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }; });
+    bins = piles.map((p) => { const r = p.getBoundingClientRect(); return { x: (r.left - cr.left) / u, y: (r.top - cr.top) / u, w: r.width / u, h: r.height / u }; });
   }
   function spawn(bin: number): void {
     const b = bins[bin], to = { x: rnd(b.x + 14, b.x + b.w - 14), y: b.y + 6 }, from = { x: W / 2 + rnd(-30, 30), y: -12 };
