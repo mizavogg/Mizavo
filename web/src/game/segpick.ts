@@ -3,6 +3,7 @@
    The original <select> stays in the page, hidden, and is still what the game reads and saves,
    so nothing else changes. This file draws a row of buttons from the select's options and keeps the two in step.
    Tapping slides a raised pill to the new number (the tap sound plays for every button; Android also buzzes). */
+import { ui } from '../lib/scale';
 import { buzz } from '../lib/sound';
 
 const segs: Array<() => void> = [];
@@ -35,7 +36,7 @@ function build(select: HTMLSelectElement, unit: string, mount?: HTMLElement): vo
     const i = Math.max(0, opts.findIndex((o) => o.value === select.value));
     // the pill takes the picked button's own size and place, so it fits words of any length (Dec 10, 2026)
     const b = btns[i];
-    if (b.offsetWidth) { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft - 4}px)`; }
+    if (b.offsetWidth) { thumb.style.width = b.offsetWidth + 'px'; thumb.style.transform = `translateX(${b.offsetLeft - 4 * ui()}px)`; }
     else thumb.style.transform = `translateX(${i * 100}%)`;   // not laid out yet: the CSS default width is right for equal buttons
     btns.forEach((b, j) => { b.classList.toggle('on', j === i); b.setAttribute('aria-checked', String(j === i)); b.tabIndex = j === i ? 0 : -1; });
   };

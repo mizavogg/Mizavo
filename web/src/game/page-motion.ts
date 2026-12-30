@@ -3,6 +3,7 @@
    without the MIZAVO cut-out, and dimmer (decided Nov 7) so the settings stay easy to read.
    It only moves on the settings and results screens: during a round it stops, so the stream stays calm.
    With "reduce motion" turned on it draws one still frame. */
+import { canvasDpr, ui } from '../lib/scale';
 
 const BLEED = 20;          // light is drawn past each edge so the ribs never show a gap
 const LIGHT_SCALE = 0.5;   // same detail as the login glass (build 83: was 0.4, looked fuzzier)
@@ -65,8 +66,8 @@ function paintGlow(): void {
 }
 
 function measure(): void {
-  W = window.innerWidth; H = window.innerHeight;
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth / ui(); H = window.innerHeight / ui();
+  dpr = canvasDpr();
   const lw = W + BLEED * 2, lh = H + BLEED * 2;
   light.width = Math.round(lw * LIGHT_SCALE); light.height = Math.round(lh * LIGHT_SCALE);
   glowCv.width = light.width; glowCv.height = light.height;

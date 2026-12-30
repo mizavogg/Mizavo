@@ -9,6 +9,7 @@
             bottom wall, a bright upper-left edge, and a soft shadow the glass casts around them
    (3D glass chosen Nov 11, 2026.)
    The animation pauses when the screen is hidden, off-screen, or the viewer prefers reduced motion. */
+import { canvasDpr, ui } from '../lib/scale';
 import { $ } from '../lib/dom';
 
 const BG_TOP = '#1d2021', BG_MID = '#151819', BG_BOT = '#101213';
@@ -163,9 +164,9 @@ function frame(t: number): void {
 /** Size every canvas to the screen, lay out the ribs, and fit the word. */
 function measure(): void {
   const box = $('#glass');
-  W = box.clientWidth; H = box.clientHeight;
+  W = box.clientWidth / ui(); H = box.clientHeight / ui();
   if (!W || !H) return;
-  dpr = Math.min(2, window.devicePixelRatio || 1);
+  dpr = canvasDpr();
   const lw = W + BLEED * 2, lh = H + BLEED * 2;
   light.width = Math.round(lw * LIGHT_SCALE); light.height = Math.round(lh * LIGHT_SCALE);
   lightCut = lightCut || document.createElement('canvas');

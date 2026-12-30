@@ -2,6 +2,7 @@
    A scene runs only while it's on screen and the tab is visible. With reduced motion it shows its finished state, still.
    The ball motion in the Play scene is the game's own (same as the homepage round): curved flights, gravity,
    collisions, balls shrinking as a bin fills, and the wrong pile popping into fragments. */
+import { canvasDpr, ui } from '../lib/scale';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -37,7 +38,7 @@ function loginScene(box: HTMLElement): Scene {
   return {
     play(at) {
       set(''); cur.classList.remove('on'); cur.style.transition = 'none';
-      const r = inner.getBoundingClientRect(); cur.style.transform = `translate(${r.width - 40}px,${r.height - 30}px)`;
+      const r = inner.getBoundingClientRect(); cur.style.transform = `translate(${r.width - 40 * ui()}px,${r.height - 30 * ui()}px)`;
       at(300, () => { cur.style.transition = ''; cur.classList.add('on'); aim(cur, inner, btn); });
       tap(btn, at, 1200);
       at(1500, () => set('sheet'));
@@ -68,9 +69,9 @@ function playScene(box: HTMLElement): Scene {
   let W = 0, H = 0, dpr = 1, bins: { x: number; y: number; w: number; h: number }[] = [], orbs: Orb[] = [], parts: Part[] = [], counts = [0, 0], raf = 0;
 
   function measure(): void {
-    const cr = inner.getBoundingClientRect(); W = cr.width; H = cr.height; dpr = Math.min(2, window.devicePixelRatio || 1);
+    const cr = inner.getBoundingClientRect(); const u = ui(); W = cr.width / u; H = cr.height / u; dpr = canvasDpr();
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-    bins = piles.map((p) => { const r = p.getBoundingClientRect(); return { x: r.left - cr.left, y: r.top - cr.top, w: r.width, h: r.height }; });
+    bins = piles.map((p) => { const r = p.getBoundingClientRect(); return { x: (r.left - cr.left) / u, y: (r.top - cr.top) / u, w: r.width / u, h: r.height / u }; });
   }
   function say(bin: number, fly: boolean): void {
     const m = document.createElement('p'); m.className = 'pMsg';
@@ -79,7 +80,7 @@ function playScene(box: HTMLElement): Scene {
     while (feed.children.length > 1 && feed.scrollHeight > feed.clientHeight + 2) feed.firstElementChild!.remove();
     if (!fly) return;
     const ir = inner.getBoundingClientRect(), mr = m.getBoundingClientRect(), b = bins[bin];
-    const from = { x: mr.left - ir.left + Math.min(mr.width, 120), y: mr.top - ir.top + mr.height / 2 }, to = { x: rnd(b.x + 12, b.x + b.w - 12), y: b.y + 4 };
+    const u = ui(), from = { x: (mr.left - ir.left) / u + Math.min(mr.width / u, 120), y: (mr.top - ir.top + mr.height / 2) / u }, to = { x: rnd(b.x + 12, b.x + b.w - 12), y: b.y + 4 };
     orbs.push({ x: from.x, y: from.y, vx: 0, vy: 0, r: 7, bin, fly: true, from, to,
       ctrl: { x: (from.x + to.x) / 2, y: Math.min(from.y, to.y) - rnd(50, 110) }, t0: performance.now(), dur: rnd(500, 750) });
   }
@@ -242,7 +243,7 @@ function reportScene(box: HTMLElement): Scene {
   return {
     play(at) {
       set(''); opt.classList.remove('sel'); cur.classList.remove('on'); cur.style.transition = 'none';
-      const r = inner.getBoundingClientRect(); cur.style.transform = `translate(${r.width - 40}px,${r.height - 30}px)`;
+      const r = inner.getBoundingClientRect(); cur.style.transform = `translate(${r.width - 40 * ui()}px,${r.height - 30 * ui()}px)`;
       at(300, () => { cur.style.transition = ''; cur.classList.add('on'); aim(cur, inner, link); });
       tap(link, at, 1200);
       at(1450, () => set('dlg'));

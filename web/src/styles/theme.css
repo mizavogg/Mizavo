@@ -308,3 +308,10 @@ h1 .skel.skTitle{height:.85em;width:min(420px,70%);border-radius:14px;margin-top
 /* the page's main content, marked for screen readers (they can jump straight to it).
    display:contents means it adds no box, so the layout is exactly the same (build 96) */
 main.lm{display:contents}
+
+/* small icons carry their size as an attribute; repeat it here so they grow with the page on big monitors (build 108) */
+:where(svg[width="14"]){width:14px;height:14px}
+:where(svg[width="15"]){width:15px;height:15px}
+:where(svg[width="16"]){width:16px;height:16px}
+:where(svg[width="18"]){width:18px;height:18px}
+:where(svg[width="22"]){width:22px;height:22px}

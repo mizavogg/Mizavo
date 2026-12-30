@@ -1,4 +1,5 @@
 /* Mizavo — the arena: vote dots, bins, physics and all canvas drawing. */
+import { canvasDpr, ui } from '../lib/scale';
 import { $, clamp, rnd } from '../lib/dom';
 import { S, KEYS, WHITE, hexA, shade, type Orb, type Vote } from './state';
 import { faceFor, preloadFaces } from './faces';
@@ -95,14 +96,15 @@ export function setFitHeight(fn: (() => number) | null, share = 0.38): void { fi
 
 /** Size the canvas to the page and work out where the bins go. */
 export function layout(): void {
-  const w = $('#arena').clientWidth;
+  const u = ui();   // everything below is in design pixels; the canvas is drawn u times bigger
+  const w = $('#arena').clientWidth / u;
   const n = S.R ? S.R.opts.length : 2;
   cards = w < 560;
   document.body.classList.toggle('cards', cards);
-  const h = fitHeight ? Math.max(140, Math.round(fitHeight())) : cards ? clamp(Math.round(window.innerHeight * (n === 4 ? 0.5 : 0.42)), n === 4 ? 290 : 250, 430) : clamp(Math.round(window.innerHeight * 0.46), 260, 460);
-  DPR = Math.min(2, window.devicePixelRatio || 1);
+  const h = fitHeight ? Math.max(140, Math.round(fitHeight())) : cards ? clamp(Math.round(window.innerHeight / u * (n === 4 ? 0.5 : 0.42)), n === 4 ? 290 : 250, 430) : clamp(Math.round(window.innerHeight / u * 0.46), 260, 460);
+  DPR = canvasDpr();
   W = w; H = h;
-  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h + 'px';
+  cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.height = h * u + 'px';
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   if (cards) {
     // cards under a shorter pool: 2 per row (2 × 2 for Odd One Out, one row for Fact or Fake)
@@ -112,13 +114,13 @@ export function layout(): void {
     pool = { x: W * 0.06, y: 6, w: W * 0.88, h: top - 18 };
     return;
   }
-  const gap = window.innerWidth < 820 ? 14 : 24;
+  const gap = window.innerWidth / u < 820 ? 14 : 24;
   const bw = (W - gap * (n - 1)) / n, top = Math.round(H * poolShare);
   bins = Array.from({ length: n }, (_, i) => ({ x: i * (bw + gap), y: top, w: bw, h: H - top - 4 }));
   pool = { x: W * 0.12, y: 10, w: W * 0.76, h: top - 30 };
 }
 
-/** Which bin is at this point on the canvas (for tapping a bin to pick)? -1 if none. */
+/** Which bin is at this point on the canvas, in design pixels (for tapping a bin to pick)? -1 if none. */
 export function binAt(x: number, y: number): number {
   return bins.findIndex((b) => x >= b.x && x <= b.x + b.w && (!cards || (y >= b.y && y <= b.y + b.h)));
 }

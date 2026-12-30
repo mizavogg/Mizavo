@@ -1,4 +1,5 @@
 /* Mizavo — the game page: login, settings, buttons and keys. Everything starts here. */
+import { ui } from '../lib/scale';
 import { $, show, store } from '../lib/dom';
 import { supabase, loginWithTwitch } from '../lib/supabase';
 import { S, keyIndex, type Mode } from './state';
@@ -215,7 +216,7 @@ $('#copyBtn').onclick = async () => {
 $('#cv').addEventListener('click', (e) => {
   if (S.phase !== 'vote' || !S.R) return;
   const r = $('#cv').getBoundingClientRect(), me = e as MouseEvent;
-  const i = binAt(me.clientX - r.left, me.clientY - r.top);   // works for a row of bins and for phone cards
+  const i = binAt((me.clientX - r.left) / ui(), (me.clientY - r.top) / ui());   // works for a row of bins and for phone cards
   if (i >= 0 && i < S.R.opts.length) pick(i);
 });
 

@@ -16,6 +16,22 @@ function gameVersion(): string {
 
 /** Page transition: put src/lib/pagefx-head.js (with the logo built in) into the <head> of every page,
     so the animation starts on the first frame instead of waiting for the page's code to download. */
+const NO_SCALE = /(admin|warmup)\.html$/;   // admin stays as it is; the warm-up panel is sized by the streamer in OBS
+
+/** Sizes follow the monitor (build 108): every px size in the CSS becomes rem, and 1rem is 16px times --u
+    (src/lib/scale-head.js). The CSS files stay in px. Hairlines (1px or less) stay thin, and screen-width rules
+    (@media) stay in real px. */
+const pxToRem = {
+  postcssPlugin: 'mizavo-px-to-rem',
+  Declaration(d: { value: string }) { const v = toRem(d.value); if (v !== d.value) d.value = v; },
+  AtRule: { container(a: { params: string }) { const v = toRem(a.params); if (v !== a.params) a.params = v; } },
+};
+function toRem(v: string): string {
+  if (!v.includes('px')) return v;
+  return v.replace(/url\((?:"[^"]*"|'[^']*'|[^)]*)\)|(?<![\w.#-])(-?(?:\d+\.?\d*|\.\d+))px\b/g,
+    (all: string, n?: string) => n === undefined || Math.abs(+n) <= 1 ? all : +(+n / 16).toFixed(5) + 'rem');
+}
+
 function pageTransition(): Plugin {
   const css =
     // the moment the cover starts opening: new compositing layers for the frosted panels, so Safari redraws their backdrop
@@ -38,7 +54,8 @@ function pageTransition(): Plugin {
     '.fxLogo{position:absolute;left:50%;top:50%;width:min(110px,26vw);height:min(110px,26vw);margin:calc(min(110px,26vw)/-2) 0 0 calc(min(110px,26vw)/-2);opacity:0;will-change:transform,opacity;filter:drop-shadow(0 14px 30px rgba(0,0,0,.6))}';
   return {
     name: 'mizavo-page-transition',
-    transformIndexHtml() {
+    transformIndexHtml(_html, page) {
+      const scale = NO_SCALE.test(page.path) ? [] : [{ tag: 'script', children: readFileSync('src/lib/scale-head.js', 'utf8'), injectTo: 'head' as const }];
       const fonts = readFileSync('src/lib/fonts.css', 'utf8').trim();
       const logo = 'data:image/webp;base64,' + readFileSync('src/lib/pagefx-logo.webp').toString('base64');
       const js = readFileSync('src/lib/pagefx-head.js', 'utf8').replace('__FX_LOGO__', logo);
@@ -47,6 +64,9 @@ function pageTransition(): Plugin {
         // The two files every page uses are fetched straight away; the others only load for letters outside basic Latin.
         { tag: 'link', attrs: { rel: 'preload', href: '/fonts/dmsans-latin-v17.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
         { tag: 'link', attrs: { rel: 'preload', href: '/fonts/newsreader-latin-v26.woff2', as: 'font', type: 'font/woff2', crossorigin: '' }, injectTo: 'head' },
+        // 1rem = 16px times the size for this monitor; before anything draws, so nothing jumps
+        { tag: 'style', children: 'html{font-size:calc(16px*var(--u,1))}', injectTo: 'head' },
+        ...scale,
         { tag: 'style', children: fonts, injectTo: 'head' },
         { tag: 'style', children: css, injectTo: 'head' },
         { tag: 'script', children: js, injectTo: 'head' },
@@ -57,6 +77,7 @@ function pageTransition(): Plugin {
 
 export default defineConfig({
   plugins: [pageTransition()],
+  css: { postcss: { plugins: [pxToRem] } },
   define: { __GAME_VERSION__: JSON.stringify(gameVersion()) },
   build: {
     rollupOptions: {

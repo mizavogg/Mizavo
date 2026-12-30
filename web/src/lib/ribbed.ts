@@ -2,6 +2,7 @@
    Used behind the homepage round card, the daily challenge panel, the settings screen and the game screen.
    Two canvases inside `box`: glow (the light seen through lens-shaped ribs) and edges (each rib's rounded shading).
    It pauses when off screen, when the tab is hidden, or (one still frame) when the viewer prefers reduced motion. */
+import { canvasDpr, ui } from './scale';
 
 export type Painter = (blob: Blob, w: number, h: number, sin: Wave, cos: Wave) => void;
 type Wave = (f: number, p?: number) => number;
@@ -57,8 +58,8 @@ export function ribbedGlass(box: HTMLElement, glowCv: HTMLCanvasElement, edgesCv
     }
   }
   function measure(): boolean {
-    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return false;
-    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = box.clientWidth / ui(); H = box.clientHeight / ui(); if (!W || !H) return false;
+    dpr = canvasDpr();
     const lw = W + BLEED * 2, lh = H + BLEED * 2;
     light.width = Math.round(lw * LIGHT_SCALE); light.height = Math.round(lh * LIGHT_SCALE);
     glowCv.width = light.width; glowCv.height = light.height;

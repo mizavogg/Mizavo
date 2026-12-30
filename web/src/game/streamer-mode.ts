@@ -1,5 +1,6 @@
 /* Mizavo — webcam space (called streamer mode until Dec 23, 2026): adjustable clear space on the right for a webcam and chat overlay.
    The space is a % of the window, so it looks the same in a browser tab and in an OBS browser source. */
+import { ui } from '../lib/scale';
 import { $, clamp, show, store } from '../lib/dom';
 import { S } from './state';
 import { layout } from './arena';
@@ -8,7 +9,7 @@ import { fitStatement } from './fit';
 const ZONE_MIN = 12, ZONE_MAX = 45, GAME_MIN_PX = 720;
 const ZONE = { on: store.get('mz_stream') === '1', pct: clamp(+(store.get('mz_zone') || 25) || 25, ZONE_MIN, ZONE_MAX) };
 
-const zoneMax = () => Math.min(ZONE_MAX, Math.floor((1 - GAME_MIN_PX / window.innerWidth) * 100));
+const zoneMax = () => Math.min(ZONE_MAX, Math.floor((1 - GAME_MIN_PX * ui() / window.innerWidth) * 100));
 
 function applyZone(): void {
   const max = zoneMax(), fits = max >= ZONE_MIN;
