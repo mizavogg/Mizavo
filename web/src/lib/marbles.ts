@@ -4,7 +4,7 @@ import { canvasDpr, ui } from './scale';
 import { rnd } from './dom';
 import { shade } from '../game/state';
 
-export interface Marble { x: number; y: number; px: number; py: number; r: number; color: string; popAt?: number; popped?: boolean }
+export interface Marble { x: number; y: number; px: number; py: number; r: number; color: string; popAt?: number; popped?: boolean; age: number }
 interface Bit { x: number; y: number; vx: number; vy: number; life: number; color: string; r: number }
 
 const STEP = 1000 / 60, PAD = 5;
@@ -35,7 +35,7 @@ export class Marbles {
   /** Sized so that ten balls nearly fill the glass. */
   radius(): number { return Math.max(9, Math.min(36, Math.sqrt(this.W * this.H * 0.5 / (10 * Math.PI)))); }
   add(x: number, y: number, color: string, vx = 0, vy = 0): Marble {
-    const b: Marble = { x, y, px: x - vx, py: y - vy, r: this.radius(), color };
+    const b: Marble = { x, y, px: x - vx, py: y - vy, r: this.radius(), color, age: 0 };
     this.balls.push(b); this.wake(); return b;
   }
   /** Give a ball a speed (pixels per step). */
@@ -68,6 +68,11 @@ export class Marbles {
         b.x = Math.max(PAD + b.r, Math.min(W - PAD - b.r, b.x));
         if (!this.open && b.y > H - PAD - b.r) b.y = H - PAD - b.r;
       }
+    }
+    // a new ball that lands exactly on top of another tips over instead of balancing there like a tower
+    for (const b of balls) if (b.age++ < 240) for (const a of balls) {
+      const dx = b.x - a.x, dy = a.y - b.y;
+      if (a !== b && dy > 0 && Math.abs(dx) < b.r * 0.6 && Math.hypot(dx, dy) < a.r + b.r + 1) b.x += (b.x > W / 2 ? -1 : 1) * (Math.abs(dx) < 1 || (dx > 0) === (b.x < W / 2) ? 0.25 : -0.25);
     }
     let fastest = 0;
     balls.forEach((b, i) => {
