@@ -11,7 +11,8 @@ import { plural } from '../lib/boards';
 import { initNav, rememberLogin } from '../lib/nav';
 import { OPT_COLORS, KEYS, SPHERE, keyIndex } from '../game/state';
 import { SITE_HOST } from '../lib/site';
-import { shareText } from '../lib/share';
+import { sharePicture, shareText } from '../lib/share';
+import { resultPicture } from '../lib/share-picture';
 import { showStanding } from '../lib/standing';
 import { initSound, sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
@@ -119,10 +120,14 @@ function shareMessage(date: string, results: boolean[], correct: number, points:
   return [`Mizavo Daily · ${dayLabel(date)}`, `${grid}  ${correct}/10`,
     `${points.toLocaleString('en-US')} pts · best streak ${best}`, `${SITE_HOST}/solo`].join('\n');
 }
-function shareBtn(text: string, cls = 'primary'): HTMLButtonElement {
-  const label = 'Share result';
+/** "Share result": the squares above plus a picture of the player's glass (build 110). The picture is made as soon as
+ *  the results show, because phones only open the share menu straight from the tap. If it can't be made, text only. */
+function shareBtn(date: string, results: boolean[], correct: number, points: number, best: number, cls = 'primary'): HTMLButtonElement {
+  const label = 'Share result', text = shareMessage(date, results, correct, points, best);
+  let picture: File | null = null;
+  resultPicture({ day: dayLabel(date), correct, points, best, colors: ballsFor(correct) }).then((f) => (picture = f), () => { /* text only */ });
   const b = btn(label, cls, async () => {
-    const r = await shareText(text);
+    const r = picture ? await sharePicture(picture, text, `Your result: ${correct} out of 10`) : await shareText(text);
     if (r === 'copied') b.textContent = 'Copied. Paste it anywhere';
     else if (r === 'failed') { window.prompt('Copy your result:', text); return; }
     else return;
@@ -155,7 +160,7 @@ function showResult(s: State): void {
 function doneScreen(s: State): void {
   lastState = s; practice = false; show($('#edition'), false);
   show($('#scoreboard'), false);
-  const share = shareBtn(shareMessage(s.date, s.results || [], s.correct, s.points, s.best_streak), family ? 'ghost' : 'primary');
+  const share = shareBtn(s.date, s.results || [], s.correct, s.points, s.best_streak, family ? 'ghost' : 'primary');
   const open = family && pState?.state === 'playing';
   const actions = family
     ? [btn(open ? `Continue practice (round ${pState!.next_idx})` : 'Practice more', 'primary', () => beginPractice()), share, link('Leaderboards', 'ghost', '/today')]
@@ -398,7 +403,7 @@ async function finish(): Promise<void> {
     intro("Today's challenge · done", `${gScore} out of 10.`,
       "You played as a guest, so this score isn't saved. Log in with Twitch to save your scores.",
       [btn('Log in with Twitch', 'primary', async () => { try { await loginWithTwitch(); } catch (e) { err((e as Error).message); } }),
-       shareBtn(shareMessage(gDate, gResults, gScore, gPts, gBest), 'ghost'),
+       shareBtn(gDate, gResults, gScore, gPts, gBest, 'ghost'),
        link('Leaderboards', 'ghost', '/today')]);
     const r = $('#result'); r.replaceChildren(stat(`${gScore}/10`, 'Right'), stat(gPts.toLocaleString('en-US'), 'Points', true), stat(String(gBest), 'Best streak'));
     show(r, true);

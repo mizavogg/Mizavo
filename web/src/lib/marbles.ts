@@ -52,6 +52,13 @@ export class Marbles {
   clear(): void { this.balls = []; this.bits = []; this.open = false; this.g.clearRect(0, 0, this.W, this.H); }
   /** Jump straight to where everything ends up (reduced motion). */
   settle(): void { for (let i = 0; i < 400; i++) this.step(0); this.wake(); }
+  /** Where the balls end up in a w × h box, without showing anything (the share picture). Radius r. */
+  static pile(colors: string[], w: number, h: number, r: number): Marble[] {
+    const m = new Marbles(document.createElement('canvas')); m.W = w; m.H = h;
+    m.balls = colors.map((color, i) => { const x = w * rnd(0.15, 0.85), y = h * 0.55 - i * r * 1.5; return { x, y, px: x, py: y, r, color, age: 0 }; });
+    for (let i = 0; i < 1000; i++) m.step(0);
+    return m.balls;
+  }
   wake(): void { this.calm = 0; if (!this.raf) { this.last = performance.now(); this.left = 0; this.raf = requestAnimationFrame(this.frame); } }
 
   private step(now: number): number {
