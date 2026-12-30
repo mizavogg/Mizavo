@@ -17,6 +17,7 @@ import { initSound, sfx, buzz } from '../lib/sound';
 import { countTo } from '../lib/countup';
 import { ribbedGlass } from '../lib/ribbed';
 import { initRemind } from '../lib/remind';
+import { glass, mixed } from './solo-glass';
 
 type RoundType = 'ff' | 'ooo';
 interface Q { date?: string; idx: number; rounds: number; type: RoundType; category: string; statement?: string; items?: string[]; seconds: number; shown_at?: string; ends_at?: string }
@@ -53,6 +54,8 @@ let lastState: State | null = null;
 let family = false;       // logged in with a family login (not Twitch)
 let practice = false;     // playing a practice game right now
 let pState: PState | null = null;
+let kept: string[] = [];  // colors of the balls in the glass: one per right answer
+const REVEAL_MS = 820;    // the picked ball flies into the glass before the answer shows (skipped with reduced motion)
 
 /* ---------- helpers ---------- */
 function err(msg: string | null): void { const e = $('#err'); e.textContent = msg || ''; show(e, !!msg); }
@@ -91,11 +94,17 @@ function setScore(score: number, pts: number, animate = false): void {
   const a = $('#sScore'), b = $('#sPts');
   a.textContent = String(score); a.dataset.n = String(score); b.textContent = pts.toLocaleString('en-US'); b.dataset.n = String(pts);
 }
-/** End of a game just played: a closing chime, and the Points total rolls up from 0. */
-function celebrate(correct: number): void {
-  sfx.finale(correct >= 8 ? 'good' : correct >= 5 ? 'even' : 'low');
-  const pts = document.querySelector<HTMLElement>('#result .stat.hi b');
-  if (pts) { const to = +(pts.textContent || '0').replace(/\D/g, '') || 0; pts.textContent = '0'; setTimeout(() => countTo(pts, to, { from: 0, ms: 1000 }), 450); }
+/** The balls for `n` right answers: the ones just earned, or a mix of colors if the page was reloaded in between. */
+const ballsFor = (n: number): string[] => (kept.length === n ? kept.slice() : mixed(n));
+/** End of a game just played: the balls drop into the glass and count the score, then a closing chime
+ *  and the Points total rolls up from 0. */
+function celebrate(correct: number, title = false): void {
+  const right = document.querySelector<HTMLElement>('#result .stat b'), pts = document.querySelector<HTMLElement>('#result .stat.hi b');
+  const to = +(pts?.textContent || '0').replace(/\D/g, '') || 0; if (pts) pts.textContent = '0';
+  glass.place('intro', true);
+  glass.countIn(ballsFor(correct),
+    (n) => { if (right) right.textContent = `${n}/10`; if (title) $('#introTitle').textContent = `${n} out of 10.`; },
+    () => { sfx.finale(correct >= 8 ? 'good' : correct >= 5 ? 'even' : 'low'); if (pts) countTo(pts, to, { from: 0, ms: 1000 }); });
 }
 
 /* ---------- share ---------- */
@@ -129,7 +138,10 @@ function intro(kicker: string, title: string, text: string, actions: HTMLElement
   $('#introKicker').textContent = kicker; $('#introTitle').textContent = title; $('#introText').textContent = text;
   $('#introActions').replaceChildren(...actions);
   $('#introFine').textContent = fine;
+  glass.place(null);   // screens you can play from, and results, bring it back
 }
+/** The glass on the start card: ten balls to win, or the ones already won in a game being continued. */
+function glassStart(won?: number): void { glass.place('intro'); glass.fill(won == null ? mixed(10) : ballsFor(won), won == null); }
 
 function showResult(s: State): void {
   const r = $('#result'); r.replaceChildren(
@@ -153,6 +165,7 @@ function doneScreen(s: State): void {
       + (family ? ' Until then, practice as much as you like: practice rounds are always new questions and never go on the boards.' : ''),
     actions);
   showResult(s);
+  glass.place('intro', true); glass.fill(ballsFor(s.correct), false);
   showStanding($('#standing'), { date: s.date });
 }
 
@@ -172,14 +185,17 @@ async function loggedIn(name: string): Promise<void> {
     lastState = s;
     if (s.state === 'done') return doneScreen(s);
     if (s.state === 'playing') {
-      return intro("Today's challenge", 'Pick up where you left off.',
+      intro("Today's challenge", 'Pick up where you left off.',
         `You're on round ${s.next_idx} of 10. Any round you opened and didn't answer in time counts as a miss.`,
         [btn(`Continue round ${s.next_idx}`, 'primary', () => begin())]);
+      glassStart(s.correct);
+      return;
     }
     intro("Today's challenge", 'Ten questions. Same for everyone.',
       'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question, one try a day. Your score goes on the solo board.',
       [btn('Start today\'s challenge', 'primary', () => begin())],
       `New challenge every day at midnight Eastern time (in ${untilReset(s.next_reset_at)}).`);
+    glassStart();
   } catch (e) {
     const m = friendly(e);
     if (/closed test/.test(m)) {
@@ -201,15 +217,18 @@ async function loggedOut(): Promise<void> {
     ? [btn("Play today's challenge", 'primary', () => beginGuest(info.today)), loginBtn('ghost')]
     : [loginBtn('primary')];
   if (info.closed_test) {
-    return intro('Closed test', 'Ten questions. Same for everyone.',
+    intro('Closed test', 'Ten questions. Same for everyone.',
       'Saving scores is invite-only while Mizavo is in its closed test. If you were invited, log in with Twitch.'
         + (canGuest ? " Anyone can play today's challenge as a guest (nothing is saved)." : ''),
       actions, `New challenge every day at midnight Eastern time (in ${untilReset(info.next_reset_at)}).`);
+    glassStart();
+    return;
   }
   intro('Daily challenge', 'Ten questions. Same for everyone.',
     'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question. '
       + (canGuest ? 'No login needed. Log in with Twitch if you want your scores saved.' : "Log in with Twitch to play today's challenge."),
     actions, `New challenge every day at midnight Eastern time (in ${untilReset(info.next_reset_at)}).`);
+  glassStart();
 }
 
 /* ---------- practice (family logins) ---------- */
@@ -221,6 +240,7 @@ async function beginPractice(): Promise<void> {
     $('#edition').textContent = 'Practice · not on the boards'; show($('#edition'), true);
     setScore(s.correct, s.points); show($('#scoreboard'), true);
     idx = s.next_idx || 1;
+    await openGlass(s.correct);
     await loadRound();
   } catch (e) { practice = false; err(friendly(e)); }
   finally { busy = false; }
@@ -239,6 +259,13 @@ function practiceDone(s: PState): void {
 }
 
 /* ---------- playing ---------- */
+let glassReady = false;   // the glass is beside the question (it moves there with the first round)
+/** Play was pressed. A new game: the ten balls drop out (before the question loads, so it never costs answer time).
+ *  A continued game: the balls already won stay. */
+async function openGlass(won: number): Promise<void> {
+  kept = ballsFor(won); glassReady = false;
+  if (!won) await glass.drain();
+}
 async function begin(): Promise<void> {
   if (busy) return; busy = true; err(null);
   try {
@@ -246,16 +273,20 @@ async function begin(): Promise<void> {
     if (s.state === 'done') return doneScreen(s);
     setScore(s.correct, s.points); show($('#scoreboard'), true);
     idx = s.next_idx || 1;
+    await openGlass(s.correct);
     await loadRound();
   } catch (e) { err(friendly(e)); }
   finally { busy = false; }
 }
 
-function beginGuest(date: string): void {
+async function beginGuest(date: string): Promise<void> {
+  if (busy) return; busy = true;
   guest = true; idx = 1; gScore = 0; gPts = 0; gStreak = 0; gBest = 0; gResults = []; gDate = date;
   $('#edition').textContent = 'Daily challenge · guest'; show($('#edition'), true);
   setScore(0, 0); show($('#scoreboard'), true);
-  loadRound().catch((e) => { intro('Daily challenge', "Can't load this round", '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); });
+  try { await openGlass(0); await loadRound(); }
+  catch (e) { intro('Daily challenge', "Can't load this round", '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); }
+  finally { busy = false; }
 }
 
 /** Screen readers only: the hidden #srSay line reads this aloud. Nothing on screen changes. */
@@ -265,6 +296,8 @@ async function loadRound(): Promise<void> {
   q = guest ? await api.guestRound(idx) : practice ? await api.practiceRound(idx) : await api.round(idx);
   phase = 'vote'; document.body.dataset.phase = 'vote';
   show($('#intro'), false); show($('#round'), true); show($('#explain'), false); show($('#hint'), true);
+  if (!glassReady) { glassReady = true; glass.place('round'); glass.fill(kept, false); }
+  if ($('#round').getBoundingClientRect().top < 0) $('#round').scrollIntoView({ block: 'start' });
   $('#rMode').textContent = q.type === 'ff' ? 'Fact or Fake' : 'Odd One Out';
   $('#rNum').textContent = `Round ${q.idx} of 10`;
   $('#statement').textContent = q.type === 'ff' ? (q.statement || '') : "Which one doesn't belong?";
@@ -298,7 +331,7 @@ function tick(): void {
   const low = phase === 'vote' && left > 0 && sec <= 5; $('#stamp').classList.toggle('low', low); $('#timer').classList.toggle('low', low);
   if (sec !== lastSec) {
     if (lastSec !== -1 && low && sec === 5) say('5 seconds left.');
-    if (lastSec !== -1 && low) { sfx.tick(sec); const st = $('#stamp'); st.classList.remove('beat'); void st.offsetWidth; st.classList.add('beat'); }
+    if (lastSec !== -1 && low) { sfx.tick(sec); glass.rattle(sec); const st = $('#stamp'); st.classList.remove('beat'); void st.offsetWidth; st.classList.add('beat'); }
     lastSec = sec;
   }
   if (left <= 0 && phase === 'vote') choose(null);
@@ -311,9 +344,13 @@ async function choose(i: number | null): Promise<void> {
   if (i != null) { sfx.pick(); buzz(); } else sfx.timeUp();
   $('#opts').classList.add('locked');
   if (i != null) ($('#opts').children[i] as HTMLElement).classList.add('picked');
+  const color = i == null ? '' : OPT_COLORS[q.type][i];
+  const ball = i == null ? Promise.resolve(null) : glass.fly($('#opts').children[i] as HTMLElement, color);
+  const flown = new Promise((r) => setTimeout(r, i == null || matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : REVEAL_MS));
   let a: Answer;
   try { a = guest ? await api.guestAnswer(idx, i) : practice ? await api.practiceAnswer(idx, i) : await api.answer(idx, i); }
   catch (e) { busy = false; intro("Today's challenge", "Can't load the challenge", '', [btn('Try again', 'ghost', () => location.reload())]); err(friendly(e)); return; }
+  await flown;
   busy = false;
 
   let gained = a.points_gained ?? 0, streak = a.streak ?? 0;
@@ -325,6 +362,7 @@ async function choose(i: number | null): Promise<void> {
   } else setScore(a.score ?? 0, a.points ?? 0, true);
 
   [...$('#opts').children].forEach((b, k) => b.classList.add(k === a.correct_position ? 'right' : 'wrong'));
+  if (i == null) glass.miss(); else { glass.result(ball, a.correct, streak, color); if (a.correct) kept.push(color); }
   setTimeout(() => (a.correct ? sfx.right() : sfx.wrong()), 120);
   const label = q.type === 'ff' ? (a.correct_position === 0 ? 'Fact' : 'Fake') : (q.items || [])[a.correct_position];
   const tag = el('b', null, label); tag.style.background = OPT_COLORS[q.type][a.correct_position];
@@ -335,6 +373,7 @@ async function choose(i: number | null): Promise<void> {
   $('#nextBtn').replaceChildren(a.is_last ? 'See results' : 'Next', el('kbd', null, 'Enter'));
   if (a.state) { if (practice) pState = a.state as unknown as PState; else lastState = a.state; }
   show($('#hint'), false); show($('#explain'), true);
+  $('#explain').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });   // short phones: keep Next in view
   say(`${verdict} The answer: ${label}. ${a.explanation} Press Enter for ${a.is_last ? 'your results' : 'the next round'}.`);
 }
 
@@ -363,7 +402,7 @@ async function finish(): Promise<void> {
        link('Leaderboards', 'ghost', '/today')]);
     const r = $('#result'); r.replaceChildren(stat(`${gScore}/10`, 'Right'), stat(gPts.toLocaleString('en-US'), 'Points', true), stat(String(gBest), 'Best streak'));
     show(r, true);
-    celebrate(gScore);
+    celebrate(gScore, true);
     showStanding($('#standing'), { date: gDate, points: gPts, guest: true });
     return;
   }

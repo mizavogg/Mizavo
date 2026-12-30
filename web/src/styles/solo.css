@@ -119,3 +119,40 @@
 .opt .kc{display:none;position:absolute;top:7px;right:8px;margin:0;min-width:20px;height:20px;padding:0 5px;border-radius:5px;
   font:600 11px/18px var(--sans);text-align:center;color:inherit;opacity:.55;border:1px solid currentColor;border-bottom-width:2px;pointer-events:none}
 @media(hover:hover) and (pointer:fine){ .opt .kc{display:block} }
+
+/* the glass of balls (build 109, pages/solo-glass.ts): beside the text and the question; on phones a low glass
+   under the answers, at the bottom of the start card, and right under the score on the results */
+.glass{border-radius:24px;touch-action:pan-y;height:104px;margin-top:16px;
+  box-shadow:inset 0 0 0 1px rgba(245,239,230,.14),0 30px 50px -30px #000,0 0 calc(60px*var(--heat,0)) -8px rgba(214,138,82,calc(.75*var(--heat,0)))}
+.glass>canvas.balls{inset:0;width:100%;height:100%}
+.glass .rDim{background:rgba(12,15,16,.62);opacity:calc(1 - .6*var(--heat,0))}
+.glass .rEdges{opacity:.26;pointer-events:none}   /* faint ribs in front, so the balls sit inside the glass */
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 1px 1px 0 rgba(245,239,230,.3),inset -1px -1px 0 rgba(0,0,0,.4),inset 0 -14px 22px -16px rgba(245,239,230,.25),inset 0 16px 24px -14px rgba(0,0,0,.8)}
+.flyer{position:fixed;left:0;top:0;border-radius:50%;z-index:40;pointer-events:none;box-shadow:0 6px 10px #0007}
+#intro:not(.hasGlass) .glassSlot{display:none}
+#intro .glass{height:112px;margin-top:24px}
+@media(max-width:760px){
+  #round::before{inset:-60px -20px auto}   /* the soft light stays inside the screen, so phones can't scroll sideways */
+  #intro.hasGlass .cardIn{display:flex;flex-direction:column}
+  #intro.hasGlass .introTxt{display:contents}
+  #intro .glassSlot{order:1}
+  #intro.done :is(#introKicker,#introTitle,#introText){order:-2}
+  #intro.done .glassSlot{order:-1}
+}
+@media(min-width:761px){
+  #intro.hasGlass .cardIn{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:40px}
+  #intro.hasGlass h1{font-size:clamp(36px,4.6vw,54px)}
+  #intro .glass{height:100%;min-height:360px;max-height:470px;margin:0}
+  #round:not(.hidden){display:grid;grid-template-columns:minmax(0,1fr) 210px;column-gap:32px;grid-template-rows:repeat(5,auto) 1fr;align-items:start}
+  #round>*{grid-column:1}
+  #roundGlass{grid-column:2;grid-row:1/-1}
+  #round .glass{height:470px}
+}
+/* the reveal: the balls on the wrong answers drop off their buttons */
+.opt.wrong .key{animation:keyFall .55s cubic-bezier(.5,0,.9,.6) forwards}
+.opt.wrong:nth-child(2) .key{animation-delay:.05s} .opt.wrong:nth-child(3) .key{animation-delay:.1s} .opt.wrong:nth-child(4) .key{animation-delay:.15s}
+@keyframes keyFall{25%{transform:translateY(-7px)}100%{transform:translateY(90px);opacity:0}}
+.explain{animation:exUp .3s ease-out}
+@keyframes exUp{from{opacity:0;transform:translateY(8px)}}
+@media (prefers-reduced-motion:reduce){.opt.wrong .key,.explain{animation:none}}
