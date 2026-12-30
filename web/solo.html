@@ -69,9 +69,9 @@
 <main class="lm">
 
   <!-- intro / closed / done -->
-  <section class="card ribbed soft" id="intro">
+  <section class="card ribbed soft hasGlass" id="intro">
     <canvas class="rGlow" aria-hidden="true"></canvas><canvas class="rEdges" aria-hidden="true"></canvas><div class="rDim" aria-hidden="true"></div>
-    <div class="cardIn slab">
+    <div class="cardIn slab"><div class="introTxt">
     <span class="sticker" id="introKicker">Today's challenge</span>
     <h1 id="introTitle">Ten questions. Same for everyone.</h1>
     <p id="introText">Fact or Fake and Odd One Out, easy to hard. You get 15 seconds a question and one try a day. A new challenge starts every day at midnight Eastern time (ET).</p>
@@ -81,6 +81,10 @@
     <div class="row" id="introActions"><span class="skel skBtn" aria-hidden="true"></span></div>
     <p class="fine" id="introFine"></p>
     </div>
+    <!-- the glass of balls (build 109): moves between this card and the round below (pages/solo-glass.ts) -->
+    <div class="glassSlot" id="introGlass" aria-hidden="true">
+      <div class="glass ribbed" id="glass"><canvas class="rGlow"></canvas><canvas class="rEdges"></canvas><div class="rDim"></div><canvas class="balls"></canvas></div>
+    </div></div>
   </section>
 
   <div class="remind hidden" id="remind" aria-live="polite"></div>
@@ -91,6 +95,7 @@
     <div class="statement" id="statement"></div>
     <div class="timer" id="timer"><i id="timerBar"></i></div>
     <div class="opts" id="opts"></div>
+    <div class="glassSlot" id="roundGlass" aria-hidden="true"></div>
     <p class="hint" id="hint">Pick with a tap, or press the number or letter key.</p>
     <!-- screen readers only: reads out each new question, the 5-seconds warning and the result (build 96) -->
     <p class="vh" id="srSay" aria-live="polite"></p>
