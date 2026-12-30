@@ -16,7 +16,10 @@
    always clears itself within 3 seconds. Silent.
    Build 85 (Dec 12, 2026): quicker. The cover closes in 0.26 s (was 0.4), the next page starts downloading when a
    link is hovered or touched, the cover opens once the page is built instead of after every picture has loaded,
-   and the opening takes about 0.45 s (was 0.7). Same logo, balls and opening hole. */
+   and the opening takes about 0.45 s (was 0.7). Same logo, balls and opening hole.
+   Build 111 (Dec 30, 2026): the ring is always complete on iPhone. Each ball's resting place is now set up front and
+   the pop-in only plays on top of it. Before, commitStyles() froze the balls after the pop-in, and Safari froze the
+   last five at their invisible first frame. The ring also waits for the pop-in to really finish, not a fixed time. */
 (function () {
   var reduce = false;
   try { reduce = matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
@@ -60,9 +63,16 @@
     return { layer: layer, veil: veil, ring: ring, balls: balls, logo: logo };
   }
   var at = function (b, d) { return 'translate(' + (Math.cos(b._a) * d).toFixed(1) + 'px,' + (Math.sin(b._a) * d).toFixed(1) + 'px)'; };
+  // Balls start one after another. The wait is part of the motion (hold the first picture, then move) instead of a
+  // "delay", because Safari left delayed balls sitting still while the others flew off (build 111).
+  function stagger(b, from, to, wait, ms, easing, fill) {
+    var first = { transform: from.transform, opacity: from.opacity, offset: 0 }, total = wait + ms;
+    var go = { transform: from.transform, opacity: from.opacity, offset: wait / total, easing: easing };
+    return b.animate([first, go, { transform: to.transform, opacity: to.opacity, offset: 1 }], { duration: total, fill: fill });
+  }
   function settled(F) {   // the picture both pages share: dark screen, logo, ring of balls
     F.veil.style.opacity = VEIL; F.logo.style.opacity = '1';
-    for (var i = 0; i < F.balls.length; i++) F.balls[i].style.transform = at(F.balls[i], R);
+    for (var i = 0; i < F.balls.length; i++) { F.balls[i].style.opacity = '1'; F.balls[i].style.transform = at(F.balls[i], R); }
   }
 
   /* ---------- arriving: start covered, ring turning, then burst once the page is fully loaded ---------- */
@@ -74,18 +84,18 @@
   // opening Mizavo fresh (or reloading): the same cover, popping in first. Never on the OBS warm-up overlay.
   var opening = !arriving && (navType === 'navigate' || navType === 'reload') && !/^\/warmup/.test(location.pathname);
   if (arriving || opening) {
-    var A = build(), t0 = performance.now(), done = false, hold = MIN_HOLD;
+    var A = build(), t0 = performance.now(), done = false, hold = MIN_HOLD, popped = Promise.resolve();
     if (arriving) { settled(A); A.ring.classList.add('spin'); }
     else {   // dark from the first frame; the logo and balls pop out into the ring, then it turns while the page loads
-      A.veil.style.opacity = VEIL; hold = POP_MS + 120;
-      A.logo.animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: POP_MS, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      settled(A); hold = POP_MS + 120;   // the finished picture is the resting state; the animations below only lead up to it
+      var pops = [A.logo.animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: POP_MS, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'backwards' }).finished];
       for (var k = 0; k < A.balls.length; k++) {
         var bb = A.balls[k];
-        bb.style.opacity = '1';
-        bb.animate([{ transform: at(bb, 24) + ' scale(.3)', opacity: 0 }, { transform: at(bb, R) + ' scale(1)', opacity: 1 }],
-          { duration: POP_MS - 40, delay: k * 4, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+        pops.push(stagger(bb, { transform: at(bb, 24) + ' scale(.3)', opacity: 0 }, { transform: at(bb, R) + ' scale(1)', opacity: 1 },
+          k * 4, POP_MS - 40, 'cubic-bezier(.22,1,.36,1)', 'backwards').finished);
       }
-      setTimeout(function () { for (var j = 0; j < A.balls.length; j++) A.balls[j].getAnimations().forEach(function (an) { an.commitStyles(); an.cancel(); }); A.ring.classList.add('spin'); }, POP_MS + 60);
+      // a slow phone can start the pop-in late, so wait for it instead of guessing with a timer
+      popped = Promise.all(pops).then(function () { A.ring.classList.add('spin'); }, function () {});
     }
     html.appendChild(A.layer);   // <body> doesn't exist yet; <html> does
     var far = Math.sqrt(innerWidth * innerWidth + innerHeight * innerHeight) * 0.65;
@@ -96,8 +106,8 @@
         var jobs = [];
         for (var i = 0; i < A.balls.length; i++) {
           var b = A.balls[i];
-          jobs.push(b.animate([{ transform: at(b, R), opacity: 1 }, { transform: at(b, far), opacity: 0 }],
-            { duration: BURST_MS, delay: i * 5, easing: 'cubic-bezier(.3,.55,.4,1)', fill: 'forwards' }).finished);
+          jobs.push(stagger(b, { transform: at(b, R), opacity: 1 }, { transform: at(b, far), opacity: 0 },
+            i * 5, BURST_MS, 'cubic-bezier(.3,.55,.4,1)', 'forwards').finished);
         }
         jobs.push(A.logo.animate([{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.1)' }],
           { duration: 240, easing: 'ease-in', fill: 'forwards' }).finished);
@@ -125,7 +135,7 @@
         new MutationObserver(function (m, o) { if (!html.classList.contains('fxWait')) { o.disconnect(); res(); } })
           .observe(html, { attributes: true, attributeFilter: ['class'] });
       });
-      Promise.all([fonts, pageReady]).then(function () { requestAnimationFrame(function () { requestAnimationFrame(burst); }); }, burst);
+      Promise.all([fonts, pageReady, popped]).then(function () { requestAnimationFrame(function () { requestAnimationFrame(burst); }); }, burst);
     };
     if (document.readyState !== 'loading') ready(); else document.addEventListener('DOMContentLoaded', ready, { once: true });
     setTimeout(burst, MAX_HOLD);   // safety net: never leave the cover up
@@ -155,8 +165,8 @@
     L.logo.animate([{ opacity: 0, transform: 'scale(.86)' }, { opacity: 1, transform: 'scale(1)' }], { duration: POP_MS, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
     for (var i = 0; i < L.balls.length; i++) {
       var b = L.balls[i];
-      b.animate([{ transform: at(b, 24) + ' scale(.3)', opacity: 0 }, { transform: at(b, R) + ' scale(1)', opacity: 1 }],
-        { duration: POP_MS - 40, delay: i * 6, easing: 'cubic-bezier(.22,1,.36,1)', fill: 'forwards' });
+      stagger(b, { transform: at(b, 24) + ' scale(.3)', opacity: 0 }, { transform: at(b, R) + ' scale(1)', opacity: 1 },
+        i * 6, POP_MS - 40, 'cubic-bezier(.22,1,.36,1)', 'forwards');
     }
     prefetch(href);
     try { sessionStorage.setItem(KEY, '1'); } catch (er) {}
