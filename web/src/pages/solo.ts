@@ -1,8 +1,8 @@
 /* Mizavo — the daily solo challenge (solo.html).
    Logged in: today's 10 questions, the same for everyone; the database scores every answer and
    enforces the 15-second limit. One game a day.
-   Guests: yesterday's challenge (nothing saved), so playing as a guest can't spoil today's.
-   During the closed test, only invited players and admins can play today's; guests can still play yesterday's.
+   Guests (no login): today's challenge too, since Dec 30, 2026. Nothing is saved; the page keeps the score.
+   If the closed test is switched back on, logged-in play needs an invite; guests can still play.
    Family logins (Nov 13; made on the admin page, log in at /family): play today's like everyone else, then
    unlimited practice games. Practice is never on a board, never repeats a question and never uses today's. */
 import { $, el, show } from '../lib/dom';
@@ -22,7 +22,7 @@ type RoundType = 'ff' | 'ooo';
 interface Q { date?: string; idx: number; rounds: number; type: RoundType; category: string; statement?: string; items?: string[]; seconds: number; shown_at?: string; ends_at?: string }
 interface Answer { idx: number; correct_position: number; explanation: string; correct: boolean; late?: boolean; points_gained?: number; points?: number; score?: number; streak?: number; is_last: boolean; state?: State }
 interface State { date: string; next_reset_at: string; state: 'new' | 'playing' | 'done'; next_idx: number | null; points: number; correct: number; best_streak: number; rank: number | null; players_today: number; results?: boolean[] }
-interface Info { closed_test: boolean; today: string; next_reset_at: string; guest_ready: boolean }
+interface Info { closed_test: boolean; today: string; next_reset_at: string; guest_today?: boolean }
 interface PState { state: 'new' | 'playing' | 'done'; next_idx: number | null; points: number; correct: number; best_streak: number; results: boolean[]; games_done: number; daily_done: boolean }
 
 const api = {
@@ -31,8 +31,8 @@ const api = {
   start: () => rpc<State>('solo_start'),
   round: (i: number) => rpc<Q>('solo_round', { p_idx: i }),
   answer: (i: number, c: number | null) => rpc<Answer>('solo_answer', { p_idx: i, p_choice: c }),
-  guestRound: (i: number) => rpc<Q>('guest_round', { p_idx: i }),
-  guestAnswer: (i: number, c: number | null) => rpc<Answer>('guest_answer', { p_idx: i, p_choice: c }),
+  guestRound: (i: number) => rpc<Q>('guest_round', { p_idx: i, p_date: gDate }),
+  guestAnswer: (i: number, c: number | null) => rpc<Answer>('guest_answer', { p_idx: i, p_choice: c, p_date: gDate }),
   familyMe: () => rpc<{ username: string; login: string; display_name: string }>('family_me'),
   practiceStatus: () => rpc<PState>('practice_status'),
   practiceStart: () => rpc<PState>('practice_start'),
@@ -48,7 +48,7 @@ let busy = false;
 let phase: 'intro' | 'vote' | 'reveal' = 'intro';
 let deadline = 0, total = 15000, timer = 0;
 let gScore = 0, gPts = 0, gStreak = 0, gBest = 0;     // guest totals (local only)
-let gResults: boolean[] = [], gDate = '';              // guest right/wrong per round, and which day it was
+let gResults: boolean[] = [], gDate = '';              // guest right/wrong per round, and the day being played (fixed at the start, so midnight can't swap the questions)
 let lastState: State | null = null;
 let family = false;       // logged in with a family login (not Twitch)
 let practice = false;     // playing a practice game right now
@@ -60,8 +60,8 @@ function friendly(e: unknown): string {
   const m = e instanceof Error ? e.message : String(e);
   const code = m.split(':')[0];
   if (code === 'not_invited') return "Mizavo is in a closed test, and your account isn't on the invite list yet.";
-  if (code === 'closed_test') return 'Guest play opens when Mizavo leaves the closed test. Log in with Twitch if you were invited.';
-  if (code === 'no_challenge') return "There's no guest challenge yet. Check back tomorrow, or log in to play today's.";
+  if (code === 'no_challenge') return "Today's challenge isn't ready. Try again in a few minutes.";
+  if (code === 'day_over') return "That day's challenge is over. Reload the page to play today's.";
   if (code === 'already_played') return "You've already played today's challenge.";
   if (code === 'not_enough_questions') return "Today's challenge isn't ready. Try again in a few minutes.";
   if (code === 'daily_first') return "Play today's challenge first. Then practice unlocks.";
@@ -191,21 +191,24 @@ async function loggedIn(name: string): Promise<void> {
 
 async function loggedOut(): Promise<void> {
   show($('#who'), false);
-  const login = btn('Log in with Twitch', 'primary', async () => {
+  const loginBtn = (cls: string) => btn('Log in with Twitch', cls, async () => {
     try { await loginWithTwitch(); } catch (e) { err('Login failed: ' + (e as Error).message); }
   });
   let info: Info;
-  try { info = await api.info(); } catch (e) { intro('Daily challenge', "Can't reach Mizavo", '', [login]); err(friendly(e)); return; }
-  const actions = [login];
-  if (info.guest_ready) actions.push(btn("Play yesterday's as a guest", 'ghost', () => beginGuest()));
+  try { info = await api.info(); } catch (e) { intro('Daily challenge', "Can't reach Mizavo", '', [loginBtn('primary')]); err(friendly(e)); return; }
+  const canGuest = !!info.guest_today;
+  const actions = canGuest
+    ? [btn("Play today's challenge", 'primary', () => beginGuest(info.today)), loginBtn('ghost')]
+    : [loginBtn('primary')];
   if (info.closed_test) {
     return intro('Closed test', 'Ten questions. Same for everyone.',
-      "Today's challenge is invite-only while Mizavo is in its closed test. If you were invited, log in with Twitch to play it."
-        + (info.guest_ready ? " Anyone can warm up with yesterday's as a guest (nothing is saved)." : ''),
+      'Saving scores is invite-only while Mizavo is in its closed test. If you were invited, log in with Twitch.'
+        + (canGuest ? " Anyone can play today's challenge as a guest (nothing is saved)." : ''),
       actions, `New challenge every day at midnight Eastern time (in ${untilReset(info.next_reset_at)}).`);
   }
   intro('Daily challenge', 'Ten questions. Same for everyone.',
-    "Log in with Twitch to play today's challenge and get on the solo board. Or warm up with yesterday's as a guest (nothing is saved).",
+    'Fact or Fake and Odd One Out, easy to hard. 15 seconds a question. '
+      + (canGuest ? 'No login needed. Log in with Twitch if you want your scores saved.' : "Log in with Twitch to play today's challenge."),
     actions, `New challenge every day at midnight Eastern time (in ${untilReset(info.next_reset_at)}).`);
 }
 
@@ -248,9 +251,9 @@ async function begin(): Promise<void> {
   finally { busy = false; }
 }
 
-function beginGuest(): void {
-  guest = true; idx = 1; gScore = 0; gPts = 0; gStreak = 0; gBest = 0; gResults = []; gDate = '';
-  $('#edition').textContent = "Yesterday's challenge · guest"; show($('#edition'), true);
+function beginGuest(date: string): void {
+  guest = true; idx = 1; gScore = 0; gPts = 0; gStreak = 0; gBest = 0; gResults = []; gDate = date;
+  $('#edition').textContent = 'Daily challenge · guest'; show($('#edition'), true);
   setScore(0, 0); show($('#scoreboard'), true);
   loadRound().catch((e) => { intro('Daily challenge', "Can't load this round", '', [btn('Back', 'ghost', () => location.reload())]); err(friendly(e)); });
 }
@@ -260,7 +263,6 @@ function say(text: string): void { $('#srSay').textContent = text; }
 
 async function loadRound(): Promise<void> {
   q = guest ? await api.guestRound(idx) : practice ? await api.practiceRound(idx) : await api.round(idx);
-  if (guest && q.date) gDate = q.date;
   phase = 'vote'; document.body.dataset.phase = 'vote';
   show($('#intro'), false); show($('#round'), true); show($('#explain'), false); show($('#hint'), true);
   $('#rMode').textContent = q.type === 'ff' ? 'Fact or Fake' : 'Odd One Out';
@@ -353,15 +355,16 @@ async function finish(): Promise<void> {
   }
   if (guest) {
     show($('#scoreboard'), false);
-    intro("Yesterday's challenge · guest", `${gScore} out of 10.`,
-      "Guest scores aren't saved. Log in with Twitch to play today's challenge and get on the solo board.",
+    show($('#edition'), false);
+    intro("Today's challenge · done", `${gScore} out of 10.`,
+      "You played as a guest, so this score isn't saved. Log in with Twitch to save your scores.",
       [btn('Log in with Twitch', 'primary', async () => { try { await loginWithTwitch(); } catch (e) { err((e as Error).message); } }),
-       ...(gDate ? [shareBtn(shareMessage(gDate, gResults, gScore, gPts, gBest), 'ghost')] : []),
+       shareBtn(shareMessage(gDate, gResults, gScore, gPts, gBest), 'ghost'),
        link('Leaderboards', 'ghost', '/today')]);
     const r = $('#result'); r.replaceChildren(stat(`${gScore}/10`, 'Right'), stat(gPts.toLocaleString('en-US'), 'Points', true), stat(String(gBest), 'Best streak'));
     show(r, true);
     celebrate(gScore);
-    if (gDate) showStanding($('#standing'), { date: gDate, points: gPts, guest: true });
+    showStanding($('#standing'), { date: gDate, points: gPts, guest: true });
     return;
   }
   const s = lastState && lastState.state === 'done' ? lastState : await api.status();

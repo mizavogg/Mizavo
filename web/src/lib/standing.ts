@@ -37,16 +37,15 @@ function smooth(buckets: number[], width: number, max: number, steps = 120): num
   return ys;
 }
 
-function headline(s: DayStats, guest: boolean): string {
-  const who = guest ? "of yesterday's players" : 'of players today';
+function headline(s: DayStats): string {
   const p = s.beat_pct;
-  if (p == null) return guest ? "Yesterday's scores" : "Today's scores";
-  if (p >= 100) return guest ? "You'd have beaten every player yesterday" : 'You beat every player today';
-  if (p <= 0) return guest ? "You'd be at the start of yesterday's curve" : "You're at the start of today's curve";
-  return guest ? `You'd have beaten ${p}% ${who}` : `You beat ${p}% ${who}`;
+  if (p == null) return "Today's scores";
+  if (p >= 100) return 'You beat every player today';
+  if (p <= 0) return "You're at the start of today's curve";
+  return `You beat ${p}% of players today`;
 }
 
-function draw(box: HTMLElement, s: DayStats, guest: boolean): void {
+function draw(box: HTMLElement, s: DayStats): void {
   const width = s.bucket_width!, max = s.max_points!, ys = smooth(s.buckets!, width, max);
   const peak = Math.max(...ys) || 1;
   const X = (pts: number) => (Math.max(0, Math.min(max, pts)) / max) * W;
@@ -82,14 +81,15 @@ function draw(box: HTMLElement, s: DayStats, guest: boolean): void {
   axis.append(el('span', null, '0'), el('span', null, fmt(max / 2)), el('span', null, `${fmt(max)} pts`));
 
   box.replaceChildren(
-    el('h2', null, headline(s, guest)),
-    el('p', 'sub', `${s.players.toLocaleString('en-US')} players ${guest ? 'finished yesterday' : 'so far today'} · average ${fmt(s.average ?? 0)} points`),
+    el('h2', null, headline(s)),
+    el('p', 'sub', `${s.players.toLocaleString('en-US')} players so far today · average ${fmt(s.average ?? 0)} points`),
     plot, axis);
 }
 
 /**
  * Fill `box` with the curve for `date`. Logged-in players are compared by their own saved score
- * (the database looks it up); guests pass the points from their local replay of yesterday's set.
+ * (the database looks it up); guests pass the points the page counted (guest scores aren't saved,
+ * so guests are compared with the logged-in players who finished, and never counted themselves).
  */
 export async function showStanding(box: HTMLElement, opts: { date?: string; points?: number; guest?: boolean } = {}): Promise<void> {
   const guest = !!opts.guest;
@@ -101,14 +101,14 @@ export async function showStanding(box: HTMLElement, opts: { date?: string; poin
   if (!s.ready) {
     const n = s.players;
     box.replaceChildren(
-      el('h2', null, guest ? "Not enough players yesterday for a curve" : 'Where you stand'),
+      el('h2', null, 'Where you stand'),
       el('p', 'sub', guest
-        ? `Only ${n} ${n === 1 ? 'player' : 'players'} finished yesterday's set. The curve shows once ${s.min_players} have.`
+        ? `${n || 'No'} logged-in ${n === 1 ? 'player has' : 'players have'} finished today so far. Once ${s.min_players} have, you can see how scores compare.`
         : n <= 1 ? "You're the first player to finish today. Check back later to see where you stand."
         : `You're one of the first ${n} players today. Check back later to see where you stand.`));
     box.classList.add('early');
     return;
   }
   box.classList.remove('early');
-  draw(box, s, guest);
+  draw(box, s);
 }
