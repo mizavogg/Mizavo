@@ -1,11 +1,14 @@
 /* Mizavo — New Year's fireworks made of the game's balls (build 114).
    On Dec 31 and Jan 1 (the visitor's own date, so it's right in every country, every year) the first page someone
    opens gets about 8 seconds of fireworks: a ball shoots up, then bursts into rings of balls that fall and shrink away.
-   They fly over the page without blocking it. Any click or key clears them at once, so they never cover a game.
-   Once per visit (browser tab), silent, and never with reduce-motion on. nav.ts downloads this file only on those two
+   They fly over the page without blocking it. Pressing a button or link, or any key, clears them at once, so they
+   never cover a game. Once per visit (browser tab), and never with reduce-motion on.
+   Sound (build 115): each burst pops softly, at the site's own volume and mute. Browsers keep a page silent until the
+   visitor clicks or taps, so a tap on an empty spot turns the pops on and lets the fireworks carry on. nav.ts downloads this file only on those two
    days. To see it on any day, add ?fireworks to the address. */
 import { canvasDpr, ui } from './scale';
 import { rnd, shuffle } from './dom';
+import { sfx, wakeSound } from './sound';
 import { SHADES, WHITE, shade } from '../game/state';
 
 interface Rocket { x: number; y: number; vx: number; vy: number; colors: string[]; size: number; n: number }
@@ -14,6 +17,13 @@ interface Spark { x: number; y: number; vx: number; vy: number; r: number; color
 const KEY = 'mz_fireworks', STEP = 1000 / 60, RISE = 0.16, MAX_PIXELS = 5e6;
 /** When each ball goes up (ms) and where (0 left, 1 right). The last ones go together. */
 const SHOW: [number, number][] = [[0, 0.5], [650, 0.24], [1200, 0.76], [2000, 0.4], [2500, 0.88], [2900, 0.12], [3900, 0.28], [4050, 0.72], [4300, 0.5]];
+
+/** Did they press something (or a key)? Then they're busy and the fireworks go. The sound button is the exception. */
+function pressedSomething(e: Event): boolean {
+  const t = e.target;
+  if (e.type !== 'click' || !(t instanceof Element)) return true;
+  return !t.closest('.sfx') && !!t.closest('a,button,input,select,textarea,label,summary');
+}
 
 /** One ball drawn once per color, then stamped: hundreds of balls a frame stay smooth on phones. */
 function stamp(color: string): HTMLCanvasElement {
@@ -51,6 +61,7 @@ function play(): void {
     rockets.push({ x: W * at, y, vx: rnd(-0.5, 0.5), vy: -Math.sqrt(2 * RISE * rise), colors: [lead, second, WHITE], size: rnd(0.85, 1.15), n: 0 });
   };
   const burst = (r: Rocket) => {
+    sfx.firework();
     const reach = Math.max(120, Math.min(W * 0.42, H * 0.32, 300)) * r.size, ball = Math.max(6.5, Math.min(12, reach / 21));
     const turn = rnd(0, Math.PI);
     [[20, 1, 1], [13, 0.64, 0.9], [7, 0.3, 0.8]].forEach(([n, far, big], ring) => {
@@ -83,11 +94,13 @@ function play(): void {
   };
   const end = () => {
     if (over) return; over = true;
-    removeEventListener('resize', measure); removeEventListener('click', end, true); removeEventListener('keydown', end, true);
+    removeEventListener('resize', measure); removeEventListener('click', press, true); removeEventListener('keydown', press, true);
     cv.style.opacity = '0';
     setTimeout(() => { cancelAnimationFrame(raf); cv.remove(); }, 260);
   };
-  addEventListener('click', end, true); addEventListener('keydown', end, true);   // scrolling on a phone isn't a click, so it keeps going
+  const press = (e: Event) => { if (pressedSomething(e)) end(); else wakeSound(); };   // scrolling on a phone isn't a click
+  addEventListener('click', press, true); addEventListener('keydown', press, true);
+  wakeSound();   // plays straight away where the browser already allows sound here
   const frame = (t: number) => {
     left += last ? Math.min(60, t - last) : 0; last = t;
     while (left >= STEP) { step(); left -= STEP; }   // same speed on 60 and 120 Hz screens
@@ -106,7 +119,7 @@ export function startFireworks(asked: boolean): void {
     sessionStorage.setItem(KEY, '1');
   } catch { if (!asked) return; }   // storage blocked: it would replay on every page, so skip it
   let early = false;   // someone already clicked or typed: they're busy, leave them alone
-  const busy = () => { early = true; };
+  const busy = (e: Event) => { if (pressedSomething(e)) early = true; else wakeSound(); };
   addEventListener('click', busy, true); addEventListener('keydown', busy, true);
   const go = () => {
     if (document.querySelector('.fxLayer')) { setTimeout(go, 60); return; }
