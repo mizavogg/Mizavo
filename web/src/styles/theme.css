@@ -97,6 +97,7 @@ dialog p{line-height:1.55;margin-bottom:6px;color:var(--muted)}
 .board li:first-child .r{color:var(--orange-hi)}
 .board .nm{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0}
 .board .nm b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board .nm>*{max-width:100%}   /* a long name ends in … instead of running into the score */
 .board .nm small{font-size:12px;color:var(--muted)}
 .board .s{font-weight:600;font-variant-numeric:tabular-nums}
 .board li.empty{display:block;color:var(--muted);font-size:14px;padding:12px 2px}

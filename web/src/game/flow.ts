@@ -6,6 +6,7 @@ import { SITE_URL } from '../lib/site';
 import { S, OPT_COLORS, KEYS, SPHERE, keyList, type Difficulty, type Mode, type Round, type Viewer } from './state';
 import { api, chatServer, friendly, type ActiveGame, type RoundData, type ViewerResult } from './api';
 import { dropStreamerBall, layout, popWrong, resetArena, sortPool } from './arena';
+import { preloadFaces } from './faces';
 import { fitStatement } from './fit';
 import { clearBots, makeBots, scheduleBots } from './demo';
 import { connectTwitch, disconnectTwitch, setStatus } from './chat';
@@ -64,6 +65,15 @@ function keysTip(): Promise<void> {
   });
 }
 
+/* ---------- one game at a time (build 112) ----------
+   Every start, resume and exit gets a new number. Anything still loading for an old number stops when it wakes up,
+   so a game that was ended can't come back or keep running behind the settings screen. */
+let run = 0;
+export function cancelRun(): void {
+  run++; clearInterval(S.timer); clearBots();
+  retryStep = null; S.busy = false; $<HTMLButtonElement>('#startBtn').disabled = false;
+}
+
 /* ---------- starting ---------- */
 function readSettings(): void {
   S.rounds = +$<HTMLSelectElement>('#rounds').value;
@@ -77,6 +87,7 @@ function connectChat(): void {
   const ch = $<HTMLInputElement>('#channel').value.trim().replace(/^#/, '').toLowerCase();
   if (ch) connectTwitch(ch); else { disconnectTwitch(); setStatus(S.demo ? 'demo chat' : 'chat off', S.demo ? 'on' : ''); }
   if (S.demo) makeBots();
+  preloadFaces();   // so the first vote doesn't draw a blank ball
 }
 function resetGame(session: string, isTest: boolean, doubleFinal: boolean, lightningAt: number | null): void {
   S.session = session; S.isTest = isTest; S.me = 0; S.chat = 0;
@@ -119,22 +130,26 @@ export async function startGame(): Promise<void> {
   if (S.busy) return;
   readSettings(); setupError(null);
   if (!topicsReady()) return;
+  const me = ++run;
   S.busy = true; $<HTMLButtonElement>('#startBtn').disabled = true;
   try {
     await keysTip();
     const g = await api.start(S.mode, S.rounds, S.secs, S.blind, S.demo, S.double, pickedCategories(), S.difficulty);
+    if (me !== run) return;
     api.logVersion(g.session_id);
     if (g.filled_from_difficulty) showNote(fillNote(g.filled_from_difficulty, S.difficulty));
     show($('#watching'), false);
     connectChat();
     await startServerChat(g.session_id, g.is_test);   // a few seconds at most; the first question waits for it
+    if (me !== run) return;
     resetGame(g.session_id, g.is_test, !!g.double_final, g.lightning_at ?? null);
     S.idx = 1;
     try { await loadRound(); } catch (e) { showRoundError(friendly(e), loadRound); }
   } catch (e) {
+    if (me !== run) return;
     if (/^game_in_progress/.test((e as Error).message)) await offerResume();
     else setupError(friendly(e));
-  } finally { S.busy = false; $<HTMLButtonElement>('#startBtn').disabled = false; }
+  } finally { if (me === run) { S.busy = false; $<HTMLButtonElement>('#startBtn').disabled = false; } }
 }
 
 /* ---------- resuming an unfinished game (after a reload or crash) ---------- */
@@ -155,7 +170,7 @@ async function offerResume(): Promise<void> {
 }
 export async function resumeGame(): Promise<void> {
   const g = pendingResume; if (!g || S.busy) return;
-  S.busy = true;
+  const me = ++run; S.busy = true;
   try {
     setMode(g.mode); S.rounds = g.rounds; S.secs = g.seconds; S.blind = g.blind; S.demo = g.is_test;
     connectChat();
@@ -163,9 +178,9 @@ export async function resumeGame(): Promise<void> {
     S.me = g.streamer_score; S.chat = g.chat_score; updateScore();
     show($('#resumeBox'), false);
     if (g.next_round == null) await finish();
-    else { S.idx = g.next_round; await loadRound(); }
-  } catch (e) { setupError(friendly(e)); }
-  finally { S.busy = false; }
+    else { S.idx = g.next_round; try { await loadRound(); } catch (e) { showRoundError(friendly(e), loadRound); } }
+  } catch (e) { if (me === run) setupError(friendly(e)); }
+  finally { if (me === run) S.busy = false; }
 }
 export async function endUnfinished(): Promise<void> {
   const g = pendingResume; if (!g) return;
@@ -181,13 +196,14 @@ export async function quitGame(): Promise<void> {
   if (!S.session) return;
   const ok = await confirmBox('End this game now?', "It won't count, and the questions already shown stay used for your channel.", 'End game');
   if (!ok) return;
-  clearInterval(S.timer); clearBots();
-  try { await api.abandon(S.session); } catch { /* already over: fine */ }
-  chatServer.stop(S.session);
+  const id = S.session; if (!id) return;   // the game finished while the question was open
+  cancelRun(); S.busy = true;               // busy: Enter can't reveal or go on while the game is being ended
+  try { await api.abandon(id); } catch { /* already over: fine */ }
+  chatServer.stop(id);
   S.session = null; goHome();
 }
 export function goHome(): void {
-  clearInterval(S.timer); clearBots();
+  cancelRun();
   S.R = null; show($('#scoreboard'), false); show($('#testTag'), false);
   $('#edition').textContent = 'Streamer vs chat';
   setPhase('setup'); show3('setup');
@@ -220,6 +236,7 @@ function introCard(title: string, sub: string, ms: number): Promise<void> {
 }
 
 async function loadRound(): Promise<void> {
+  const me = run;
   setPhase('loading'); show3('game');
   $('#statement').textContent = `Loading round ${S.idx}…`;
   $('#opts').replaceChildren(); show($('#explain'), false); show($('#below'), false);
@@ -230,7 +247,11 @@ async function loadRound(): Promise<void> {
     $('#statement').textContent = 'Final round';
     await introCard('Double points', 'The final round counts 2 · viewers earn double', 2600);
   }
-  const d = await api.round(S.session!, S.idx);
+  if (me !== run) return;   // ended during the title card
+  let d: RoundData;
+  try { d = await api.round(S.session!, S.idx); }
+  catch (e) { if (me !== run) return; throw e; }
+  if (me !== run) return;   // ended while the question was loading
   S.R = buildRound(d);
   S.secs = d.seconds;
   startRound();
@@ -339,7 +360,7 @@ export function pick(i: number): void {
 }
 /** Streamer pressed Enter / Reveal now. Early reveal needs a pick first (database rule). */
 export function revealNow(): void {
-  const R = S.R; if (S.phase !== 'vote' || !R) return;
+  const R = S.R; if (S.phase !== 'vote' || !R || S.busy) return;
   if (R.pick == null && !late) { $('#hint').textContent = 'Pick an answer first, then you can reveal early.'; return; }
   S.deadline = Date.now() - LATE_MS; tick();   // straight to the answer, also during "Last answers…"
 }
@@ -352,12 +373,13 @@ function endVoting(): void {
   setPhase('sorting');
   const needSort = S.blind && S.R!.pick == null;
   if (needSort) sortPool();
-  setTimeout(reveal, needSort ? 1300 : 250);
+  const me = run;
+  setTimeout(() => { if (me === run) reveal(); }, needSort ? 1300 : 250);
 }
 
 /* ---------- reveal ---------- */
 async function reveal(): Promise<void> {
-  const R = S.R!;
+  const R = S.R!, me = run;
   const counts: number[] = new Array(R.opts.length).fill(0);
   for (const v of R.votes.values()) counts[v.choice]++;
   let res;
@@ -365,9 +387,11 @@ async function reveal(): Promise<void> {
   catch {
     // the database is the judge: retry once after a moment (covers a brief network blip or clock difference)
     await new Promise((r) => setTimeout(r, 1200));
+    if (me !== run) return;
     try { res = await api.reveal(S.session!, R.idx, R.pick, counts); }
-    catch (e2) { showRoundError(friendly(e2), reveal); return; }
+    catch (e2) { if (me === run) showRoundError(friendly(e2), reveal); return; }
   }
+  if (me !== run) return;   // ended while the answer was loading
   R.answer = res.correct_position; R.explanation = res.explanation; R.questionId = res.question_id;
   setPhase('reveal');
   $('#callout').classList.remove('show');
@@ -473,7 +497,7 @@ function showRoundError(msg: string, retry: () => Promise<void>): void {
 
 export async function next(): Promise<void> {
   if (S.phase !== 'reveal' || S.busy) return;
-  S.busy = true;
+  const me = run; S.busy = true;
   try {
     if (retryStep) {
       const step = retryStep; retryStep = null;
@@ -481,11 +505,12 @@ export async function next(): Promise<void> {
       await step();
     } else if (S.idx >= S.rounds) await finish();
     else { S.idx++; try { await loadRound(); } catch (e) { showRoundError(friendly(e), loadRound); } }
-  } finally { S.busy = false; }
+  } finally { if (me === run) S.busy = false; }
 }
 
 /* ---------- final results ---------- */
 async function finish(): Promise<void> {
+  const me = run, id = S.session!;
   setPhase('final'); clearBots();
   // only real Twitch viewers go on the channel leaderboard
   const real: ViewerResult[] = [...S.viewers.values()]
@@ -493,14 +518,16 @@ async function finish(): Promise<void> {
     .map((v) => ({ id: v.id!, login: v.login.toLowerCase(), display_name: v.name.slice(0, 50), points: v.pts, answers: v.answers, correct: v.correct, best_streak: v.best }));
   let today = '', saved = false;
   try {
-    const f = await api.finish(S.session!, real);
+    const f = await api.finish(id, real);
+    if (me !== run) { chatServer.stop(id); return; }
     S.me = f.streamer_score; S.chat = f.chat_score; saved = true;
     if (f.max_score) S.maxScore = f.max_score;
     if (!f.is_test && f.today && f.today.games_finished > 1) {
       today = `Across Mizavo today: chat beat the streamer in ${f.today.chat_won_pct ?? 0}% of ${f.today.games_finished} games.`;
     }
   } catch (e) { today = 'Your result could not be saved: ' + friendly(e); }
-  chatServer.stop(S.session!);   // stop reading chat (a cleanup job also closes anything left over)
+  if (me !== run) return;
+  chatServer.stop(id);   // stop reading chat (a cleanup job also closes anything left over)
   S.session = null;
 
   $('#edition').textContent = 'Final results';

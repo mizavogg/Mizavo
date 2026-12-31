@@ -2,11 +2,10 @@
 import { canvasDpr, ui } from '../lib/scale';
 import { $, clamp, rnd } from '../lib/dom';
 import { S, KEYS, WHITE, hexA, shade, type Orb, type Vote } from './state';
-import { faceFor, preloadFaces } from './faces';
+import { faceFor } from './faces';
 import { pictureFor } from './avatars';
 import { sfx } from '../lib/sound';
 
-preloadFaces();
 const FACE_MIN_R = 11;   // face balls never shrink below this, so the face stays readable
 const STREAMER_R = 15;   // the streamer's ball is a bit bigger than everyone else's
 
