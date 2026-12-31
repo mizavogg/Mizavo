@@ -119,7 +119,15 @@ const hasSavedLogin = (): boolean => {
   catch { return true; }   // storage blocked: ask Supabase
 };
 
+/** New Year's fireworks (build 114): Dec 31 and Jan 1 on the visitor's own clock, or ?fireworks on any day to test. */
+function newYear(): void {
+  const d = new Date(), asked = /[?&]fireworks\b/.test(location.search);
+  const on = (d.getMonth() === 11 && d.getDate() === 31) || (d.getMonth() === 0 && d.getDate() === 1);
+  if (on || asked) import('./fireworks').then((m) => m.startFireworks(asked), () => {});
+}
+
 export function initNav(): void {
+  newYear();
   initApp(); initInstall(); window.addEventListener('mz-install', render);
   render(); wireSupport(); wireFamilyDoor(); trackView();
   if (!hasSavedLogin()) {
