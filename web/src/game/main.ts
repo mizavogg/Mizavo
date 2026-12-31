@@ -2,7 +2,7 @@
 import { ui } from '../lib/scale';
 import { $, show, store } from '../lib/dom';
 import { supabase, loginWithTwitch } from '../lib/supabase';
-import { S, keyIndex, type Mode } from './state';
+import { S, claimFKeys, keyIndex, type Mode } from './state';
 import { api, chatServer, friendly, type Channel } from './api';
 import { startLoop, binAt, cards } from './arena';
 import { disconnectTwitch } from './chat';
@@ -240,6 +240,7 @@ document.addEventListener('keydown', (e) => {
   if (S.phase === 'final' && k === 'enter') { e.preventDefault(); goHome(); startGame(); }
 });
 
+claimFKeys(() => !['gate', 'setup', 'final'].includes(S.phase));
 initSound();
 $<HTMLInputElement>('#pics').checked = picturesOn();
 $<HTMLInputElement>('#pics').onchange = (e) => setPictures((e.target as HTMLInputElement).checked);

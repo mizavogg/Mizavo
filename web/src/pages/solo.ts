@@ -9,7 +9,7 @@ import { $, el, show } from '../lib/dom';
 import { rpc, supabase, loginWithTwitch } from '../lib/supabase';
 import { plural } from '../lib/boards';
 import { initNav, rememberLogin } from '../lib/nav';
-import { OPT_COLORS, KEYS, SPHERE, keyIndex } from '../game/state';
+import { OPT_COLORS, KEYS, SPHERE, claimFKeys, keyIndex } from '../game/state';
 import { SITE_HOST } from '../lib/site';
 import { sharePicture, shareText } from '../lib/share';
 import { resultPicture } from '../lib/share-picture';
@@ -429,6 +429,7 @@ document.addEventListener('keydown', (e) => {
   } else if (phase === 'reveal' && k === 'enter') { e.preventDefault(); next(); }
 });
 
+claimFKeys(() => phase === 'vote' || phase === 'reveal');
 initNav();
 initSound();
 initRemind();

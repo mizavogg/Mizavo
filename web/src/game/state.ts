@@ -84,10 +84,17 @@ export const OPT_COLORS: Record<RoundType, string[]> = {
 export const SCHEME: 'numbers' | 'letters' = 'numbers';
 const SHOWN = SCHEME === 'numbers' ? ['1', '2', '3', '4'] : ['A', 'B', 'C', 'D'];
 export const KEYS: Record<RoundType, string[]> = { ff: SHOWN.slice(0, 2), ooo: SHOWN.slice() };
-/** A pressed key (already lower-case) as an answer number: 1–4 or A–D, either scheme. -1 if it isn't one. */
+/** A pressed key (already lower-case) as an answer number: 1–4 or A–D, either scheme, or F1–F4. -1 if it isn't one. */
 export function keyIndex(k: string): number {
+  if (/^f[1-4]$/.test(k)) return +k[1] - 1;
   if (k.length !== 1) return -1;
   const n = '1234'.indexOf(k); return n >= 0 ? n : 'abcd'.indexOf(k);
+}
+/** While a game is on, F1–F4 are answers (build 114): stop the browser's own use of them (F1 opens Help, F3 opens Find). */
+export function claimFKeys(playing: () => boolean): void {
+  document.addEventListener('keydown', (e) => {
+    if (/^F[1-4]$/.test(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey && playing()) e.preventDefault();
+  });
 }
 /** "1 or 2" / "A, B, C or D", each key wrapped in <code>. */
 export function keyList(type: RoundType, tag = 'code'): string {
