@@ -4,7 +4,7 @@ import { $, show, store } from '../lib/dom';
 import { supabase, loginWithTwitch } from '../lib/supabase';
 import { S, keyIndex, type Mode } from './state';
 import { api, chatServer, friendly, type Channel } from './api';
-import { startLoop, binAt } from './arena';
+import { startLoop, binAt, cards } from './arena';
 import { disconnectTwitch } from './chat';
 import { startLaunch, stopLaunch } from './launch';
 import { startHome } from './homeround';
@@ -213,10 +213,12 @@ $('#copyBtn').onclick = async () => {
   try { await navigator.clipboard.writeText(t); $('#copyBtn').textContent = 'Copied'; setTimeout(() => $('#copyBtn').textContent = 'Copy results', 1500); }
   catch { const box = $<HTMLTextAreaElement>('#copyBox'); box.value = t; show(box, true); box.select(); }
 };
+// Phones only: the cards in the ball area are the answers. On a computer a click there does nothing (build 113):
+// streamers click the page before using the keys, and that click was silently locking in an answer.
 $('#cv').addEventListener('click', (e) => {
-  if (S.phase !== 'vote' || !S.R) return;
+  if (!cards || S.phase !== 'vote' || !S.R) return;
   const r = $('#cv').getBoundingClientRect(), me = e as MouseEvent;
-  const i = binAt((me.clientX - r.left) / ui(), (me.clientY - r.top) / ui());   // works for a row of bins and for phone cards
+  const i = binAt((me.clientX - r.left) / ui(), (me.clientY - r.top) / ui());   // the card under the finger
   if (i >= 0 && i < S.R.opts.length) pick(i);
 });
 
