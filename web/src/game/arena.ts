@@ -120,9 +120,9 @@ export function layout(): void {
   pool = { x: W * 0.12, y: 10, w: W * 0.76, h: top - 30 };
 }
 
-/** Which bin is at this point on the canvas, in design pixels (for tapping a bin to pick)? -1 if none. */
+/** Which phone card is at this point on the canvas, in design pixels (for tapping it to pick)? -1 if none. */
 export function binAt(x: number, y: number): number {
-  return bins.findIndex((b) => x >= b.x && x <= b.x + b.w && (!cards || (y >= b.y && y <= b.y + b.h)));
+  return bins.findIndex((b) => x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h);
 }
 
 export function resetArena(): void { orbs = []; parts = []; labels = []; glow = []; revealAt = 0; }
