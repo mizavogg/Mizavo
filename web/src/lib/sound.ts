@@ -107,11 +107,11 @@ export const sfx = {
   /** A New Year's firework bursting: a soft low thump, then a sprinkle of tiny bubble pops that thins out (build 115). */
   firework(): void {
     if (!ready()) return;
-    tone(jitter(320, 0.15), { dur: 0.26, gain: 0.34, type: 'triangle', bend: 0.5, lp: 1200 });   // high enough for a phone's speaker
-    click(jitter(800, 0.2), { dur: 0.09, gain: 0.24, q: 1 });
+    tone(jitter(200, 0.15), { dur: 0.28, gain: 0.18, type: 'triangle', bend: 0.5, lp: 700 });
+    click(jitter(800, 0.2), { dur: 0.09, gain: 0.12, q: 1 });
     for (let i = 0; i < 9; i++) {
       const at = 0.08 + 0.85 * Math.pow((i + Math.random()) / 9, 1.4);
-      tone(jitter(1100, 0.35), { at, dur: 0.06, gain: 0.16 * (1 - at * 0.6), bend: 1.7 });
+      tone(jitter(1100, 0.35), { at, dur: 0.06, gain: 0.075 * (1 - at * 0.6), bend: 1.7 });
     }
   },
   /** The streamer locks in (or a solo player answers). Same sound for every answer. */
