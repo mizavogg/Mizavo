@@ -5,6 +5,7 @@
    motion it shows one settled round. Also starts the ribbed glass behind the round card and the daily panel. */
 import { canvasDpr, ui } from '../lib/scale';
 import { glassBoxes, ribbedGlass } from '../lib/ribbed';
+import { stepCounter } from '../lib/steps';
 
 type Orb = { x: number; y: number; vx: number; vy: number; r: number; bin: number; state: 'fly' | 'bin';
   from?: { x: number; y: number }; to?: { x: number; y: number }; ctrl?: { x: number; y: number }; t0?: number; dur?: number; popAt?: number; dead?: boolean };
@@ -88,7 +89,8 @@ function startRound(): void {
     for (const p of parts) { ctx.globalAlpha = Math.max(0, p.life); ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = p.color; ctx.fill(); }
     ctx.globalAlpha = 1;
   }
-  function loop(now: number): void { step(now); draw(); if (running) raf = requestAnimationFrame(loop); }
+  const steps = stepCounter();
+  function loop(now: number): void { for (let i = steps(now); i > 0; i--) step(now); draw(); if (running) raf = requestAnimationFrame(loop); }
   function reset(): void {
     timers.forEach(clearTimeout); timers = []; orbs = []; parts = []; counts = [0, 0];
     nEls.forEach((n) => (n.textContent = '0')); binEls.forEach((b) => b.classList.remove('right', 'wrong'));

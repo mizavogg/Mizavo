@@ -4,9 +4,12 @@
    It only moves on the settings and results screens: during a round it stops, so the stream stays calm.
    With "reduce motion" turned on it draws one still frame. */
 import { canvasDpr, ui } from '../lib/scale';
+import { isLight, onLight } from '../lib/light';
+import { softenLive, softenOnce } from '../lib/glow';
 
 const BLEED = 20;          // light is drawn past each edge so the ribs never show a gap
 const LIGHT_SCALE = 0.5;   // same detail as the login glass (build 83: was 0.4, looked fuzzier)
+const GLOW_OPACITY = 0.85; // same as .pgGlow in game.css
 const SPEED = 0.7;         // a little slower than the launch screen
 const MOVING_PHASES = new Set(['setup', 'final']);
 
@@ -67,7 +70,7 @@ function paintGlow(): void {
 
 function measure(): void {
   W = window.innerWidth / ui(); H = window.innerHeight / ui();
-  dpr = canvasDpr();
+  dpr = canvasDpr(); still = false; glowCv.style.display = ''; softenLive(glowCv);
   const lw = W + BLEED * 2, lh = H + BLEED * 2;
   light.width = Math.round(lw * LIGHT_SCALE); light.height = Math.round(lh * LIGHT_SCALE);
   glowCv.width = light.width; glowCv.height = light.height;
@@ -76,8 +79,15 @@ function measure(): void {
   let x = 0, seed = 7;   // same rib pattern as the launch screen
   const rand = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
   while (x < lw) { const w = Math.round(14 + rand() * 10); ribs.push({ x, w, k: 1.15 + rand() * 0.45 }); x += w; }
+  paintEdges();
+  ready = true;
+}
+
+/** Each rib's rounded shading. With `under`, the glow goes into the same canvas first: one layer instead of two. */
+function paintEdges(under = false): void {
   const e = edgesCv.getContext('2d')!;
   e.setTransform(dpr, 0, 0, dpr, 0, 0); e.clearRect(0, 0, W, H);
+  if (under) { e.globalAlpha = GLOW_OPACITY; e.drawImage(glowCv, -BLEED, -BLEED, W + BLEED * 2, H + BLEED * 2); e.globalAlpha = 1; }
   for (const r of ribs) {
     const rx = r.x - BLEED;
     if (rx + r.w < 0 || rx > W) continue;
@@ -88,24 +98,28 @@ function measure(): void {
     e.fillStyle = g; e.fillRect(rx, 0, r.w, H);
     e.fillStyle = 'rgba(0,0,0,.45)'; e.fillRect(rx + r.w - 0.6, 0, 0.6, H);
   }
-  ready = true;
 }
 
-const shouldMove = () => !!host && MOVING_PHASES.has(document.body.dataset.phase || '') && !document.hidden && !reduceMotion.matches;
+const shouldMove = () => !!host && MOVING_PHASES.has(document.body.dataset.phase || '') && !document.hidden && !reduceMotion.matches && !isLight();
 
 /** The light drifts slowly, so 30 frames a second looks the same as 60 and halves the work (Nov 14). */
-let lastPaint = -1e9;
+let lastPaint = -1e9, shownAt = 0, still = false;   // shownAt: the moment of light on screen; still: already drawn and softened once
 function frame(t: number): void {
-  if (t - lastPaint >= 32) { lastPaint = t; paintLight(t); paintGlow(); }
+  if (t - lastPaint >= 32) { lastPaint = shownAt = t; paintLight(t); paintGlow(); }
   if (shouldMove()) raf = requestAnimationFrame(frame);
 }
 
-/** Draw now, and keep moving only if this screen should move. */
+/** Keep moving if this screen should move. Otherwise (a round, reduced motion, light mode) hold the picture that's
+    showing and soften it once, so the browser doesn't redo the blur on every frame (build 116). */
 function kick(): void {
   cancelAnimationFrame(raf);
   lastPaint = -1e9;   // always draw right away (a resize clears the canvases)
-  if (!host || !ready) return;
-  if (MOVING_PHASES.has(document.body.dataset.phase || '')) raf = requestAnimationFrame(frame);
+  if (!host || !ready || document.hidden || (document.body.dataset.phase || 'gate') === 'gate') return;   // not on screen
+  if (shouldMove()) { if (still) { still = false; softenLive(glowCv); glowCv.style.display = ''; paintEdges(); } raf = requestAnimationFrame(frame); return; }
+  if (still) return;
+  still = true; shownAt = shownAt || performance.now();
+  paintLight(shownAt); paintGlow(); glowCv.style.display = '';
+  if (softenOnce(glowCv, 2.5 * LIGHT_SCALE, 1.15)) { paintEdges(true); glowCv.style.display = 'none'; }
 }
 
 /** Set up once: adds the canvases to the page background and follows the screen changes. */
@@ -122,5 +136,6 @@ export function initPageMotion(): void {
   window.addEventListener('resize', () => { clearTimeout(t); t = window.setTimeout(() => { measure(); kick(); }, 150); });
   document.addEventListener('visibilitychange', kick);
   reduceMotion.addEventListener?.('change', kick);
+  onLight(kick);
   new MutationObserver(kick).observe(document.body, { attributes: true, attributeFilter: ['data-phase'] });
 }

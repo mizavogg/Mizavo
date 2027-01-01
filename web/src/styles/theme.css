@@ -316,3 +316,11 @@ main.lm{display:contents}
 :where(svg[width="16"]){width:16px;height:16px}
 :where(svg[width="18"]){width:18px;height:18px}
 :where(svg[width="22"]){width:22px;height:22px}
+
+/* light mode (build 116, lib/light.ts): computers that can't keep up get still glass, no frosted blur and no film grain.
+   !important because every panel sets its own blur; this one rule switches them all off. */
+html.light *,html.light ::backdrop{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+html.light .pageGlass:after,html.light .glass .gGrain{display:none}
+html.light .pgGlow,html.light .rGlow,html.light .gGlow{filter:none!important}   /* Safari: see lib/glow.ts */
+/* without the frosted blur the ribs would show sharply behind text, so these panels get a solid tint instead */
+html.light .slab,html.light .ribbed :is(.stat,.standing,.opt,.explain){background-color:rgba(24,28,30,.86)}

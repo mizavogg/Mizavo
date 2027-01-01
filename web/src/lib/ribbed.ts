@@ -1,8 +1,11 @@
 /* Mizavo — a window of moving ribbed glass (the hero's 3D glass, without the letters).
    Used behind the homepage round card, the daily challenge panel, the settings screen and the game screen.
    Two canvases inside `box`: glow (the light seen through lens-shaped ribs) and edges (each rib's rounded shading).
-   It pauses when off screen, when the tab is hidden, or (one still frame) when the viewer prefers reduced motion. */
+   It pauses when off screen, when the tab is hidden, or (one still frame) when the viewer prefers reduced motion
+   or the computer is struggling (lib/light.ts). */
 import { canvasDpr, ui } from './scale';
+import { isLight, onLight } from './light';
+import { softenLive, softenOnce } from './glow';
 
 export type Painter = (blob: Blob, w: number, h: number, sin: Wave, cos: Wave) => void;
 type Wave = (f: number, p?: number) => number;
@@ -75,10 +78,12 @@ export function ribbedGlass(box: HTMLElement, glowCv: HTMLCanvasElement, edgesCv
   let lastPaint = -1e9;
   function frame(t: number): void {
     if (t - lastPaint >= 32) { lastPaint = t; paintLight(t); paintGlow(); }
-    if (visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(frame);
+    if (reduce.matches || isLight()) { softenOnce(glowCv, 2.5 * LIGHT_SCALE, 1.1); return; }   // one still picture
+    if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
-  const go = () => { cancelAnimationFrame(raf); lastPaint = -1e9; if (measure()) raf = requestAnimationFrame(frame); };
+  const go = () => { cancelAnimationFrame(raf); lastPaint = -1e9; softenLive(glowCv); if (measure()) raf = requestAnimationFrame(frame); };
   new ResizeObserver(go).observe(box);
+  onLight(go);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) go(); }).observe(box);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && visible) go(); });
 }
