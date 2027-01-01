@@ -18,6 +18,9 @@ const BG_TOP = '#1d2021', BG_MID = '#151819', BG_BOT = '#101213';
 const BLEED = 20;          // light is drawn this far past each edge so the ribs never show a gap
 const LIGHT_SCALE = 0.5;   // the light canvas is half size (it's blurry anyway)
 const WORD_FONT = '700 100px "DM Sans", system-ui, sans-serif';
+/* Spacing fixes on top of the font's own, in thousandths of the letter size: M-I, I-Z, Z-A, A-V, V-O.
+   They make the five gaps look equally open. The size of that gap is the thickness of the I divided by 1.618. */
+const WORD = 'MIZAVO', NUDGE = [-7, 2, 8, -57, -50];
 
 let raf = 0, running = false, visible = true, ready = false;
 let resizeObs: ResizeObserver | null = null, viewObs: IntersectionObserver | null = null;
@@ -25,7 +28,7 @@ let ribs: { x: number; w: number; k: number }[] = [];
 let W = 0, H = 0, dpr = 1;
 let lightCut: HTMLCanvasElement;   // the light with the letters' color boost, at the light's small size
 let light: HTMLCanvasElement, glowCv: HTMLCanvasElement, edgesCv: HTMLCanvasElement, cutCv: HTMLCanvasElement;
-let wordMask: HTMLCanvasElement, wordRim: HTMLCanvasElement, wordShadow: HTMLCanvasElement, word = { size: 0, x: 0, y: 0 };
+let wordMask: HTMLCanvasElement, wordRim: HTMLCanvasElement, wordShadow: HTMLCanvasElement, word = { size: 0, x: 0, y: 0, xs: [] as number[] };
 const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 /** One soft oval of light. x, y, rx, ry are fractions of the canvas size. */
@@ -100,14 +103,27 @@ function paintCut(): void {
   g.drawImage(wordRim, 0, 0);
 }
 
+/** Where each letter starts and how wide the whole word's ink is, at 100px, with the spacing fixes applied. */
+function layWord(g: CanvasRenderingContext2D): { xs: number[]; left: number; width: number } {
+  g.font = WORD_FONT; g.textAlign = 'left';
+  let fix = 0;
+  const xs = [...WORD].map((ch, i) => {
+    if (i) fix += NUDGE[i - 1] / 10;
+    return g.measureText(WORD.slice(0, i + 1)).width - g.measureText(ch).width + fix;   // keeps the font's own kerning
+  });
+  const left = -g.measureText(WORD[0]).actualBoundingBoxLeft;
+  const right = xs[xs.length - 1] + g.measureText(WORD[WORD.length - 1]).actualBoundingBoxRight;
+  return { xs, left, width: right - left };
+}
+
 /** Pre-draw the word shapes once per resize: a mask, the walls of the cut, its edges, and the cast shadow. */
 function buildWord(): void {
   const blank = () => { const c = document.createElement('canvas'); c.width = cutCv.width; c.height = cutCv.height; return c; };
   const text = (g: CanvasRenderingContext2D, dx = 0, dy = 0) => {
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     g.font = WORD_FONT.replace('100px', word.size + 'px');
-    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
-    g.fillText('MIZAVO', word.x + dx, word.y + dy);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    [...WORD].forEach((ch, i) => g.fillText(ch, word.x + word.xs[i] * word.size / 100 + dx, word.y + dy));
     g.setTransform(1, 0, 0, 1, 0, 0);
   };
   const minus = (g: CanvasRenderingContext2D, dx: number, dy: number) => {
@@ -143,7 +159,7 @@ function buildWord(): void {
   wordShadow = blank();
   const sg = wordShadow.getContext('2d')!;
   sg.shadowColor = 'rgba(0,0,0,.55)'; sg.shadowBlur = word.size * 0.08 * dpr; sg.shadowOffsetY = word.size * 0.025 * dpr;
-  sg.fillStyle = '#000'; text(sg); minus(sg, 0, 0);
+  sg.drawImage(wordMask, 0, 0); minus(sg, 0, 0);   // one shadow for the whole word, not one per letter
 }
 
 /** The letters' brighter light: the color boost runs on the small light image (it's blurry anyway), not the
@@ -198,12 +214,12 @@ function measure(): void {
   const v = e.createLinearGradient(0, 0, 0, H);
   v.addColorStop(0, 'rgba(0,0,0,.18)'); v.addColorStop(0.35, 'rgba(0,0,0,0)'); v.addColorStop(0.75, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.22)');
   e.fillStyle = v; e.fillRect(0, 0, W, H);
-  // the word fills 76% of the width, at most 30% of the height (and never over 320px)
+  // the letters fill 74.5% of the width, at most 30% of the height (and never over 320px)
   const c = cutCv.getContext('2d')!;
-  c.font = WORD_FONT;
-  const wAt100 = c.measureText('MIZAVO').width || 1;
-  word.size = Math.round(Math.min(W * 0.76 / wAt100 * 100, H * 0.3 / 0.72, 320));
-  word.x = W / 2;
+  const lay = layWord(c), inkAt100 = lay.width || 1;
+  word.size = Math.round(Math.min(W * 0.745 / inkAt100 * 100, H * 0.3 / 0.72, 320));
+  word.xs = lay.xs;
+  word.x = W / 2 - (lay.left + lay.width / 2) * word.size / 100;   // centered on the letters themselves
   word.y = H * 0.42 + word.size * 0.36;
   buildWord();
   ready = true;
