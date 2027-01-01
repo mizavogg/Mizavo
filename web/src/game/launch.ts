@@ -11,6 +11,8 @@
    The animation pauses when the screen is hidden, off-screen, or the viewer prefers reduced motion. */
 import { canvasDpr, ui } from '../lib/scale';
 import { $ } from '../lib/dom';
+import { isLight, onLight } from '../lib/light';
+import { softenOnce } from '../lib/glow';
 
 const BG_TOP = '#1d2021', BG_MID = '#151819', BG_BOT = '#101213';
 const BLEED = 20;          // light is drawn this far past each edge so the ribs never show a gap
@@ -158,7 +160,8 @@ function paintLightCut(): void {
 let lastPaint = -1e9;
 function frame(t: number): void {
   if (t - lastPaint >= 32) { lastPaint = t; paintLight(t); paintLightCut(); paintGlow(); paintCut(); }
-  if (running && visible && !reduceMotion.matches) raf = requestAnimationFrame(frame);
+  if (reduceMotion.matches || isLight()) { softenOnce(glowCv, 2.5 * LIGHT_SCALE, 1.15); return; }   // one still picture
+  if (running && visible) raf = requestAnimationFrame(frame);
 }
 
 /** Size every canvas to the screen, lay out the ribs, and fit the word. */
@@ -238,4 +241,5 @@ export function stopLaunch(): void {
   resizeObs = viewObs = null;
 }
 
+onLight(() => { if (running) kick(); });
 document.addEventListener('visibilitychange', () => { visible = !document.hidden; if (visible && running) kick(); });

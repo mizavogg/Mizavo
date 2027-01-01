@@ -5,6 +5,7 @@ import { S, KEYS, WHITE, hexA, shade, type Orb, type Vote } from './state';
 import { faceFor } from './faces';
 import { pictureFor } from './avatars';
 import { sfx } from '../lib/sound';
+import { stepCounter } from '../lib/steps';
 
 const FACE_MIN_R = 11;   // face balls never shrink below this, so the face stays readable
 const STREAMER_R = 15;   // the streamer's ball is a bit bigger than everyone else's
@@ -389,9 +390,11 @@ export function startLoop(): void {
   // build 86: with no round on screen and no balls left (launch and settings screens), clear once and then rest,
   // instead of wiping an empty canvas 60 times a second
   let idle = false;
-  const loop = () => {
+  const steps = stepCounter();   // build 116: by the clock, so balls fall at the same speed on every computer
+  const loop = (t: number) => {
+    const n = steps(t);
     const empty = !S.R && !orbs.length && !parts.length;
-    if (!empty || !idle) { step(); draw(); }
+    if (!empty || !idle) { for (let i = 0; i < n; i++) step(); draw(); }
     idle = empty;
     requestAnimationFrame(loop);
   };

@@ -7,6 +7,7 @@ import { el, store } from './dom';
 import { channelUrl } from './site';
 import { trackView } from './track';
 import { initApp } from './app';
+import { watchSpeed } from './light';
 import { canOfferApp, initInstall, openInstall } from './install';
 
 /** Mizavo's Ko-fi page. Empty = every support link stays hidden. Paste the full link here to turn them on. */
@@ -127,7 +128,7 @@ function newYear(): void {
 }
 
 export function initNav(): void {
-  newYear();
+  newYear(); watchSpeed();
   initApp(); initInstall(); window.addEventListener('mz-install', render);
   render(); wireSupport(); wireFamilyDoor(); trackView();
   if (!hasSavedLogin()) {

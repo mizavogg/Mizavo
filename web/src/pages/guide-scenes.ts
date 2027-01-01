@@ -3,6 +3,7 @@
    The ball motion in the Play scene is the game's own (same as the homepage round): curved flights, gravity,
    collisions, balls shrinking as a bin fills, and the wrong pile popping into fragments. */
 import { canvasDpr, ui } from '../lib/scale';
+import { stepCounter } from '../lib/steps';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)');
 const rnd = (a: number, b: number) => a + Math.random() * (b - a);
@@ -130,7 +131,8 @@ function playScene(box: HTMLElement): Scene {
     ctx.globalAlpha = 1;
   }
   new ResizeObserver(() => measure()).observe(inner);
-  const loop = (now: number) => { step(now); draw(); raf = requestAnimationFrame(loop); };
+  const steps = stepCounter();
+  const loop = (now: number) => { for (let i = steps(now); i > 0; i--) step(now); draw(); raf = requestAnimationFrame(loop); };
   function reset(): void {
     orbs = []; parts = []; counts = [0, 0]; feed.textContent = ''; nEls.forEach((n) => (n.textContent = '0 votes'));
     binEls.forEach((b) => b.classList.remove('right', 'wrong')); timer.textContent = '15'; timer.classList.remove('low');

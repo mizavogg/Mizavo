@@ -9,12 +9,14 @@
 import { canvasDpr, ui } from './scale';
 import { rnd, shuffle } from './dom';
 import { sfx, wakeSound } from './sound';
+import { isLight, onLight } from './light';
+import { MAX_GAP } from './steps';
 import { SHADES, WHITE, shade } from '../game/state';
 
 interface Rocket { x: number; y: number; vx: number; vy: number; colors: string[]; size: number; n: number }
 interface Spark { x: number; y: number; vx: number; vy: number; r: number; color: string; age: number; life: number; drag: number; fall: number }
 
-const KEY = 'mz_fireworks', STEP = 1000 / 60, RISE = 0.16, MAX_PIXELS = 5e6;
+const KEY = 'mz_fireworks', STEP = 1000 / 60, RISE = 0.16, MAX_PIXELS = 5e6, LIGHT_PIXELS = 1.5e6;   // the most pixels to draw (fewer in light mode)
 /** When each ball goes up (ms) and where (0 left, 1 right). The last ones go together. */
 const SHOW: [number, number][] = [[0, 0.5], [650, 0.24], [1200, 0.76], [2000, 0.4], [2500, 0.88], [2900, 0.12], [3900, 0.28], [4050, 0.72], [4300, 0.5]];
 
@@ -43,17 +45,17 @@ function play(): void {
   cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:2147483000;pointer-events:none;transition:opacity .25s';
   document.body.append(cv);
 
-  let W = 0, H = 0;
+  let W = 0, H = 0, over = false;
   const measure = () => {
     W = innerWidth / ui(); H = innerHeight / ui();
-    const d = Math.min(canvasDpr(), Math.sqrt(MAX_PIXELS / (W * H)));
+    const d = Math.min(canvasDpr(), Math.sqrt((isLight() ? LIGHT_PIXELS : MAX_PIXELS) / (W * H)));
     cv.width = Math.round(W * d); cv.height = Math.round(H * d); g.setTransform(d, 0, 0, d, 0, 0);
   };
-  measure(); addEventListener('resize', measure);
+  measure(); addEventListener('resize', measure); onLight(() => { if (!over) measure(); });
 
   const names = Object.keys(SHADES), art = Object.fromEntries(names.map((c) => [c, stamp(c)]));
   const main = shuffle(names.filter((c) => c !== WHITE));   // each burst leads with a different color, white in the middle
-  let rockets: Rocket[] = [], sparks: Spark[] = [], next = 0, clock = 0, last = 0, left = 0, raf = 0, over = false;
+  let rockets: Rocket[] = [], sparks: Spark[] = [], next = 0, clock = 0, last = 0, left = 0, raf = 0;
 
   const launch = (at: number) => {
     const y = H + 14, rise = y - H * rnd(0.2, 0.42);
@@ -102,7 +104,7 @@ function play(): void {
   addEventListener('click', press, true); addEventListener('keydown', press, true);
   wakeSound();   // plays straight away where the browser already allows sound here
   const frame = (t: number) => {
-    left += last ? Math.min(60, t - last) : 0; last = t;
+    left += last ? Math.min(MAX_GAP, t - last) : 0; last = t;
     while (left >= STEP) { step(); left -= STEP; }   // same speed on 60 and 120 Hz screens
     draw();
     if (next >= SHOW.length && !rockets.length && !sparks.length) end();

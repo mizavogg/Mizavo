@@ -2,6 +2,7 @@
    Used by the daily challenge (pages/solo-glass.ts). It stops drawing once everything has come to rest. */
 import { canvasDpr, ui } from './scale';
 import { rnd } from './dom';
+import { MAX_GAP } from './steps';
 import { shade } from '../game/state';
 
 export interface Marble { x: number; y: number; px: number; py: number; r: number; color: string; popAt?: number; popped?: boolean; age: number }
@@ -113,7 +114,7 @@ export class Marbles {
     g.globalAlpha = 1;
   }
   private frame = (t: number): void => {
-    this.left += Math.min(60, Math.max(0, t - this.last)); this.last = t;
+    this.left += Math.min(MAX_GAP, Math.max(0, t - this.last)); this.last = t;
     let fastest = 0, n = 0;
     while (this.left >= STEP) { fastest = Math.max(fastest, this.step(t)); this.left -= STEP; n++; }   // same speed on 60 and 120 Hz screens
     this.draw();
