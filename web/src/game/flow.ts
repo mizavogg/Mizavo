@@ -262,6 +262,14 @@ function chatHint(type: Round['type']): string {
   const k = KEYS[type];
   return type === 'ff' ? `Chat: type <code>${k[0]}</code> for Fact or <code>${k[1]}</code> for Fake.` : `Chat: type ${keyList('ooo')}.`;
 }
+/** How the streamer answers: keys where there's a mouse, a tap on phones and tablets. */
+function pickHow(type: Round['type']): string {
+  return matchMedia('(hover:hover) and (pointer:fine)').matches ? `press ${keyList(type)} on your keyboard.` : 'tap your answer.';
+}
+/** Two lines under the answers, one for each side (Jan 1, 2027): a streamer didn't know whether to click or type in chat. */
+function setHint(type: Round['type'], streamer: string): void {
+  $('#hint').innerHTML = `<div class="hintMe">${streamer}</div><div class="hintChat">${chatHint(type)} <span class="more">Your first answer counts.</span></div>`;
+}
 
 export function startRound(): void {
   const R = S.R!;
@@ -275,7 +283,7 @@ export function startRound(): void {
   $('#prompt').textContent = R.lightning ? `Lightning ${R.lightning} of 3` : R.weight === 2 ? 'Final round · double points' : R.type === 'ff' ? 'True or not?' : 'Odd one out';
   $('#statement').textContent = R.statement;
   const keys = KEYS[R.type];
-  const box = $('#opts'); box.replaceChildren(); box.className = 'opts';
+  const box = $('#opts'); box.replaceChildren(); box.className = R.opts.length > 2 ? 'opts four' : 'opts';
   box.style.gridTemplateColumns = `repeat(${R.opts.length},1fr)`;
   R.opts.forEach((o, i) => {
     const b = el('button', 'opt'); b.style.setProperty('--c', R.colors[i]); b.style.setProperty('--ball', SPHERE[R.colors[i]]);
@@ -285,7 +293,7 @@ export function startRound(): void {
     b.setAttribute('aria-label', `${keys[i]}: ${o}`);   // screen readers: "1: Fact", not "1 Fact 1"
     b.onclick = () => pick(i); box.append(b);
   });
-  $('#hint').innerHTML = chatHint(R.type) + ' <span class="more">Your first answer counts.</span>';
+  setHint(R.type, '<b>Streamer:</b> ' + pickHow(R.type));
   // from round 2 on: Twitch blocks the exact same message twice in 30 s, so tell chat how to repeat an answer
   const tip = $('#repeatTip');
   const twice = keys.map((k) => `<code>${k}${k}</code>`);
@@ -323,6 +331,7 @@ export function tick(): void {
     if (!late) {
       late = true; sfx.timeUp();
       $('#opts').classList.add('locked');   // only chat gets the extra time: the streamer has no delay
+      if (R.pick == null) setHint(R.type, "<b>Streamer:</b> time's up.");
       const c = $('#callout'); c.textContent = 'Last answers…'; c.classList.add('show');
     }
     return;
@@ -354,14 +363,14 @@ export function pick(i: number): void {
   if (S.session) api.logPick(S.session, R.idx);
   sfx.pick(); buzz();   // same sound for every answer, so the stream can't hear which one
   // Secret pick: viewers watch this screen, so nothing shows WHICH answer was picked until the reveal.
-  $('#opts').classList.add('locked');
+  $('#opts').classList.add('locked', 'lockedIn');   // every answer dims the same, and the "Streamer locked in" badge shows
   if (S.blind) sortPool();
-  $('#hint').innerHTML = '<b>Streamer locked in ✓</b> ' + chatHint(R.type);
+  setHint(R.type, 'The pick stays secret until the reveal.');
 }
 /** Streamer pressed Enter / Reveal now. Early reveal needs a pick first (database rule). */
 export function revealNow(): void {
   const R = S.R; if (S.phase !== 'vote' || !R || S.busy) return;
-  if (R.pick == null && !late) { $('#hint').textContent = 'Pick an answer first, then you can reveal early.'; return; }
+  if (R.pick == null && !late) { setHint(R.type, '<b>Streamer:</b> answer first, then you can reveal early. ' + pickHow(R.type).replace(/^./, (c) => c.toUpperCase())); return; }
   S.deadline = Date.now() - LATE_MS; tick();   // straight to the answer, also during "Last answers…"
 }
 
@@ -420,6 +429,7 @@ async function reveal(): Promise<void> {
   }
   updateScore(true);
 
+  $('#opts').classList.remove('lockedIn');   // the reveal shows the pick instead of the badge
   popWrong(R.answer);
   if (R.pick != null) {
     const login = (store.get('mz_login') || $<HTMLInputElement>('#channel').value || '').trim().replace(/^#/, '').toLowerCase();
