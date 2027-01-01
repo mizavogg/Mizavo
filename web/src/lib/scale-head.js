@@ -35,13 +35,13 @@
     window.mzU = u;
     html.style.setProperty('--u', u);
   }
-  /* Light mode (build 116, lib/light.ts): a computer that struggled in the last week starts with the plainer, faster
-     look, before anything draws. ?light and ?light=off in the address force it on or off for this tab, for testing. */
+  /* Light mode (build 116, lib/light.ts): a computer that struggled recently starts with the plainer, faster look,
+     before anything draws. Saved as "until|how many times". ?light and ?light=off in the address force it on or off for this tab, for testing. */
   try {
     var ask = /[?&]light(=off)?(?:&|$)/.exec(location.search);
     if (ask) sessionStorage.setItem('mz_light_test', ask[1] ? 'off' : 'on');
-    var test = sessionStorage.getItem('mz_light_test'), since = Date.now() - localStorage.getItem('mz_light');
-    if (test ? test === 'on' : since >= 0 && since < 7 * 864e5) html.classList.add('light');
+    var test = sessionStorage.getItem('mz_light_test'), left = (parseFloat(localStorage.getItem('mz_light')) || 0) - Date.now();
+    if (test ? test === 'on' : left > 0 && left < 8 * 864e5) html.classList.add('light');
   } catch (e) {}
   size();
   addEventListener('resize', size);   // added first, so the page's own resize code already sees the new size

@@ -12,7 +12,7 @@
 import { canvasDpr, ui } from '../lib/scale';
 import { $ } from '../lib/dom';
 import { isLight, onLight } from '../lib/light';
-import { softenOnce } from '../lib/glow';
+import { softenLive, softenOnce } from '../lib/glow';
 
 const BG_TOP = '#1d2021', BG_MID = '#151819', BG_BOT = '#101213';
 const BLEED = 20;          // light is drawn this far past each edge so the ribs never show a gap
@@ -213,7 +213,7 @@ function measure(): void {
 function kick(): void {
   cancelAnimationFrame(raf);
   lastPaint = -1e9;   // always draw right away (a resize clears the canvases)
-  if (ready) raf = requestAnimationFrame(frame);
+  if (ready) { softenLive(glowCv); raf = requestAnimationFrame(frame); }
 }
 
 export function startLaunch(): void {

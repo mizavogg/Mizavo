@@ -5,7 +5,7 @@
    or the computer is struggling (lib/light.ts). */
 import { canvasDpr, ui } from './scale';
 import { isLight, onLight } from './light';
-import { softenOnce } from './glow';
+import { softenLive, softenOnce } from './glow';
 
 export type Painter = (blob: Blob, w: number, h: number, sin: Wave, cos: Wave) => void;
 type Wave = (f: number, p?: number) => number;
@@ -81,7 +81,7 @@ export function ribbedGlass(box: HTMLElement, glowCv: HTMLCanvasElement, edgesCv
     if (reduce.matches || isLight()) { softenOnce(glowCv, 2.5 * LIGHT_SCALE, 1.1); return; }   // one still picture
     if (visible && !document.hidden) raf = requestAnimationFrame(frame);
   }
-  const go = () => { cancelAnimationFrame(raf); lastPaint = -1e9; if (measure()) raf = requestAnimationFrame(frame); };
+  const go = () => { cancelAnimationFrame(raf); lastPaint = -1e9; softenLive(glowCv); if (measure()) raf = requestAnimationFrame(frame); };
   new ResizeObserver(go).observe(box);
   onLight(go);
   new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) go(); }).observe(box);
